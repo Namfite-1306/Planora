@@ -19,7 +19,7 @@
   function persist() { if (!E.save(store)) ui.saveWarn = true; }
   function say(text) { if (live) { live.textContent = ''; setTimeout(() => (live.textContent = text), 30); } }
   function toast(text) { ui.toast = text; setTimeout(() => { ui.toast = null; render(); }, 2600); }
-  function term(word, shown) { return `<button class="term" data-act="term" data-term="${esc(word)}">${esc(shown || word)}</button>`; }
+  function term(word, shown) { return esc(shown || word); } // v0.9: bỏ chú giải thuật ngữ
 
   /* ---------- Âm thanh: ba hiệu ứng ngắn, mặc định tắt ---------- */
   let actx = null;
@@ -37,36 +37,103 @@
     } catch (e) { /* trình duyệt chặn âm thanh */ }
   }
 
+
+  /* ================= v1.0 · Hạng người chơi ================= */
+  const RANKS = [[0, 'Người mới vào sàn'], [100, 'Tay chơi phiên sáng'], [250, 'Nhà giao dịch'], [450, 'Tay lão luyện'], [700, 'Cá mập'], [1000, 'Huyền thoại sàn']];
+  function xpOf(st) {
+    let xp = 0;
+    const wr = st.wallRes || {};
+    for (const k in wr) { const r = wr[k]; xp += 100 + Math.max(0, Math.min(100, Math.round((r.ret || 0) * 200))) + ((r.ret || 0) > (r.bench || 0) ? 30 : 0); }
+    const seen = {};
+    for (const r of Object.values(st.runs || {})) { if (!r.done) continue; xp += seen[r.chapterId] ? 20 : 120; seen[r.chapterId] = 1; }
+    return xp;
+  }
+  function rankOf(st) {
+    const xp = xpOf(st); let i = 0;
+    while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++;
+    const lo = RANKS[i][0], hi = RANKS[i + 1] ? RANKS[i + 1][0] : null;
+    return { lv: i + 1, name: RANKS[i][1], xp, lo, hi, next: RANKS[i + 1] ? RANKS[i + 1][1] : null, p: hi ? (xp - lo) / (hi - lo) : 1 };
+  }
+  function badge(small) {
+    const k = rankOf(store);
+    return `<div class="pbadge${small ? ' sm' : ''}" title="${k.xp} điểm kinh nghiệm"><span class="plv">${k.lv}</span><span class="pinfo"><b>${esc(k.name)}</b>
+      <span class="pbar" role="progressbar" aria-label="Tiến tới hạng sau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k.p * 100)}"><i style="width:${Math.round(k.p * 100)}%"></i></span>
+      <small>${k.hi ? `${k.xp}/${k.hi} điểm · lên ${esc(k.next)}` : `${k.xp} điểm · hạng cao nhất`}</small></span></div>`;
+  }
+
+  /* ================= v1.0 · Dải giá chạy (số liệu lịch sử thật) ================= */
+  function tickerItems() {
+    const R = G.REAL || {}, out = [], f2 = (x) => x.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+    const mv = (name, a, b, era) => { if (!(a > 0) || !(b > 0)) return; const d = b / a - 1; out.push(`<span class="tki ${d >= 0 ? 'up' : 'dn'}"><em>${era}</em> ${esc(name)} ${f2(b)} ${d >= 0 ? '▲' : '▼'}${Math.abs(d * 100).toFixed(1).replace('.', ',')}%</span>`); };
+    const v = R.vn2020;
+    if (v) {
+      if (v.vnindexClose) mv('VN-Index', v.vnindexClose[0], v.vnindexClose[3], '3/2020');
+      const nm = { travel: 'Hàng không', steel: 'Thép', tech: 'Công nghệ', health: 'Dược', retail: 'Bán lẻ', gold: 'Vàng' };
+      for (const k in nm) if (v.turnIndex && v.turnIndex[k]) mv(nm[k], v.turnIndex[k][0], v.turnIndex[k][3], '3/2020');
+    }
+    const w = R.wall2008;
+    if (w && w.px) {
+      const nm = { spx: 'S&P 500', gs: 'GS', jpm: 'JPM', aig: 'AIG', gold: 'Vàng' };
+      for (const k in nm) if (w.px[k]) mv(nm[k], w.px[k][0], w.px[k][7], '3/2009');
+    }
+    if (!out.length) out.push('<span class="tki">Planora · cỗ máy thời gian thị trường</span>');
+    return out.join('');
+  }
+  const ticker = (cls) => { const t = tickerItems(); return `<div class="tkr ${cls || ''}" aria-hidden="true"><div class="tkr-run"><span>${t}</span><span>${t}</span></div></div>`; };
+
+  /* ================= v1.0 · Màn mở đầu: phố đêm, bấm phím bất kỳ ================= */
+  function skyline() {
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    let x = 0, b = '', win = '';
+    while (x < 800) {
+      const w = 28 + Math.floor(rnd() * 5) * 8, h = 60 + Math.floor(rnd() * 14) * 12, y = 300 - h;
+      const tone = ['#1b2c47', '#22355a', '#18263d'][Math.floor(rnd() * 3)];
+      b += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${tone}"/>`;
+      if (rnd() > .7) b += `<rect x="${x + w / 2 - 2}" y="${y - 16}" width="4" height="16" fill="${tone}"/><rect x="${x + w / 2 - 2}" y="${y - 20}" width="4" height="4" fill="#e9b949" class="blinkr"/>`;
+      for (let wy = y + 8; wy < 290; wy += 12) for (let wx = x + 6; wx < x + w - 6; wx += 8) if (rnd() > .62) win += `<rect x="${wx}" y="${wy}" width="4" height="5"/>`;
+      x += w + 4;
+    }
+    let stars = '';
+    for (let i = 0; i < 46; i++) stars += `<rect x="${Math.floor(rnd() * 800)}" y="${Math.floor(rnd() * 170)}" width="2" height="2"/>`;
+    return `<svg class="sky9" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+      <g fill="#cfe3ff" opacity=".7" class="stars">${stars}</g>
+      <g fill="#f6efcf"><rect x="600" y="40" width="40" height="40"/><rect x="596" y="48" width="48" height="24"/><rect x="608" y="36" width="24" height="48"/></g>
+      <g>${b}</g><g fill="#e9b949" opacity=".85">${win}</g></svg>`;
+  }
+  function vTitle() {
+    return `<section class="title9">
+      ${skyline()}
+      <div class="t9-logo"><h1 id="h" tabindex="-1">PLANORA</h1><p>Cỗ máy thời gian thị trường</p></div>
+      <div class="t9-front">${SP.char('nora', 4, 'bob')}${SP.block('machine', 5)}</div>
+      ${ticker('t9-tkr')}
+      <button class="t9-go" data-act="titleGo"><span>Bấm phím bất kỳ để bắt đầu</span></button>
+      <small class="t9-foot">Giá lịch sử thật · tiền ảo · lưu trên trình duyệt này</small>
+    </section>`;
+  }
+
   /* ================= 01 · Sảnh ================= */
+  const LINES = ['Hôm nay muốn quay về năm nào?', 'Thị trường không chờ ai. Vào phiên thôi.', 'Tiền ảo, giá thật. Cứ mạnh tay.', 'Lần trước bạn bán sớm quá đấy.', 'Cỗ máy đã nạp đầy, chọn màn đi.'];
   function vLobby() {
     const r = run();
     const cont = r && !r.done && r.phase !== 'card' ? r : null;
-    return `<div class="lobby">
+    const wall = G.scenario && G.scenario.started && G.scenario.started(store);
+    const line = LINES[(Object.keys(store.runs || {}).length + Object.keys(store.wallRes || {}).length) % LINES.length];
+    return `<div class="lobby hub">
+      <div class="hubtop">${badge()}<span class="row" style="gap:6px"><button class="ibtn" data-act="setting" data-k="sound" aria-label="Âm thanh: ${store.settings.sound ? 'đang bật' : 'đang tắt'}" title="Âm thanh">${store.settings.sound ? '🔊' : '🔈'}</button><button class="ibtn" data-act="go" data-to="settings" aria-label="Cài đặt" title="Cài đặt">⚙</button></span></div>
       <div class="scene" role="img" aria-label="Nora đứng cạnh cỗ máy thời gian trên bãi cỏ khối vuông, hai bạn đồng hành đứng bên">
         <div class="cloud" style="top:110px"></div><div class="cloud" style="top:150px;animation-delay:-14s"></div>
         <div class="sign"><h1 id="h" tabindex="-1">Planora</h1><p>Cỗ máy thời gian thị trường</p></div>
+        <div class="bubble">${esc(line)}</div>
         <div class="actors">${SP.char('student', 3)}${SP.char('nora', 5, 'bob')}${SP.block('machine', 6)}${SP.char('cfo_textile', 3)}</div>
         <div class="ground" style="background-image:url(${SP.blockURL('grass', 3)})"></div>
       </div>
-      <div class="paper stack">
-        <div class="nora">${SP.char('nora', 3)}<div class="bubble">Chào bạn, mình là Nora. Cỗ máy này đưa bạn quay lại những lần thị trường Việt Nam biến động. Mỗi lượt, bạn đọc tin, xem ảnh hưởng lan tới đâu, rồi quyết định chuyện tiền nong cho mình hoặc cho doanh nghiệp.</div></div>
-        <div class="stack">
-          ${G.lesson ? `<button class="btn primary block lessonbtn" data-act="lesson"><span>Chương học mẫu · ${esc(G.lesson.title)}<small>${esc(G.lesson.sub)} · ${lessonStatus()}</small></span></button>` : ''}
-          <button class="btn ${G.lesson ? '' : 'primary'} block" data-act="start">Chọn nhân vật để chơi</button>
-          ${cont ? `<button class="btn block" data-act="continue">Tiếp tục lượt ${cont.turn} · ${esc(ch(cont).code)}</button>` : ''}
-          ${store.profile ? `<button class="btn block" data-act="go" data-to="journey">Hành trình của ${esc(store.profile.type === 'cfo' ? 'CFO' : 'nhà đầu tư')}</button>` : ''}
-          <div class="row"><button class="btn ghost" style="flex:1" data-act="go" data-to="welcome">Giới thiệu</button><button class="btn ghost" style="flex:1" data-act="go" data-to="settings">Cài đặt</button></div>
-        </div>
-        <p class="small muted">Bản thử nghiệm. Giá cổ phiếu trong game là số mô phỏng, chưa phải dữ liệu thật.</p>
+      ${ticker()}
+      <div class="hubbtns">
+        ${cont ? `<button class="bigb gold" data-act="continue">▶ Tiếp tục<small>${esc(ch(cont).code)} · tháng ${cont.turn}</small></button>` : ''}
+        <button class="bigb teal" data-act="go" data-to="journey">Chọn màn chơi<small>Du hành và kịch bản</small></button>
+        ${G.scenario ? `<button class="bigb red" data-act="scenario">Phố Wall 2008<small>${esc(G.scenario.status(store))}</small></button>` : ''}
       </div>
     </div>`;
-  }
-
-  function lessonStatus() {
-    const ls = store.lesson;
-    if (!ls) return 'nên chơi trước nếu bạn mới bắt đầu';
-    if (ls.seen && ls.seen.done) return 'đã hoàn thành';
-    return 'đang học';
   }
 
   /* Nhân vật dựng sẵn: chọn là vào chương ngay */
@@ -81,6 +148,7 @@
 
   /* ================= Hướng dẫn lượt đầu ================= */
   function guideBox(r) {
+    return ''; // v0.9: bỏ hướng dẫn từng bước, để người chơi tự khám phá
     const g = store.guide;
     if (!g || g.run !== r.id || r.turn !== 1) return '';
     const inv = r.s.kind === 'investor';
@@ -100,22 +168,12 @@
 
   /* ================= 00 · Màn chào người dùng thử ================= */
   function vWelcome() {
-    return `<div class="paper welcome">
-      <div class="nora">${SP.char('nora', 4, 'bob')}<div class="bubble">Chào bạn, mình là Nora! Cảm ơn bạn đã thử Planora.</div></div>
-      <h2 id="h" tabindex="-1" style="margin-top:14px">Planora là gì?</h2>
-      <p>Một trò chơi giúp bạn hiểu tài chính bằng cách tự trải qua những lần kinh tế biến động. Bạn vào vai một người đi làm hoặc giám đốc tài chính, đọc tin, xem ảnh hưởng lan tới đâu và tự quyết định chuyện tiền nong. Không cần biết trước về kinh tế.</p>
-      <h3>Bạn nên bắt đầu từ đâu?</h3>
-      <div class="cards">
-        <div class="cc"><b>Chương học mẫu · khoảng 12 phút</b><p class="small">“Có lãi mà vẫn hết tiền”: hiểu vì sao doanh nghiệp có lãi vẫn thiếu tiền trả lương. Có câu hỏi nhanh trước và sau để bạn thấy mình hiểu thêm bao nhiêu.</p>
-          <button class="btn primary small" data-act="welcomeGo" data-to="lesson">Chơi chương học mẫu</button></div>
-        <div class="cc"><b>Vào vai một nhân vật · khoảng 15 phút</b><p class="small">Chọn Lan, Tuấn hoặc chị Hoa và sống qua 6 tháng biến động. Nora sẽ chỉ bạn từng bước ở lượt đầu.</p>
-          <button class="btn small" data-act="welcomeGo" data-to="type">Chọn nhân vật</button></div>
-      </div>
-      <h3 style="margin-top:14px">Cần biết trước khi chơi</h3>
-      <ul class="small"><li>Đây là bản thử nghiệm. Giá cổ phiếu và số liệu doanh nghiệp là <b>mô phỏng</b>, không phải dữ liệu thật, không phải lời khuyên đầu tư.</li>
-        <li>Tiến trình lưu trên trình duyệt này. Bạn thoát ra lúc nào cũng được.</li>
-        <li>Chơi xong, bạn chia sẻ giúp: chỗ nào khó hiểu, chỗ nào thú vị, bạn có muốn chơi tiếp không.</li></ul>
-      <div class="row end"><button class="btn ghost" data-act="welcomeGo" data-to="lobby">Vào sảnh</button></div>
+    return `<div class="paper welcome w9">
+      <div class="who">${SP.char('nora', 5, 'bob')}</div>
+      <h2 id="h" tabindex="-1">Planora</h2>
+      <p class="lead">Quay lại những lần thị trường rung chuyển. Tiền là của bạn, quyết định cũng vậy.</p>
+      <div class="row" style="justify-content:center"><button class="btn primary" data-act="welcomeGo" data-to="lobby">Chơi</button></div>
+      <p class="small muted" style="margin-top:14px">Bản thử nghiệm · tiến trình lưu trên trình duyệt này</p>
     </div>`;
   }
 
@@ -212,33 +270,31 @@
   }
   function vJourney() {
     const p = store.profile;
-    const items = CHAPTERS.map(([n, key]) => {
+    const card = (o) => `<div class="mcard${o.on ? ' on' : ''}"><div class="mart">${o.art}</div><div class="mbody">
+      <small class="mtag">${esc(o.tag)}</small><h3>${esc(o.title)}</h3><p>${esc(o.hook)}</p>${o.status ? `<small class="mstat">${esc(o.status)}</small>` : ''}
+      <div class="row">${o.btns}</div></div></div>`;
+    const items = [];
+    let locked = 0;
+    for (const [n, key] of CHAPTERS) {
       const c = G.CH[key];
-      if (!c) return `<div class="paper chapter locked"><div class="head">${SP.icon('clock', 4)}<div><b>${key}</b><div class="status">Chưa mở</div>
-        <button class="btn small ghost" data-act="lockInfo" data-n="${n}">Khi nào mở?</button></div></div></div>`;
+      if (!c) { locked++; continue; }
+      if (!p) { const tp0 = TOPIC[key]; items.push(card({ art: SP.icon(c.icon, 12), tag: c.code, title: tp0 ? tp0.name : c.realName, hook: c.teaser, btns: '<button class="btn primary" data-act="start">▶ Chọn nhân vật</button>' })); continue; }
       const rs = runsFor(key), active = rs.find((r) => !r.done), done = rs.find((r) => r.done);
-      const status = active ? 'Đang chơi' : done ? 'Đã hoàn thành' : 'Chưa chơi';
       const tp = TOPIC[key];
-      const title = done ? `${c.code} · ${c.realName}` : tp ? `${c.code} · ${tp.name}` : c.code;
-      return `<div class="paper chapter"><div class="head">${SP.icon(done ? c.icon : 'clock', 4)}<div>
-        <h3 style="margin:0">${esc(title)}</h3><div class="status">${status}${done ? ' · ' + esc(c.realSub) : ''}</div>
-        ${tp ? `<div class="small"><b>Bạn học:</b> ${esc(tp.learn)}</div>` : ''}<p class="small muted" style="margin:4px 0 0">${esc(c.teaser)}</p></div></div>
-        <div class="row" style="margin-top:10px">
-          ${active ? `<button class="btn primary small" data-act="resume" data-id="${active.id}">Tiếp tục lượt ${active.turn}</button>` : `<button class="btn primary small" data-act="enter" data-ch="${key}">Vào chương</button>`}
-          ${done ? `<button class="btn small" data-act="summary" data-id="${done.id}">Xem tổng kết</button><button class="btn small" data-act="enter" data-ch="${key}">Chơi lại</button>` : ''}
-        </div></div>`;
-    }).join('');
-    return `<div class="paper"><div class="pick"><div class="who">${SP.char(E.profileChar(p), 2)}</div><div>
-      <h2 id="h" tabindex="-1">Hành trình</h2><p class="muted" style="margin:0">${esc(p.name || 'Hồ sơ tuỳ chỉnh')} · ${p.type === 'cfo' ? 'CFO' : 'Nhà đầu tư cá nhân'}</p>
-      <div class="row" style="margin-top:8px"><button class="btn small" data-act="newProfile">Đổi hồ sơ</button><button class="btn small ghost" data-act="go" data-to="lobby">Về sảnh</button></div></div></div>
-      <p class="small muted" style="margin-top:10px">Bản thử nghiệm mở hai chương. Mỗi lần chơi lại là một lần chơi mới, kết quả cũ vẫn được giữ.</p></div>
-      <div class="cards">${G.lesson ? `<div class="paper chapter"><div class="head">${SP.icon('cash', 4)}<div><h3 style="margin:0">Chương học mẫu · ${esc(G.lesson.title)}</h3>
-        <div class="status">${esc(lessonStatus())}</div><div class="small"><b>Bạn học:</b> doanh thu khác tiền thu, khoản phải thu, chu kỳ tiền mặt</div>
-        <p class="small muted" style="margin:4px 0 0">Nên chơi trước khi nhận vai CFO. Không cần tạo hồ sơ.</p></div></div>
-        <div class="row" style="margin-top:10px"><button class="btn primary small" data-act="lesson">${store.lesson ? 'Tiếp tục học' : 'Bắt đầu học'}</button></div></div>` : ''}${items}
-        <div class="paper chapter locked"><div class="head">${SP.block('machine', 3)}<div><b>Tương lai</b><div class="status">Sắp có</div>
-        <p class="small muted" style="margin:4px 0 0">Các kịch bản giả định về tương lai: thị trường sập trong vài phút vì AI, nước biển dâng, thuế carbon, lộ dữ liệu ngân hàng, AI làm thay nhiều việc.</p></div></div></div>
-      </div>`;
+      items.push(card({ art: SP.icon(c.icon, 12), tag: c.code + (done ? ' · ' + c.realSub : ''), title: tp ? tp.name : c.realName, hook: c.teaser, on: !!active,
+        status: active ? `Đang chơi · tháng ${active.turn}/${c.turns}` : done ? 'Đã xong' : '',
+        btns: (active ? `<button class="btn primary" data-act="resume" data-id="${active.id}">▶ Tiếp tục</button>` : `<button class="btn primary" data-act="enter" data-ch="${key}">▶ Chơi</button>`)
+          + (done ? `<button class="btn ghost small" data-act="summary" data-id="${done.id}">Kết quả</button>` : '') }));
+    }
+    if (G.scenario) {
+      const st = G.scenario.started && G.scenario.started(store);
+      items.unshift(card({ art: SP.icon("stock", 12), tag: 'Giả định · 2008', title: 'Phố Wall trong cơn bão', hook: 'Lehman sụp, AIG chao đảo. Bạn cầm quỹ và ra lệnh.', on: st,
+        status: G.scenario.status(store), btns: `<button class="btn primary" data-act="scenario">▶ ${st ? 'Tiếp tục' : 'Chơi'}</button>` }));
+    }
+    return `<div class="jhead"><h2 id="h" tabindex="-1">Chọn màn</h2>${badge(true)}
+      <div class="row" style="gap:6px">${p ? `<button class="btn small ghost" data-act="newProfile" title="Du hành dùng nhân vật này">${SP.char(E.profileChar(p), 1)} ${esc((p.name || 'Nhân vật').split(' · ')[0])} · đổi</button>` : `<button class="btn small" data-act="start">Chọn nhân vật cho Du hành</button>`}<button class="btn small ghost" data-act="go" data-to="lobby">← Sảnh</button></div></div>
+      <div class="mgrid">${items.join('')}</div>
+      <p class="small muted mlock">🔒 ${locked} chuyến du hành nữa và các kịch bản tương lai đang được dựng.</p>`;
   }
 
   /* ================= 05 · Nora mở chương ================= */
@@ -246,7 +302,7 @@
     const r = run(), c = ch(r), s = r.s;
     let body;
     if (s.kind === 'investor') {
-      body = `<h3>Chọn 2–4 rổ để theo dõi</h3><p class="small muted">Tiết kiệm và vàng lúc nào cũng có. Bạn sẽ nhận tin và mua bán được cổ phiếu ở các ngành đã chọn.</p>
+      body = `<h3>Chọn 2–4 nhóm cổ phiếu để giao dịch</h3>
         <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${c.baskets.map((b) => `<button class="chip" style="display:flex;gap:10px;align-items:center;justify-content:flex-start;padding:10px" aria-pressed="${ui.sel.includes(b.id)}" data-act="toggleBasket" data-id="${b.id}">${SP.icon(b.icon, 4)}<span>${esc(b.name)}<br><small class="muted">${esc(b.code)}</small></span></button>`).join('')}</div>
         <p class="small" style="margin-top:8px">Đã chọn ${ui.sel.length}/4</p>`;
     } else {
@@ -258,12 +314,12 @@
         <dt>Nợ gốc</dt><dd>${s.debt.turn ? `${fmt(s.debt.amount)} · đầu lượt ${s.debt.turn}` : 'Sau chương'}</dd></dl>
         <h3 style="margin-top:12px">Khoản phải thu đã biết</h3>
         <div class="timeline-rec">${s.receivables.length ? s.receivables.map((x) => `<span>Lượt ${x.turn}: +${fmt(x.amount)}</span>`).join('') : '<span>Không có, bán là thu tiền ngay</span>'}</div>
-        <p class="small muted" style="margin-top:10px">Các ngành có liên quan: ${c.chain.nodes.filter((n) => n.id !== 'shock').map((n) => esc(n.label)).join(', ')}.</p>`;
+`;
     }
     const can = s.kind === 'cfo' || (ui.sel.length >= 2 && ui.sel.length <= 4);
     return `${guideBox(r)}<div class="paper">
       <div class="nora">${SP.char('nora', 4, 'bob')}<div class="bubble"><b>${esc(c.code)}</b><br>“${esc(c.noraOpen)}”</div></div>
-      <h2 id="h" tabindex="-1" style="margin-top:16px">Ba điều bạn cần nhớ</h2>
+      <h2 id="h" tabindex="-1" style="margin-top:16px">Tình hình của bạn</h2>
       <ul>${E.topConstraints(r.profile).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       ${body}
       <div class="row end"><button class="btn ghost" data-act="toJourney">Về hành trình</button>
@@ -287,17 +343,17 @@
     }
     return `<div class="hud"><span class="ttl">${esc(c.code)} · Tháng ${r.turn}/${c.turns}</span>
       <span aria-label="Còn ${pts} trên 3 điểm thời gian"><span class="pips">${[0, 1, 2].map((i) => `<i class="pip ${i < pts ? 'on' : ''}"></i>`).join('')}</span> <span class="small">${pts}/3 điểm</span></span>
-      <span class="row" style="gap:6px"><button class="btn small ghost" data-act="toJourney" title="Tiến trình được lưu, quay lại chơi tiếp bất cứ lúc nào">← Về hành trình</button><button class="btn small ghost" data-act="sheet" data-s="log">Nhật ký</button><button class="btn small ghost" data-act="go" data-to="settings">Cài đặt</button></span>
+      <span class="row" style="gap:6px"><button class="btn small ghost" data-act="toJourney" title="Tiến trình được lưu">← Thoát</button></span>
       <span class="urgent">${esc(urgent)}</span></div>${guideBox(r)}`;
   }
 
   function vPlay() {
     const r = run(), tab = r.tab || 'news';
     if (G.phone && G.phone.showing(r)) return hud(r) + G.phone.intro(r, PH());
-    const STEPS = [['news', 'Chuyện gì đang xảy ra?', 'Tin'], ['chain', 'Ngành nào bị ảnh hưởng?', 'Ảnh hưởng'], ['decide', r.s.kind === 'investor' ? 'Bạn chia tiền thế nào?' : 'Bạn điều hành ra sao?', 'Quyết định']];
+    const STEPS = [['news', 'Chuyện gì đang xảy ra?', 'Tin'], ['decide', r.s.kind === 'investor' ? 'Bạn chia tiền thế nào?' : 'Bạn điều hành ra sao?', 'Quyết định']];
     const i = STEPS.findIndex((x) => x[0] === tab);
-    const body = tab === 'news' ? vNews(r) : tab === 'chain' ? vChain(r) : r.s.kind === 'investor' ? vAlloc(r) : vDesk(r);
-    const next = i < 2 ? `<button class="btn primary" data-act="tab" data-tab="${STEPS[i + 1][0]}">Tiếp: ${STEPS[i + 1][2].toLowerCase()} →</button>` : '<button class="btn primary" data-act="review">Xong, kiểm tra lại →</button>';
+    const body = tab === 'news' ? vNews(r) : r.s.kind === 'investor' ? vAlloc(r) : vDesk(r);
+    const next = i < STEPS.length - 1 ? `<button class="btn primary" data-act="tab" data-tab="${STEPS[i + 1][0]}">Tiếp: ${STEPS[i + 1][2].toLowerCase()} →</button>` : '<button class="btn primary" data-act="review">Xong, kiểm tra lại →</button>';
     return `${hud(r)}<div class="stage">
       <nav class="stepper" aria-label="Các bước trong tháng">${STEPS.map(([k, q, l], j) => `<button data-act="tab" data-tab="${k}" class="${j < i ? 'done' : ''}" ${j === i ? 'aria-current="step"' : ''}><span>${j < i ? '✓' : j + 1}</span>${esc(l)}</button>`).join('<i aria-hidden="true"></i>')}</nav>
       <h2 class="ask" id="h" tabindex="-1">${esc(STEPS[i][1])}</h2>
@@ -330,7 +386,6 @@
       ${cur.points === 0 ? '<p class="small muted">Bạn đã dùng hết điểm lượt này.</p>' : ''}
       ${E.newsFor(r).map((n) => newsItem(r, n, true)).join('')}
       <details class="more" ${r.s.kind === 'cfo' ? 'open' : ''}><summary>Tiền đầu tháng</summary><table class="openlog"><tbody>${(cur.openLog || []).map((x) => `<tr><td>${esc(x[0])}${x[2] === 'info' ? ' <span class="small muted">(chỉ ghi sổ, chưa rút)</span>' : ''}</td><td>${money(x[1], true)}</td></tr>`).join('')}</tbody></table></details>
-      <details class="more"><summary>Điểm thời gian là gì?</summary><p class="small">Đọc tiêu đề thì miễn phí. Mỗi tháng bạn có 3 ${term('điểm thời gian', 'điểm thời gian')} để tìm hiểu sâu hơn: đọc báo cáo hoặc kiểm chứng tin mất 1 điểm, hỏi chuyên gia mất 2. Điểm không dùng sẽ mất khi hết tháng.</p></details>
       ${past.length ? `<details class="more"><summary>Tin các tháng trước (${past.flat().length})</summary>${past.map((arr, i) => `<h3 style="margin-top:10px">Lượt ${i + 1}</h3>${arr.map((n) => newsItem(r, n, false)).join('')}`).join('')}</details>` : ''}
     </div>`;
   }
@@ -425,7 +480,6 @@
       <div class="small">Tài sản rủi ro ${risky}% · khẩu vị ${rmax}%</div>
       <div class="meter" role="img" aria-label="Tài sản rủi ro ${risky}%, ngưỡng nhắc ${rmax}%"><span style="width:${Math.min(100, risky)}%;${risky > rmax ? 'background:#8e341d' : ''}"></span><b style="left:${rmax}%"></b></div>
       <div class="row" style="margin-top:12px"><button class="btn small ghost" data-act="keepAlloc">Đặt lại như đầu tháng</button></div>
-      <details class="more"><summary>Quy tắc chia tiền và phí</summary><p class="small">${term('tỷ trọng', 'Tỷ trọng')} tăng giảm mỗi lần 5%, tính cả tiền mặt, cộng lại phải đủ 100%. Lệnh mua bán khớp theo giá cuối tháng, tiền bán về đầu tháng sau. Phí cổ phiếu 0,15% (bán thêm thuế 0,1%), vàng 0,5%. <span class="tag sim">Giá mô phỏng</span></p></details>
     </div>`;
   }
 
@@ -569,14 +623,12 @@
       <h2 id="h" tabindex="-1">Kết quả lượt ${r.turn}</h2>
       ${res.eventTitle ? `<p class="small muted">Biến cố: ${esc(res.eventTitle)} · ${esc(res.eventChoice || '')}</p>` : ''}
       ${body}
-      ${ui.why ? `<div class="note"><b>Vì sao thay đổi?</b><ul>${res.explain.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${false ? `<div class="note"><b>Vì sao thay đổi?</b><ul>${res.explain.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <b>Đầu lượt</b><ul>${(res.openLog || []).map((x) => `<li>${esc(x[0])}: ${fmt(x[1])}</li>`).join('')}</ul>
         ${whyModel(res)}</div>` : ''}
       ${cmp}
       <div class="row end" style="margin-top:12px">
-        <button class="btn ${ui.why ? 'primary' : ''}" data-act="why" aria-expanded="${!!ui.why}">${ui.why ? 'Ẩn giải thích' : 'Vì sao?'}</button>
         ${E.canRetry(r) ? '<button class="btn" data-act="retry">Thử lại lượt này</button>' : ''}
-        <button class="btn" data-act="sheet" data-s="log">Xem nhật ký</button>
         <button class="btn primary" data-act="next">${last ? 'Xem chuyện đã xảy ra thật' : 'Sang lượt kế tiếp'}</button></div>
     </div>`;
   }
@@ -590,7 +642,7 @@
     const cells = keys.map((k) => { const d = (P[k][t] / P[k][t - 1] - 1) * 100; return `<div class="${d < -0.5 ? 'dn' : d > 0.5 ? 'up' : ''} ${held(k) ? 'mine' : ''}"><small>${esc(name(k))}</small><b>${d > 0 ? '+' : ''}${d.toLocaleString('vi-VN', { maximumFractionDigits: 0 })}%</b></div>`; });
     const worst = Math.min(...keys.map((k) => P[k][t] / P[k][t - 1] - 1));
     return `<h3 style="margin-top:14px">Thị trường tháng này</h3><div class="mkt">${cells.join('')}</div>
-      <p class="small muted" style="margin:0">${worst < -0.15 ? '<b class="neg">Một tháng hoảng loạn.</b> ' : ''}Khung viền vàng là tài sản bạn đang giữ. Giá trong chương là số mô phỏng.</p>`;
+      <p class="small muted" style="margin:0">${worst < -0.15 ? '<b class="neg">Một tháng hoảng loạn.</b> ' : ''}Khung viền vàng là tài sản bạn đang giữ. ${c.real ? 'Giá là chỉ số thật của các rổ cổ phiếu đại diện, tên mã được công bố ở cuối chương.' : 'Giá trong chương là số mô phỏng.'}</p>`;
   }
 
   // Công thức, giả định và giới hạn của mô hình: đặt sau nút "Vì sao?" để người mới không quá tải
@@ -603,7 +655,7 @@
     return `<b>Công thức</b><ul class="small">
       <li>Tổng tài sản = Tiền khả dụng + Tiền chờ + Tiết kiệm (gốc + lãi) + Σ (số đơn vị × giá đóng lượt).</li>
       <li>Thay đổi giá trị một rổ = số đơn vị × (giá cuối lượt − giá đầu lượt). Phí và thuế bán trừ thẳng vào tiền.</li></ul>
-      <b>Giả định và giới hạn</b><p class="small">1 lượt = 1 tháng. Giá theo <b>chuỗi mô phỏng</b> theo xu hướng, chưa phải dữ liệu lịch sử. Lệnh khớp hết theo giá đóng lượt, không tính trượt giá.</p>`;
+      <b>Giả định và giới hạn</b><p class="small">1 lượt = 1 tháng. ${(run() && ch(run()).real) ? 'Giá theo <b>chỉ số lịch sử thật</b> của rổ cổ phiếu đại diện, đóng cửa cuối tháng.' : 'Giá theo <b>chuỗi mô phỏng</b> theo xu hướng, chưa phải dữ liệu lịch sử.'} Lệnh khớp hết theo giá đóng lượt, không tính trượt giá.</p>`;
   }
   // So sánh các lần thử của cùng một lượt (cùng điều kiện mở lượt)
   function compareTries(res, tries) {
@@ -649,7 +701,7 @@
         { name: 'Danh mục của bạn', data: me, color: '#14675d', main: true },
         { name: 'Tiền gửi', data: dep, color: '#6b4fa0' },
         { name: 'Vàng', data: gold, color: '#b8860b' },
-        { name: 'VN-Index · chỉ số giá · mô phỏng', data: vn, color: '#a3321d', dash: true },
+        { name: c.real ? 'VN-Index · chỉ số giá thật' : 'VN-Index · chỉ số giá · mô phỏng', data: vn, color: '#a3321d', dash: true },
       ];
       const hasNet = H.every((h) => h.extNet != null);
       let cum = 0; const cumNet = [0, ...H.map((h) => (cum += h.extNet || 0))];
@@ -678,11 +730,10 @@
       <ul class="tl">${c.reveal.timeline.map((x) => `<li><span class="when">Lượt ${x.turn}<br><span class="small">${esc(c.reveal.months[x.turn - 1])}</span></span>
         <span>${esc(x.text)}<br><span class="tag hist">Dữ liệu lịch sử</span>${x.url ? `<a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>` : `<span class="small muted">${esc(x.source)}</span>`}</span></li>`).join('')}</ul>
       ${epilogue(r)}
-      <h3 style="margin-top:14px">Giá trị cuối chương <span class="tag sim">Mô phỏng</span></h3>
+      <h3 style="margin-top:14px">Giá trị cuối chương <span class="tag sim">${c.real ? 'Giá thật, quyết định của bạn' : 'Mô phỏng'}</span></h3>
       ${revealIntro}<div class="fig">${chart}</div>${r.s.kind === 'investor' ? `<details><summary class="small">Xem bảng tổng tài sản theo tháng</summary>${table}</details>` : table}
-      <div class="note"><span class="tag">Chưa có số liệu thật</span> Giá thật và tên doanh nghiệp thật sẽ được thêm sau khi kiểm tra nguồn. Hiện các nhóm cổ phiếu trong chương là mô phỏng.</div>
-      <div class="note"><b>Bài học của chương.</b> ${esc(c.reveal.lesson)}</div>
-      <div class="row end"><button class="btn primary" data-act="toNora">Gặp Nora</button></div>
+      ${c.real ? `<div class="note"><span class="tag ok">Số liệu thật</span> ${esc(c.real.note)}<ul class="small">${(c.baskets || []).filter((b) => c.real.tickers[b.id]).map((b) => `<li><b>${esc(b.name)}:</b> ${esc(c.real.tickers[b.id].join(', '))}</li>`).join('')}${c.real.vnindexClose ? `<li><b>VN-Index:</b> ${c.real.vnindexClose.map((v) => fmt(v)).join(' → ')} điểm</li>` : ''}</ul><p class="small muted" style="margin:0">Nguồn: ${c.real.sources.map((x) => esc(x.name)).join('; ')}. Giá trị tài sản của bạn vẫn là kết quả từ quyết định của bạn trên chuỗi giá này.</p></div>` : `<div class="note"><span class="tag">Chưa có số liệu thật</span> Giá thật và tên doanh nghiệp thật sẽ được thêm sau khi kiểm tra nguồn. Hiện các nhóm cổ phiếu trong chương là mô phỏng.</div>`}
+      <div class="row end"><button class="btn primary" data-act="toNora">Tiếp →</button></div>
     </div>`;
   }
 
@@ -718,21 +769,10 @@
         <div class="stat"><span class="small">Tiền khách nợ cao nhất</span><b class="num">${fmt(k.committed)}</b></div></div>
         <p class="small muted">Ô viền đậm là chỉ số bạn chọn làm ưu tiên.</p>`;
     }
-    const q = c.quiz;
-    return `<div class="paper">
-      <div class="nora">${SP.char('nora', 4, 'bob')}<div class="bubble">Mình nhặt ra ${moms.length || 'vài'} lúc đáng chú ý trong lần chơi của bạn. Bấm vào từng mục để xem lại lượt đó.</div></div>
-      <h2 id="h" tabindex="-1" style="margin-top:14px">Những lúc đáng xem lại</h2>
-      ${moms.length ? moms.map((m) => `<div class="note"><b>Lượt ${m.turn}.</b> ${esc(m.text)}<div class="row" style="margin-top:6px"><button class="btn small" data-act="sheet" data-s="log" data-turn="${m.turn}">Xem lại lượt ${m.turn}</button></div></div>`).join('') : '<p>Lần này chưa có gì nổi bật để nhận xét. Lần sau bạn thử đổi phương án hoặc đoán trước tác động nhé.</p>'}
-      <h3 style="margin-top:12px">Tin chưa kiểm chứng và điểm còn thừa</h3>
-      <p>${unread.length ? `${unread.length} tin đồn bạn chưa kiểm chứng: ${unread.map((n) => '“' + esc(n.title) + '”').join('; ')}.` : 'Bạn đã kiểm chứng mọi tin đồn đã xuất hiện.'} ${pointsLeft ? `Bạn còn bỏ phí ${pointsLeft} điểm thời gian.` : 'Bạn đã dùng hết điểm ở mọi lượt.'}</p>
-      <h3>Câu hỏi sau chương</h3><p>${esc(q.q)}</p>
-      <div class="opts">${q.options.map((o, i) => `<button class="btn" data-act="quiz" data-i="${i}" ${r.quizAnswer !== null ? 'aria-disabled="true"' : ''} ${r.quizAnswer === i ? 'style="background:' + (o.ok ? '#dff3e4' : '#f8e0d8') + '"' : ''}>${esc(o.t)}</button>`).join('')}</div>
-      ${r.quizAnswer !== null ? `<div class="note">${q.options[r.quizAnswer].ok ? '<b>Đúng.</b> ' : '<b>Chưa đúng.</b> '}${esc(q.explain)}</div>` : ''}
-      <h3 style="margin-top:12px">Nghĩ lại một chút</h3><p>${esc(c.reflection[r.s.kind])}</p>
-      ${r.reflection ? `<div class="note">Bạn đã trả lời: ${esc(r.reflection)}</div>` : `<label class="sr" for="refl">Câu trả lời của bạn</label><textarea id="refl" placeholder="Một hai câu là đủ"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn small primary" data-act="reflect">Trả lời</button><button class="btn small ghost" data-act="skipReflect">Bỏ qua</button></div>`}
-      <h3 style="margin-top:14px">${r.s.kind === 'investor' ? 'Phong cách đầu tư của bạn' : 'Kết quả điều hành'}</h3>${axes}
-      <div class="row end" style="margin-top:12px"><button class="btn primary" data-act="toCard">Xem thẻ hồ sơ</button></div>
+    return `<div class="paper" style="max-width:760px;margin:0 auto">
+      <h2 id="h" tabindex="-1">${r.s.kind === 'investor' ? 'Phong cách của bạn' : 'Kết quả điều hành'}</h2>${axes}
+      ${moms.length ? `<h3 style="margin-top:14px">Khoảnh khắc đáng nhớ</h3>${moms.map((m) => `<p class="small"><b>Tháng ${m.turn}.</b> ${esc(m.text)}</p>`).join('')}` : ''}
+      <div class="row end" style="margin-top:12px"><button class="btn primary" data-act="toCard">Xem thẻ của bạn →</button></div>
     </div>`;
   }
 
@@ -794,7 +834,6 @@
     return `<div class="paper" style="max-width:640px;margin:0 auto"><h2 id="h" tabindex="-1">Cài đặt</h2>
       <div class="field"><h3>Âm thanh hiệu ứng</h3><button class="chip" aria-pressed="${st.sound}" data-act="setting" data-k="sound">${st.sound ? 'Đang bật' : 'Đang tắt'}</button><div class="effect">Phát tiếng ngắn khi mở hồ sơ, chốt lượt và xem kết quả.</div></div>
       <div class="field"><h3>Giảm chuyển động</h3><button class="chip" aria-pressed="${st.reduced}" data-act="setting" data-k="reduced">${st.reduced ? 'Đang bật' : 'Đang tắt'}</button></div>
-      <div class="field"><h3>Chú giải thuật ngữ</h3><div class="chips">${Object.keys(G.GLOSSARY).map((k) => term(k)).join(' · ')}</div></div>
       <div class="field"><h3>Trạng thái lưu</h3><p>${ui.saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Đã lưu trên thiết bị này.'} ${r ? `Lần chơi gần nhất: ${esc(ch(r).code)}, lượt ${r.turn}.` : ''}</p>
         <div class="row"><button class="btn small" data-act="reload">Thử tải lại</button>${r ? '<button class="btn small" data-act="continue">Tiếp tục từ bản lưu</button>' : ''}
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá mọi dữ liệu' : 'Xoá dữ liệu game'}</button></div></div>
@@ -819,9 +858,9 @@
   }
 
   /* ================= Chương học mẫu ================= */
-  function vLesson() {
-    if (!G.lesson) { ui.screen = 'lobby'; return vLobby(); }
-    return G.lesson.view(store, { esc, fmt, money, term, SP });
+  function vScenario() {
+    if (!G.scenario) { ui.screen = 'lobby'; return vLobby(); }
+    return G.scenario.view(store, { esc, fmt, SP });
   }
 
   /* ================= Vẽ ================= */
@@ -835,9 +874,12 @@
     } else {
       if (ui.screen === 'run') ui.screen = 'lobby';
       key = ui.screen;
-      if (ui.screen === 'lesson') key = 'lesson-' + (store.lesson ? store.lesson.step + (store.lesson.last ? store.lesson.last.n : '') : '');
-      html = { lobby: vLobby, type: vType, edit: vEdit, preview: vPreview, journey: vJourney, settings: vSettings, lesson: vLesson, welcome: vWelcome }[ui.screen]();
+      if (ui.screen === 'lesson') ui.screen = key = 'scenario';
+      if (ui.screen === 'scenario') key = 'sc-' + (G.scenario.key ? G.scenario.key(store) : '');
+      html = { lobby: vLobby, type: vType, edit: vEdit, preview: vPreview, journey: vJourney, settings: vSettings, scenario: vScenario, welcome: vWelcome, title: vTitle }[ui.screen]();
     }
+    if (ui.screen !== 'title') { const k = rankOf(store); if (store.rankLv == null) store.rankLv = k.lv; else if (k.lv > store.rankLv) { store.rankLv = k.lv; persist(); ui.toast = 'Lên hạng ' + k.lv + ': ' + k.name; setTimeout(() => { ui.toast = null; render(); }, 3200); sfx('reveal'); } }
+    document.body.classList.toggle('is-title', ui.screen === 'title');
     const y = window.scrollY;
     app.innerHTML = html + vSheet() + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
     if (key !== ui.focusKey) {
@@ -870,7 +912,7 @@
     enter: (d) => { const r = E.newRun(store, d.ch, store.profile); ui.sel = []; ui.screen = 'run'; sfx('open'); return r; },
     resume: (d) => { store.current = d.id; ui.screen = 'run'; },
     summary: (d) => { store.current = d.id; store.runs[d.id].phase = 'nora'; ui.screen = 'run'; },
-    toJourney: () => { ui.screen = store.profile ? 'journey' : 'lobby'; if (run() && !run().done) toast('Đã lưu. Bấm “Tiếp tục lượt” để chơi tiếp.'); },
+    toJourney: () => { ui.screen = 'journey'; if (run() && !run().done) toast('Đã lưu.'); },
     toggleBasket: (d) => { const i = ui.sel.indexOf(d.id); if (i >= 0) ui.sel.splice(i, 1); else if (ui.sel.length < 4) ui.sel.push(d.id); else toast('Tối đa 4 rổ.'); },
     beginChapter: () => { const r = run(); if (r.s.kind === 'investor' && (ui.sel.length < 2 || ui.sel.length > 4)) return; E.startChapter(r, ui.sel); r.tab = 'news'; },
     tab: (d) => { run().tab = d.tab; ui.focusKey += '-'; window.scrollTo(0, 0); },
@@ -913,7 +955,7 @@
     commit: (d, el) => { if (el.disabled) return; const r = run(); E.commit(r); ui.why = false; sfx('commit'); say(`Đã chốt lượt ${r.turn}.`); },
     why: () => { ui.why = !ui.why; },
     retry: () => { const r = run(); if (G.phone) G.phone.forget(r); if (E.retryTurn(r)) { ui.why = false; say(`Thử lại lượt ${r.turn} với cùng điều kiện.`); } },
-    lesson: () => { ui.prev = ui.screen; ui.screen = 'lesson'; },
+    scenario: () => { ui.prev = ui.screen; ui.screen = 'scenario'; },
     quick: (d) => {
       const q = QUICK.find((x) => x.id === d.id); if (!q) return;
       const D = q.type === 'cfo' ? G.CFO : G.INV, tpl = D.templates.find((t) => t.id === q.tpl);
@@ -926,6 +968,7 @@
     },
     guideTab: (d) => { run().tab = d.tab; ui.focusKey += '-'; window.scrollTo(0, 0); },
     guideOff: () => { store.guide = null; },
+    titleGo: () => { store.welcomed = true; ui.screen = 'lobby'; sfx('open'); },
     welcomeGo: (d) => { store.welcomed = true; ui.screen = d.to; },
     Lexit: () => { ui.screen = 'lobby'; },
     next: () => { const r = run(); E.nextTurn(r); ui.nodeSel = null; ui.predNode = null; if (r.phase === 'reveal') sfx('reveal'); },
@@ -951,7 +994,7 @@
     // không đóng bảng khi bấm vào bên trong nội dung
     if (el.dataset.act === 'closeSheet' && el.classList.contains('sheet-back') && ev.target.closest('.sheet')) return;
     const name = el.dataset.act;
-    const lfn = !ACT[name] && G.lesson && G.lesson.act[name];
+    const lfn = !ACT[name] && G.scenario && G.scenario.act[name];
     const fn = ACT[name] || (lfn ? (d) => lfn(store, d) : null);
     if (!fn) return;
     if (el.disabled) return;
@@ -962,6 +1005,7 @@
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); }
+    else if (ui.screen === 'title' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== 'Tab' && ev.key !== 'Shift') { ev.preventDefault(); ACT.titleGo(); persist(); render(); }
   });
 
   // Nút quay lại của trình duyệt và điện thoại: lùi một bước trong game thay vì rời trang
@@ -973,11 +1017,7 @@
       if (r.phase === 'play' && r.tab && r.tab !== 'news') { r.tab = r.tab === 'decide' ? 'chain' : 'news'; return; }
       ui.screen = store.profile ? 'journey' : 'lobby'; return;
     }
-    if (ui.screen === 'lesson' && store.lesson) {
-      const order = ['intro', 'pre', 'concept', 'formula', 'decide', 'result', 'apply', 'post', 'done'], i = order.indexOf(store.lesson.step);
-      if (i > 0) { store.lesson.step = order[i - 1]; return; }
-      ui.screen = 'lobby'; return;
-    }
+    if (ui.screen === 'scenario') { ui.screen = 'journey'; return; }
     if (ui.screen === 'settings') { ACT.back(); return; }
     if (ui.screen === 'edit') { ui.screen = 'type'; return; }
     if (ui.screen === 'preview') { ui.screen = ui.draft && ui.draft.name === 'Hồ sơ tuỳ chỉnh' ? 'edit' : 'type'; return; }
@@ -987,7 +1027,7 @@
     history.replaceState({ planora: 0 }, '');
     history.pushState({ planora: 1 }, '');
     window.addEventListener('popstate', () => {
-      if (ui.screen === 'lobby') { history.back(); return; } // ở sảnh thì cho rời trang như bình thường
+      if (ui.screen === 'lobby' || ui.screen === 'title') { history.back(); return; } // ở sảnh thì cho rời trang như bình thường
       goBack(); persist(); render();
       try { history.pushState({ planora: 1 }, ''); } catch (e) { /* bỏ qua */ }
     });
@@ -996,7 +1036,7 @@
   // Mở lại giữa hai pha: đưa về đúng pha đã lưu
   const r0 = run();
   if (r0 && !r0.done && r0.phase !== 'open') ui.screen = 'lobby';
-  if (!store.welcomed) ui.screen = 'welcome'; // cả người đã chơi bản cũ cũng thấy màn chào một lần
+  ui.screen = 'title'; // v1.0: mỗi lần mở game là màn phố đêm, bấm phím bất kỳ để vào
   render();
   G.ui = { render, state: ui, get store() { return store; } };
 })();

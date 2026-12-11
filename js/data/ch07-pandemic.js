@@ -1,7 +1,8 @@
 /* Planora · data/ch07-pandemic.js
  * Gói chương 07 · Đại dịch (2020). Sáu lượt.
- * Chuỗi giá là CHUỖI MÔ PHỎNG theo xu hướng (chỉ số 100 = mở lượt 1).
- * Trước khi phát hành, thay bằng chuỗi lịch sử đã duyệt nguồn trong gói dữ liệu.
+ * Chuỗi giá mặc định là CHUỖI MÔ PHỎNG theo xu hướng (chỉ số 100 = mở lượt 1).
+ * Nếu có js/data/real-vn2020.js (sinh bởi tools/fetch_vn2020.py), giá được thay bằng chỉ số thật
+ * của các rổ cổ phiếu đại diện, VN-Index và vàng quy đổi VND, tính từ đóng cửa 31/12/2019 = 100.
  * Trong màn đang chơi: không có tên doanh nghiệp, mã, ngày hay năm.
  */
 (function () {
@@ -307,4 +308,19 @@
       explain: 'Tổng tài sản khác tiền dùng được ngay. Tiền bán chờ về đầu lượt sau, nên khoản đến hạn trong lượt phải trả bằng tiền khả dụng.',
     },
   };
+
+  // Dữ liệu thật (nếu đã tải): thay chuỗi mô phỏng bằng chỉ số lịch sử, giữ nguyên số lượt
+  const RV = G.REAL && G.REAL.vn2020;
+  const ch = G.CH.pandemic;
+  if (RV && RV.turnIndex) {
+    const ok = Object.keys(ch.prices).every((k) => Array.isArray(RV.turnIndex[k]) && RV.turnIndex[k].length === ch.prices[k].length && RV.turnIndex[k].every((v) => typeof v === 'number' && v > 0));
+    if (ok) {
+      for (const k of Object.keys(ch.prices)) ch.prices[k] = RV.turnIndex[k].slice();
+      ch.real = {
+        tickers: RV.baskets, vnindexClose: RV.vnindexClose, generated: RV.meta && RV.meta.generated,
+        sources: (RV.meta && RV.meta.sources) || [],
+        note: 'Giá là chỉ số thật của các rổ cổ phiếu đại diện (bình quân đều), VN-Index và vàng thế giới quy đổi VND, đóng cửa 31/12/2019 = 100.',
+      };
+    }
+  }
 })();

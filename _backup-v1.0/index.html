@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planora · Cỗ máy thời gian thị trường</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app" aria-live="off">
+  <p style="padding:24px">Đang mở cỗ máy thời gian…</p>
+</main>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Planora cần JavaScript để chạy.</p></noscript>
+
+<!-- Thứ tự nạp: dữ liệu → đồ hoạ → luật chơi → giao diện. Script thường, chạy được cả khi mở file trực tiếp. -->
+<script src="js/data/real-vn2020.js"></script>
+<script src="js/data/real-wall2008.js"></script>
+<script src="js/data/profiles.js"></script>
+<script src="js/data/ch07-pandemic.js"></script>
+<script src="js/data/ch07-phone.js"></script>
+<script src="js/data/ch10-tariff.js"></script>
+<script src="js/scenario-2008.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
