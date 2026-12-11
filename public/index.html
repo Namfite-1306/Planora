@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planora · Cỗ máy thời gian tài chính</title>
+<meta name="description" content="Planora: trò chơi tài chính bằng tiếng Việt. Ngồi lên cỗ máy thời gian, quản lý quỹ qua ba giai đoạn thị trường có thật mà không biết trước mình đang ở thời kỳ nào.">
+<meta name="theme-color" content="#0b1622">
+<meta property="og:title" content="Planora · Cỗ máy thời gian tài chính">
+<meta property="og:description" content="Ba chuyến đi qua những giai đoạn thị trường có thật. Không ai biết trước.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1622'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%237fe0e0' stroke-width='4'/%3E%3Cpath d='M32 32V18M32 32l9 6' stroke='%23eaf6f4' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23d9a441'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@200;300;400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app" aria-live="off">
+  <p style="padding:24px">Đang mở sàn…</p>
+</main>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Planora cần JavaScript để chạy.</p></noscript>
+
+<!-- Thứ tự nạp: dữ liệu thật → âm thanh, chỉ báo, hạn mức → ba màn chơi → vỏ game. Script thường, chạy được cả khi mở file trực tiếp. -->
+<script src="js/data/real-v15.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/siren.js"></script>
+<script src="js/mandate.js"></script>
+<script src="js/timemask.js"></script>
+<script src="js/scenario-2008.js"></script>
+<script src="js/trip-engine.js"></script>
+<script src="js/trip-vn2019.js"></script>
+<script src="js/trip-vn2024.js"></script>
+<script src="js/lib/hero3d.js"></script>
+<script src="js/anon.js"></script>
+<script src="js/levelskin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

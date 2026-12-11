@@ -1,0 +1,10 @@
+{
+  // Cấu hình Cloudflare Workers cho Planora (trang tĩnh, không cần mã máy chủ)
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "planora",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}

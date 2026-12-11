@@ -7,7 +7,7 @@
 (function () {
   const G = (window.PLANORA = window.PLANORA || {});
   const AC = window.AudioContext || window.webkitAudioContext;
-  const st = { mode: 'home', panic: 0.2, siren: false, hurry: false, paused: false };
+  const st = { mode: 'home', panic: 0.2, siren: false, hurry: false, paused: false, lv: '', shock: false };
   // Nhạc có sẵn (tệp audio/bgm.mp3 do người chơi đặt vào thư mục game). Không có tệp thì quay về nhạc tự sinh.
   const TRACK = { src: 'audio/bgm.mp3', credit: 'Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release] · bản bỏ lời', el: null, ok: null };
   let ctx = null, master, music, fx, comp, noiseBuf, timer = null, nextT = 0, step = 0, levels = { music: 0.6, sfx: 0.8, musicOn: true, sfxOn: true, muted: false };
@@ -151,11 +151,54 @@
     try { SFX[kind](ctx.currentTime + 0.01); } catch (e) { /* bỏ qua */ }
   }
 
+
+  /* ---------- v1.8 · âm thanh nền riêng của từng màn, tự sinh (không dùng tệp ghi âm) ----------
+   * I   sàn giao dịch: tiếng rì rầm đám đông, máy báo giá lách cách, thỉnh thoảng chuông xa
+   * II  đường phố: tiếng xe chạy trầm, còi xe máy; khi có cú sốc phố vắng dần, còi im
+   * III bến cảng: tiếng sóng lên xuống, còi tàu trầm; khi có cú sốc thêm gió rít
+   * Đi theo âm lượng "Hiệu ứng âm thanh", tắt cùng nút tắt tiếng. */
+  let ambBed = null, ambTimer = null, ambLv = '';
+  function ambStop() {
+    if (ambTimer) { clearInterval(ambTimer); ambTimer = null; }
+    if (ambBed) { const b = ambBed; ambBed = null; try { b.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); setTimeout(() => { try { b.src.stop(); b.lfo && b.lfo.stop(); } catch (e) { /* bỏ qua */ } }, 1500); } catch (e) { /* bỏ qua */ } }
+    ambLv = '';
+  }
+  function ambStart(lv) {
+    if (!init()) return; ambStop(); ambLv = lv;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = noiseBuf; src.loop = true;
+    f.type = lv === 'wall' ? 'bandpass' : 'lowpass'; f.frequency.value = lv === 'wall' ? 650 : lv === 'trip' ? 380 : 700; f.Q.value = lv === 'wall' ? 0.6 : 0.4;
+    src.connect(f); f.connect(g); g.connect(fx); g.gain.value = 0.0001; src.start();
+    let lfo = null;
+    if (lv === 'tar') { lfo = ctx.createOscillator(); const lg = ctx.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); lfo.start(); }
+    ambBed = { src, f, g, lfo };
+    ambTimer = setInterval(ambTick, 250);
+  }
+  function ambTick() {
+    if (!ctx || ctx.state !== 'running' || !ambBed) return;
+    const t = ctx.currentTime + 0.02, sh = st.shock, lv = ambLv, r = Math.random();
+    const bed = lv === 'wall' ? 0.03 + st.panic * 0.03 : lv === 'trip' ? (sh ? 0.012 : 0.035) : 0.03;
+    ambBed.g.gain.setTargetAtTime(st.paused ? bed * 0.4 : bed, t, 0.8);
+    if (lv === 'wall') {
+      if (r < 0.35 + (sh ? 0.35 : 0)) osc('square', 2200 + Math.random() * 600, t + Math.random() * 0.2, 0.012, 0.012, fx, 0.001); // máy báo giá
+      if (r > 0.995) osc('sine', 1318, t, 1.8, 0.02, fx, 0.003); // chuông xa
+    } else if (lv === 'trip') {
+      if (!sh && r < 0.025) { const f0 = 380 + Math.random() * 140; osc('square', f0, t, 0.12, 0.012, fx, 0.005, 1400); osc('square', f0 * 1.26, t + 0.16, 0.14, 0.012, fx, 0.005, 1400); } // còi xe máy
+      if (!sh && r > 0.97) osc('sawtooth', 70 + Math.random() * 30, t, 1.6, 0.012, fx, 0.4, 260); // xe chạy ngang
+    } else if (lv === 'tar') {
+      if (r < 0.006) { osc('sawtooth', 82, t, 2.6, 0.03, fx, 0.3, 380); osc('sawtooth', 110, t, 2.6, 0.022, fx, 0.3, 380); } // còi tàu
+      if (sh && r > 0.8) noise(t, 1.2, 0.012, 2500, fx); // gió rít
+    }
+  }
+  function ambApply() {
+    const want = st.mode === 'game' && st.lv && levels.sfxOn && !levels.muted;
+    if (want && st.lv !== ambLv) ambStart(st.lv);
+    else if (!want && ambLv) ambStop();
+  }
   G.audio = {
     // gọi trong mỗi lần người dùng bấm: trình duyệt chỉ cho phát âm thanh sau thao tác của người dùng
-    unlock() { if (init() && ctx.state !== 'running') ctx.resume(); trackEl(); apply(); },
-    setLevels(s) { levels = { music: s.musicVol ?? 0.6, sfx: s.sfxVol ?? 0.8, musicOn: s.music !== false, sfxOn: s.sound !== false, muted: !!s.muted, src: s.musicSrc === 'synth' ? 'synth' : 'track' }; if (levels.src === 'track') trackEl(); apply(); },
-    setState(o) { const ch = o.mode !== undefined && o.mode !== st.mode || o.hurry !== undefined && o.hurry !== st.hurry || o.panic !== undefined && Math.abs(o.panic - st.panic) > 0.01; Object.assign(st, o); if (ch) trackApply(); },
+    unlock() { if (init() && ctx.state !== 'running') ctx.resume(); trackEl(); apply(); ambApply(); },
+    setLevels(s) { levels = { music: s.musicVol ?? 0.6, sfx: s.sfxVol ?? 0.8, musicOn: s.music !== false, sfxOn: s.sound !== false, muted: !!s.muted, src: s.musicSrc === 'synth' ? 'synth' : 'track' }; if (levels.src === 'track') trackEl(); apply(); if (ctx) ambApply(); },
+    setState(o) { const ch = o.mode !== undefined && o.mode !== st.mode || o.hurry !== undefined && o.hurry !== st.hurry || o.panic !== undefined && Math.abs(o.panic - st.panic) > 0.01; Object.assign(st, o); if (ch) trackApply(); if (ctx) ambApply(); },
     get track() { return { ok: TRACK.ok, credit: TRACK.credit, active: useTrack() && TRACK.ok === true, playing: !!(TRACK.el && !TRACK.el.paused), vol: TRACK.el ? +TRACK.el.volume.toFixed(2) : 0, t: TRACK.el ? +TRACK.el.currentTime.toFixed(1) : 0 }; },
     sfx,
     get running() { return !!(ctx && ctx.state === 'running'); },

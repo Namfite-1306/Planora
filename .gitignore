@@ -1,0 +1,30 @@
+# Thư viện cài bằng npm (chạy "npm install" để có lại)
+node_modules/
+
+# Tệp tạm và trạng thái cục bộ của Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Môi trường Python của tools/
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+
+# Nhật ký
+*.log
+npm-debug.log*
+logs/
+
+# Bản đóng gói và thư mục giải nén cũ (mã đã nằm ở gốc repo)
+*.zip
+planora-cloudflare/
+
+# Tệp hệ thống / trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
