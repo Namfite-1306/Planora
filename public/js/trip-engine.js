@@ -251,7 +251,7 @@
       return {
         label: w.step === 'end' ? `${cfg.kicker || 'Hành trình thời gian'} · ${NAME} · ${cfg.realName || ''}` : `${cfg.kicker || 'Hành trình thời gian'} · ${NAME}`, date: w.step === 'end' ? DATES[t] : TM.mask(DATES[t]), sess: w.step === 'trade' || w.step === 'after' ? `Phiên ${Math.min(w.t + (w.step === 'after' ? 0 : 1), N)}/${N}` : '',
         panic: w.step === 'intro' ? 0.12 : panic, diff: w.diff || 'normal', siren: w.step === 'trade' ? (sigOf(w, w.t) || {}).dir || null : undefined, live: w.step === 'trade', key: cfg.id + ':' + w.step + ':' + w.t, commit: P + 'commit', clear: P + 'clear',
-        open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(SESS[w.t].title), move: t ? `${cfg.benchName} ${pxf(B, S[t])} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `${cfg.benchName} ${pxf(B, S[0])}`, up: m >= 0 } : null,
+        open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(SESS[w.t].title), move: t ? `${cfg.benchName} ${pxf(B, S[t])} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `${cfg.benchName} ${pxf(B, S[0])}`, up: m >= 0, chg: m } : null,
         equity: w.step === 'intro' ? '' : money(equity(w)),
         after: w.step === 'after' && w.last ? { rel: (equity(w) - w.last.E0) / w.last.E0, ev: w.last.br && w.last.br.length ? ['cut'] : [] } : null,
         end: R ? { win: R.st.n >= 2 } : null,

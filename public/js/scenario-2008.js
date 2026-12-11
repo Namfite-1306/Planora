@@ -760,7 +760,7 @@
       label: `Giả định · ${NAME}${w.step === 'end' ? ' · ' + REAL_NAME : ''}` + (w.role && w.step !== 'intro' ? ' · ' + R_(w).name : ''), date: w.step === 'end' ? DATES[t] : TM.mask(DATES[t]),
       sess: w.step === 'trade' || w.step === 'after' ? `Phiên ${Math.min(w.t + (w.step === 'after' ? 0 : 1), N)}/${N}` : '',
       panic, diff: w.diff || 'normal', siren: w.step === 'trade' ? (sigOf(w, w.t) || {}).dir || null : undefined, live: w.step === 'trade' && !w.bust && !tutOpen(store, w), key: 'wall:' + (w.role || '') + ':' + w.step + ':' + w.t, commit: 'Zcommit', clear: 'Zclear',
-      open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(S.title), move: t ? `S&P 500 ${nf(PX.spx[t], 2)} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `S&P 500 ${nf(PX.spx[0], 2)}`, up: m >= 0 } : null,
+      open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(S.title), move: t ? `S&P 500 ${nf(PX.spx[t], 2)} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `S&P 500 ${nf(PX.spx[0], 2)}`, up: m >= 0, chg: m } : null,
       equity: w.step === 'intro' ? '' : money(equity(w)),
       after: w.step === 'after' && w.last ? { rel: (equity(w) - w.last.E0) / Math.max(1e-9, Math.abs(w.last.E0)), ev: w.last.ev.map((x) => x.k) } : null,
       end: w.step === 'end' ? { win: !w.bust && starsOf(w).n >= 2 } : null,

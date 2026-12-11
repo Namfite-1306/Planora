@@ -47,13 +47,17 @@
 
   /* ---------- Đồng hồ phiên ---------- */
   // v1.6: thời gian còn lại được lưu theo phiên, nên tải lại trang hay thoát ra rồi vào lại không làm đầy đồng hồ. Mỗi phiên tạm dừng tối đa 2 lần, khi dừng bảng lệnh bị che.
-  const clock = { key: '', left: 0, wait: 0, paused: false, warned: false, pauses: 0 }, MAX_PAUSE = 2;
+  const clock = { key: '', left: 0, total: 90, wait: 0, paused: false, warned: false, pauses: 0 }, MAX_PAUSE = 2;
+  // v1.9: mặt đồng hồ nhỏ, vòng sáng cạn dần theo thời gian còn lại
+  const CIRC = 2 * Math.PI * 24;
+  const DIAL = `<circle cx="32" cy="32" r="30" fill="rgba(5,14,23,.9)" stroke="rgba(127,224,224,.35)"/>${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 6.2832; return `<path d="M${(32 + Math.sin(a) * 27).toFixed(1)} ${(32 - Math.cos(a) * 27).toFixed(1)} L${(32 + Math.sin(a) * 30).toFixed(1)} ${(32 - Math.cos(a) * 30).toFixed(1)}" stroke="#7fe0e0" stroke-opacity=".6" stroke-width="${i % 3 ? 1 : 2}"/>`; }).join('')}<circle cx="32" cy="32" r="24" fill="none" stroke="rgba(127,224,224,.12)" stroke-width="3"/>`;
   function saveClock() { store.clk = { key: clock.key, left: clock.left, p: clock.pauses }; persist(); }
   function clockText() {
     const pace = +store.settings.pace;
     if (!pace) return '<span class="clk off" id="clk" title="Đồng hồ phiên đang tắt">∞</span>';
     const m = Math.floor(clock.left / 60), s = clock.left % 60;
-    return `<span class="clk${clock.left <= 10 ? ' hot' : ''}${clock.paused ? ' paused' : ''}" id="clk" role="timer" aria-label="Thời gian còn lại của phiên">${m}:${String(s).padStart(2, '0')}</span>`;
+    const f = Math.max(0, Math.min(1, clock.left / Math.max(1, clock.total)));
+    return `<span class="clk ring${clock.left <= 10 ? ' hot' : ''}${clock.paused ? ' paused' : ''}" id="clk" role="timer" aria-label="Thời gian còn lại của phiên: ${m} phút ${s} giây"><svg viewBox="0 0 64 64" aria-hidden="true">${DIAL}<circle class="arc" cx="32" cy="32" r="24" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${(CIRC * (1 - f)).toFixed(1)}"/></svg><b aria-hidden="true">${m}:${String(s).padStart(2, '0')}</b></span>`;
   }
   function tick() {
     const g = game(); if (!g || !+store.settings.pace || clock.paused || document.hidden) return;
@@ -73,7 +77,9 @@
     g.act[M.commit](store);
     let msg = 'Hết giờ! Phiên đóng cửa với các lệnh bạn đã đặt.';
     if (g.meta(store).key === M.key) { g.act[M.clear](store); g.act[M.commit](store); msg = 'Hết giờ! Lệnh chưa hợp lệ bị huỷ, phiên đóng cửa.'; }
-    sfx('timeup'); toast(msg, 3600); persist(); render();
+    sfx('timeup');
+    if (G.comic) G.comic.pop({ w: 'RENG!', tone: 'red', flash: false, cap: 'Hết giờ', text: msg.replace(/^Hết giờ! /, '') }); else toast(msg, 3600);
+    persist(); render();
   }
   setInterval(tick, 1000);
 
@@ -236,7 +242,8 @@
     </header>`;
   }
   function overlay(o) {
-    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div><small>${esc(o.kicker)}</small><b>${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
+    const fx = G.comic ? (o.siren === 'up' ? G.comic.burst('Ò E Ò E!', '#ff5a47') : Math.abs(o.chg || 0) >= 0.05 ? G.comic.burst(o.up ? 'VÚT!' : 'RẦM!', o.up ? '#3ccf7a' : '#ff5a47') : '') : '';
+    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div>${fx}<small>${esc(o.kicker)}</small><b>${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
   }
 
   function muteBtn() { const m = store.settings.muted; return `<button class="btn small ghost mute" data-act="mute" aria-label="${m ? 'Bật tiếng' : 'Tắt tiếng'}" title="${m ? 'Bật tiếng' : 'Tắt tiếng'}">${m ? '🔇' : '🔊'}</button>`; }
@@ -266,13 +273,16 @@
         clock.key = M.key; clock.paused = false;
         if (sv) { clock.left = Math.max(0, Math.round(sv.left)); clock.wait = 0; clock.pauses = Math.max(0, Math.min(MAX_PAUSE, Math.round(sv.p) || 0)); }
         else { clock.left = +store.settings.pace ? (M.diff === 'crisis' ? 45 : +store.settings.pace) : 0; clock.wait = reduced() ? 0 : 2; clock.pauses = 0; }
+        clock.total = +store.settings.pace ? (M.diff === 'crisis' ? 45 : +store.settings.pace) : 90;
         fresh = !sv; if (!sv) sfx(M.siren === 'up' ? 'siren' : 'bell');
+        if (fresh && G.comic) G.comic.closePop();
         if (+store.settings.pace) saveClock();
       }
       root.style.setProperty('--panic', M.panic.toFixed(2)); root.classList.toggle('siren-up', M.siren === 'up');
       AU.setState({ lv: ui.screen, shock: M.siren === 'up', mode: 'game', panic: M.panic, siren: M.siren === 'up', hurry: M.live && +store.settings.pace > 0 && clock.left <= 10 && clock.key === M.key && !fresh, paused: M.live && clock.paused });
       if (M.key !== ui.audioKey) {
         const prevKey = ui.audioKey; ui.audioKey = M.key;
+        if (prevKey && M.after && G.comic) { const lv = ui.screen; setTimeout(() => { try { G.comic.after(lv, game() && game().meta(store), game()); } catch (e) { /* bỏ qua */ } }, 350); }
         if (prevKey && M.after) { const k = M.after.ev.some((e) => e === 'mc' || e === 'cut' || e === 'bust') ? 'alarm' : M.after.rel <= -0.08 ? 'bigdrop' : M.after.rel < -0.002 ? 'loss' : M.after.rel > 0.002 ? 'gain' : null; if (k) setTimeout(() => sfx(k), 650); }
         if (prevKey && M.end) setTimeout(() => sfx(M.end.win ? 'win' : 'lose'), 300);
       }
@@ -298,6 +308,8 @@
     app.innerHTML = html + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
     // v1.7e: ảnh bìa 3D (three.js); không có WebGL thì giữ ảnh SVG
     if (!g && ui.screen !== 'settings' && G.hero3d) { try { G.hero3d.mount(app.querySelector('.hero'), homeLevels()); } catch (e) { /* giữ ảnh SVG */ } }
+    // v1.9: màn kết quả của phiên có biến cố lớn được thêm nút xem lại cut scene
+    if (g && M && M.after && G.comic && G.comic.hasCut(ui.screen, M)) { const r = app.querySelector('.gview .row.end'); if (r) r.insertAdjacentHTML('afterbegin', '<button class="btn ghost cm-replay" data-act="comicReplay">↺ Xem lại biến cố</button>'); }
     // v1.6: trên điện thoại, thanh dưới cùng luôn có nút đóng phiên và nút nhảy tới bảng lệnh
     if (M && M.live) {
       const cb = app.querySelector(`.gview [data-act="${M.commit}"]`);
@@ -323,6 +335,7 @@
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
     pause: () => { if (!clock.paused && clock.pauses >= MAX_PAUSE) return; if (!clock.paused) clock.pauses++; clock.paused = !clock.paused; saveClock(); say(clock.paused ? `Đã tạm dừng đồng hồ. Còn ${MAX_PAUSE - clock.pauses} lần tạm dừng trong phiên này.` : 'Đồng hồ chạy tiếp.'); },
     jump: () => { ui.jump = true; },
+    comicReplay: () => { const g = game(); if (g && G.comic) G.comic.replay(ui.screen, g.meta(store), g); },
     adminTap: () => { const now = Date.now(); ui.taps = (ui.tapT && now - ui.tapT < 1500 ? (ui.taps || 0) : 0) + 1; ui.tapT = now; if (ui.taps >= 5) { ui.taps = 0; ui.adminOpen = true; ui.adminMsg = ''; } },
     adminClose: () => { ui.adminOpen = false; ui.adminMsg = ''; },
     adminOut: () => { store.settings.admin = false; ui.adminOpen = false; toast('Đã đăng xuất quản trị.'); },

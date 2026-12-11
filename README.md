@@ -10,6 +10,12 @@ Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình du
 
 Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo rủi ro, tin tức và lời đồn, đồng hồ phiên (tắt được trong Cài đặt) và chấm sao ở cuối.
 
+## Giao diện truyện tranh
+
+Trang chính giữ nguyên. Trong màn chơi, mỗi ô là một khung truyện trên kính tối, nhãn phiên và tin tức là hộp lời dẫn, lời đồn là bóng thoại, đồng hồ phiên là mặt đồng hồ có vòng sáng cạn dần. Thông báo (kết quả phiên, gọi ký quỹ, hết giờ) hiện thành khung truyện có chữ hiệu ứng.
+
+Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến cố lớn nhất: vài khung tranh rồi trang "Chuyện gì vừa xảy ra?" với biến động giá thật của màn và ảnh hưởng tới tài khoản người chơi. Ngày trong cut scene đi qua `timemask.js`, tên riêng đi qua `anon.js`, nên không lộ thời kỳ trước màn kết quả. Màn kết quả của phiên đó có nút xem lại.
+
 ## Cấu trúc repo
 
 ```
@@ -17,7 +23,9 @@ public/                 toàn bộ game (đây là thư mục được deploy)
   index.html
   _headers              header bảo mật và thời gian cache cho Cloudflare
   css/style.css
+  css/comic.css         lớp truyện tranh đêm cho các màn chơi (trang chính không dùng)
   js/                   mã game (script thường, không cần build)
+  js/comic.js           popup dạng khung truyện, cut scene biến cố và trang tóm tắt
   js/data/              dữ liệu giá lịch sử đã dựng sẵn
   js/lib/hero3d.js      ảnh bìa 3D (three.js đóng gói sẵn)
   audio/bgm.mp3         nhạc nền

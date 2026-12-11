@@ -18,8 +18,10 @@
 
   /* ---------- biểu tượng 24×24, nét mảnh, theo màu chữ ---------- */
   const ICO = {
-    wall: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M12 3v2"/>',
-    trip: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-6h5l3 6"/><path d="M10 11 9 8H7"/><path d="M15 11l2-3h2"/>',
+    // v1.9: đền ngân hàng thay cho chuông (chuông nhỏ trên thanh trên cùng dễ bị đọc nhầm thành biểu tượng thông báo)
+    wall: '<path d="M3 9l9-5 9 5z"/><path d="M4 10.5h16"/><path d="M6.5 12v6M10 12v6M14 12v6M17.5 12v6"/><path d="M3 20h18"/>',
+    // v1.9: cần cẩu và dãy nhà phố thay cho xe máy
+    trip: '<path d="M5 21V4"/><path d="M3 4h13"/><path d="M5 4l3-2 8 2"/><path d="M14 4v4"/><path d="M13 8h2v2h-2z"/><path d="M10 21v-6h4v6"/><path d="M14 21v-9h5v9"/><path d="M2 21h20"/>',
     tar: '<path d="M3 15h18l-2.5 4h-13z"/><path d="M6 15v-4h12v4"/><path d="M9 11V8h6v3"/><path d="M12 8V5"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>',
   };
   const ico = (m) => (ICO[m] ? `<svg class="lv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[m]}</svg>` : '');
