@@ -226,7 +226,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.9">Planora v1.9</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.10">Planora v1.10</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -260,8 +260,8 @@
     return `<nav class="mtabs" role="tablist" aria-label="Phần của phiên">${T.map(([k, t]) => `<button role="tab" class="mtab" data-act="tab" data-t="${k}" aria-selected="${ui.tab === k}">${t}${k === 'ord' ? '<i class="mt-n" hidden></i>' : ''}</button>`).join('')}</nav>`;
   }
   function overlay(o) {
-    const fx = G.comic ? (o.siren === 'up' ? G.comic.burst('Ò E Ò E!', '#ff5a47') : Math.abs(o.chg || 0) >= 0.05 ? G.comic.burst(o.up ? 'VÚT!' : 'RẦM!', o.up ? '#3ccf7a' : '#ff5a47') : '') : '';
-    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div>${fx}<small>${esc(o.kicker)}</small><b>${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
+    const fx = G.comic ? (o.siren === 'up' ? G.comic.burst('Ò E Ò E!', '#ff7866') : Math.abs(o.chg || 0) >= 0.05 ? G.comic.burst(o.up ? 'VÚT!' : 'RẦM!', o.up ? '#3ccf7a' : '#ff7866') : '') : '';
+    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div>${fx}<small>${esc(o.kicker)}</small><b>${/^[+−-]/.test(String(o.title)) ? `<i class="so-ar">${/^\+/.test(String(o.title)) ? '▲' : '▼'}</i> ` : ''}${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
   }
 
   function muteBtn() { const m = store.settings.muted; return `<button class="btn small ghost mute" data-act="mute" aria-label="${m ? 'Bật tiếng' : 'Tắt tiếng'}" title="${m ? 'Bật tiếng' : 'Tắt tiếng'}">${m ? '🔇' : '🔊'}</button>`; }

@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.9)
+# Planora · Cỗ máy thời gian tài chính (v1.10)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -17,6 +17,12 @@ Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo r�
 - Mỗi tài sản một dòng với nút **Bán / Mua**; chọn cỡ lệnh ở đầu thẻ. Nút đóng phiên luôn ghim ở đáy màn hình.
 - Kết quả phiên hiện trong cửa sổ trượt lên; vuốt xuống để sang phiên sau.
 - Máy tính (rộng hơn 900px) giữ bố cục hai cột như cũ.
+
+## Giao diện theo nguyên tắc UX/UI (v1.10)
+
+- Mọi nút trên điện thoại tối thiểu 44×44px, cách nhau ít nhất 8px; không còn chữ dưới 12px; chữ đạt tương phản tối thiểu 4,5:1 (WCAG 2.1 AA).
+- Lãi/lỗ luôn có mũi tên ▲/▼ đi kèm màu xanh/đỏ. Tổng tài sản là con số to nhất; cột số trong bảng căn phải.
+- Hệ thống thiết kế trong `public/css/style.css`: thang chữ 12 · 14 · 16 · 18 · 20 · 24 · 30 · 36; độ đậm 400 · 600 · 700; khoảng cách bước 4/8px; bo góc 6 · 12 · 20px; bóng đổ 3 mức.
 
 ## Giao diện truyện tranh
 
@@ -70,7 +76,7 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 
 ## Tài khoản quản trị
 
-- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.9" để mở ô đăng nhập.
+- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.10" để mở ô đăng nhập.
 - Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt lãi 30%. Đăng xuất trong Cài đặt.
 - Mật khẩu không nằm dạng chữ trong mã, chỉ có mã băm SHA-256. Vì game chạy hoàn toàn trên trình duyệt, đây là cổng chặn người chơi thường, không phải bảo mật máy chủ: người rành kỹ thuật vẫn có thể tự bật quyền trong trình duyệt của chính họ, và quyền này chỉ có tác dụng trên máy đó.
 

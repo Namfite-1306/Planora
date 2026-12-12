@@ -12,7 +12,7 @@
   function nf(v, d = 0) { return Number(v).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   const p1 = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${nf(Math.abs(x) * 100, 1)}%`;
   const money = (x) => (Math.abs(x) >= 1000 ? `${nf(x / 1000, 2)} tỷ` : `${nf(x, Math.abs(x) < 10 ? 1 : 0)} tr`);
-  const cls = (x) => (x > 0.0005 ? 'up' : x < -0.0005 ? 'down' : '');
+  const cls = (x) => (x > 0.0005 ? 'up chv' : x < -0.0005 ? 'down chv' : '');
   const vnDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d}/${m}/${y}`; };
   const NOISE_WHY = 'Nhiễu: không có nguồn, chỉ là tiếng ồn.';
 

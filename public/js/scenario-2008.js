@@ -300,7 +300,7 @@
   const stepUnit = (R) => unitOf(R.steps[0])[1];
   const pct = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v) * 100, d)}%`;
   const price = (a, p) => (a === 'spx' ? nf(p, 2) : a === 'gold' ? `${nf(p, 0)} USD` : `${nf(p, 2)} USD`);
-  const cls = (v) => (v > 0.0005 ? 'up' : v < -0.0005 ? 'down' : '');
+  const cls = (v) => (v > 0.0005 ? 'up chv' : v < -0.0005 ? 'down chv' : '');
 
   /* ---------- Kiểm tra lệnh ---------- */
   function check(w) {
@@ -464,7 +464,7 @@
     const b = PX.spx[N] / PX.spx[0] - 1;
     return `<h3>Bảng xếp hạng các vai</h3>
       <div class="wcmpw"><table class="calc small wcmp"><thead><tr><th>Vai</th><th>Vốn đầu</th><th>Kết quả tốt nhất</th><th>Lãi/lỗ</th><th>Mua và giữ S&amp;P 500</th><th>Gọi ký quỹ</th></tr></thead><tbody>
-      ${rows.map((R) => { const r = res[R.id]; return `<tr${R.id === cur ? ' class="on"' : ''}><td>${rav(R, h)} <b>${h.esc(R.name)}</b><br><small>${h.esc(r.v)}</small></td><td>${money(r.S)}</td><td>${money(r.E)}${r.paid ? `<br><small>gồm ${money(r.paid)} đã trả thành viên</small>` : ''}</td><td class="${cls(r.ret)}"><b>${pct(r.ret)}</b></td><td class="${cls(r.ret - b)}">${pct(b)}<br><small>${r.ret >= b ? 'bạn hơn' : 'bạn kém'} ${nf(Math.abs(r.ret - b) * 100, 1)} điểm %</small></td><td>${r.mc}</td></tr>`; }).join('')}
+      ${rows.map((R) => { const r = res[R.id]; return `<tr${R.id === cur ? ' class="on"' : ''}><td>${rav(R, h)} <b>${h.esc(R.name)}</b><br><small>${h.esc(r.v)}</small></td><td>${money(r.S)}</td><td>${money(r.E)}${r.paid ? `<br><small>gồm ${money(r.paid)} đã trả thành viên</small>` : ''}</td><td class="${cls(r.ret)}"><b>${pct(r.ret)}</b></td><td class="${cls(r.ret - b).replace(' chv', '')}">${pct(b)}<br><small>${r.ret >= b ? 'bạn hơn' : 'bạn kém'} ${nf(Math.abs(r.ret - b) * 100, 1)} điểm %</small></td><td>${r.mc}</td></tr>`; }).join('')}
       </tbody></table></div>
 `;
   }
@@ -506,7 +506,7 @@
     const bad = R.mm && Gr > 0 && E < (R.mm + 0.1) * Gr;
     const base = w.S;
     return `<div class="wrisk${bad ? ' bad' : ''}">
-      <div class="sg"><small>Vốn${R.redeem ? ' của quỹ' : ''}</small><b>${money(E)}</b><small>${pct((E + w.paid) / base - 1)} so với ban đầu${w.paid ? ', tính cả tiền đã trả' : ''}</small></div>
+      <div class="sg"><small>Vốn${R.redeem ? ' của quỹ' : ''}</small><b>${money(E)}</b><small class="${cls((E + w.paid) / base - 1)}">${pct((E + w.paid) / base - 1)} so với ban đầu${w.paid ? ', tính cả tiền đã trả' : ''}</small></div>
       <div class="sg"><small>Tiền mặt${w.cash < -eps(w) ? ' (đang vay)' : ''}</small><b>${money(w.cash)}</b>${w.frozen > 0 ? `<small>Kẹt ở Lehman: ${money(w.frozen)}</small>` : w.paid ? `<small>Đã trả thành viên: ${money(w.paid)}</small>` : '<small>&nbsp;</small>'}</div>
       <div class="sg"><small>Đòn bẩy${withOrd ? ' sau lệnh' : ''}</small><b>${nf(lev, 2)}×</b><small>tối đa ${nf(L, 1)}×${R.mm ? `, gọi ký quỹ khi vốn &lt; ${nf(R.mm * 100)}%` : ', không được vay'}</small></div>
       ${R.mm ? `<div class="sbar" style="grid-column:1/-1"><span>Vốn trên tổng vị thế</span><i><b style="width:${clamp(room * 100, 0, 100)}%;background:${bad ? 'var(--down)' : 'var(--act-l)'}"></b><span class="wline" style="left:${R.mm * 100}%" title="Mức gọi ký quỹ"></span></i><em>${Gr > 0 ? (room >= 1 ? '≥100%' : nf(room * 100, 0) + '%') : '—'}</em></div>` : ''}

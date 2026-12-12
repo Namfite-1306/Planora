@@ -16,7 +16,7 @@
   const reduced = () => document.documentElement.classList.contains('reduced') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const $ = (s) => document.querySelector(s);
   const TEAL = '#7fe0e0', SIL = '#050e17', RIM = 'stroke="#7fe0e0" stroke-opacity=".55" stroke-width="1.2"';
-  const RED = '#ff5a47', GREEN = '#3ccf7a';
+  const RED = '#ff7866', GREEN = '#3ccf7a';
 
   /* ---------- Bóng nổ: vòng sao răng cưa không đều, vẽ bằng nét neon ---------- */
   let sd = 7;
