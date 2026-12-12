@@ -1443,3 +1443,15 @@ table.calc th, table.calc td { border-left: 0; border-right: 0; }
 @media (min-width: 901px) { .fold-h { min-height: 32px; } }
 .cm-big.up::before { content: '▲\00a0'; content: '▲\00a0' / ''; font-size: .6em; vertical-align: .15em; }
 .cm-big.down::before { content: '▼\00a0'; content: '▼\00a0' / ''; font-size: .6em; vertical-align: .15em; }
+/* v1.10 · trả lại đường giá nhỏ cho từng tài sản trên điện thoại (v1.9 đã ẩn).
+ * Dòng 1: tên · Dòng 2: giá + % thay đổi · Dòng 3: đường giá + vị thế/lệnh. % từ đầu màn ghi trong nhãn đọc màn hình. */
+@media (max-width: 900px) {
+  html.live .gview .wo { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "n n n s b" "p c c s b" "k v v s b"; row-gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+  html.live .gview .wo .wp { display: contents; }
+  html.live .gview .wo .wp > b { grid-area: p; padding-left: 16px; }
+  html.live .gview .wo .wp > small:not(.tag):not(.xl) { grid-area: c; white-space: nowrap; }
+  html.live .gview .wo .wp > .mspk { display: inline-flex; grid-area: k; margin: 0; gap: 0; padding-left: 16px; }
+  html.live .gview .wo .wp > .mspk small, html.live .gview .wo .wp > .mspk.none { display: none; }
+  html.live .gview .wo .wp > .mspk svg { width: 72px; height: 20px; }
+  html.live .gview .wo .wv { padding-left: 8px; }
+}
