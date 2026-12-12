@@ -83,5 +83,5 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 ## Nguồn dữ liệu và bản quyền
 
 - Giá lịch sử: FRED (Cục Dự trữ Liên bang St. Louis), Yahoo Finance, HOSE. Công cụ lấy và dựng dữ liệu nằm trong `tools/`.
-- Nhạc nền: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản bỏ lời, nhạc do NoCopyrightSounds cung cấp; ghi công trong Cài đặt. Hiệu ứng âm thanh và âm thanh nền từng màn được tổng hợp ngay trong trình duyệt.
+- Nhạc nền mặc định: nhạc tự sinh trong trình duyệt. Nhạc tuỳ chọn trong Cài đặt: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản bỏ lời, nhạc do NoCopyrightSounds cung cấp; ghi công trong Cài đặt. Hiệu ứng âm thanh và âm thanh nền từng màn được tổng hợp ngay trong trình duyệt.
 - three.js r187, MIT License (`public/js/lib/THREE-LICENSE.txt`). Phông chữ Be Vietnam Pro và IBM Plex Mono qua Google Fonts.

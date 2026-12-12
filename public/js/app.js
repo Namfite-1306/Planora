@@ -29,6 +29,7 @@
     if (!s.settings || typeof s.settings !== 'object') s.settings = {};
     s.settings = Object.assign({ sound: true, music: true, musicVol: 0.6, sfxVol: 0.8, muted: false, reduced: false, pace: 90, diff: 'normal' }, s.settings || {});
     if (s.settings.audioV !== 3) { s.settings.sound = true; s.settings.music = true; s.settings.audioV = 3; } // v1.3: bật âm thanh và nhạc mặc định
+    if (s.settings.bgmV !== 10) { s.settings.musicSrc = 'synth'; s.settings.bgmV = 10; } // v1.10: quay lại nhạc tự sinh (v1.3) làm nhạc nền mặc định; vẫn chọn được Why Do I trong Cài đặt
     if (s.settings.pace === undefined || !PACES.includes(+s.settings.pace)) s.settings.pace = 90;
     // v1.8: quyền quản trị chỉ bật được bằng cách đăng nhập tài khoản quản trị (Cài đặt › Giới thiệu, chạm 5 lần vào dòng phiên bản)
     s.settings.admin = s.settings.admin === true;
@@ -217,7 +218,7 @@
       <div class="field"><h3>Độ khó</h3><div class="chips">${opt('diff', 'normal', 'Thường')}${opt('diff', 'crisis', 'Khủng hoảng')}</div>
         <p class="small muted">${esc(G.siren ? G.siren.DIFF[st.diff === 'crisis' ? 'crisis' : 'normal'].desc : '')} Áp dụng từ lượt chơi mới.</p></div>
       <div class="field"><h3>Nhạc nền</h3><div class="chips">${opt('music', true, 'Bật')}${opt('music', false, 'Tắt')}</div>
-        <div class="chips" style="margin-top:8px">${opt('musicSrc', 'track', 'Why Do I (bản bỏ lời)')}${opt('musicSrc', 'synth', 'Nhạc tự sinh')}</div>
+        <div class="chips" style="margin-top:8px">${opt('musicSrc', 'synth', 'Nhạc tự sinh')}${opt('musicSrc', 'track', 'Why Do I (bản bỏ lời)')}</div>
         ${st.musicSrc !== 'synth' && AU.track && AU.track.ok === false ? '<p class="small muted">Chưa thấy tệp audio/bgm.mp3 trong thư mục game, đang dùng nhạc tự sinh.</p>' : ''}
         <label class="vol">Âm lượng <input type="range" min="0" max="100" value="${Math.round((st.musicVol ?? 0.6) * 100)}" data-vol="musicVol" aria-label="Âm lượng nhạc nền"></label>
         <p class="small muted">${st.musicSrc === 'synth' ? 'Nhạc tự sinh trong trình duyệt, nhịp nhanh và căng dần theo mức hoảng loạn của thị trường.' : 'Nhạc: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], đã bỏ lời. Nhạc to dần khi thị trường hoảng.'}</p></div>
@@ -227,7 +228,7 @@
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
       <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.10">Planora v1.10</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
-        <p class="small muted">Nhạc nền: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
+        <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
   }
