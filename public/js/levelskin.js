@@ -81,7 +81,9 @@
     el.style.setProperty('--lv', L.c); el.style.setProperty('--lv-pat', pattern(m, false));
     el.innerHTML = `<div class="lvi-in">${scene(m, false)}<small>Chuyến đi ${L.n}</small><b>${title.replace(/[<>&]/g, '')}</b><span class="lvi-pat"></span></div>`;
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3300);
+    // v1.9: cảnh mở đầu ngắn hơn (khoảng 1,8 giây), nền đặc và chạm để bỏ qua, không để trang phía sau lộ ra mờ mờ
+    el.addEventListener('click', () => el.remove());
+    setTimeout(() => el.remove(), 1900);
   }
 
   /* ---------- áp cho cả trang ---------- */

@@ -125,33 +125,35 @@
     function vIntro(store, w, h) {
       const r = best(store), I = cfg.intro;
       return `<div class="paper sc tintro">
-        <span class="tag hist">Hành trình thời gian</span>
+        <div data-pg="1"><span class="tag hist">Hành trình thời gian</span>
         <h2 id="h" tabindex="-1" style="margin-top:8px">${h.esc(I.title)}</h2>
         <p class="lead">${h.esc(I.lead)}</p>
-        <div class="wchips">${I.chips.map((c) => `<i>${h.esc(c)}</i>`).join('')}<i>Phí mua 0,15% · bán 0,25%</i></div>
-        ${MD() ? `<div class="mand intro"><div class="mrow"><span>Nhiệm vụ</span><b>Lãi ${p1(MS.target)} tới ${h.esc(DATES[N])}</b></div><div class="mrow"><span>Điều lệ quỹ</span><small>${h.esc(MD().rulesText(MS).join(' · '))}</small></div><small class="muted">Hạn mức áp dụng từ phiên 2. Mỗi phiên đóng cửa khi danh mục vượt hạn mức, quỹ mất ${nf(MD().FEE * 100, 1)}% tài sản cộng ${nf(MD().EXCESS * 100, 0)}% giá trị phần vượt hạn mức tỷ trọng; vượt trần tiền mặt chỉ mất ${nf(MD().FEE * 100, 1)}%. Ba sao: đạt mục tiêu, thắng ${h.esc(cfg.benchName)}, tuân thủ hạn mức.</small></div>` : ''}
-        ${r ? `<p class="wbest">Kỷ lục của bạn: ${starTxt(r.stars || 0)} · ${money(r.E)} (${p1(r.ret)}) · ${h.esc(r.verdict)} · đã chơi ${nf(r.plays)} lần</p>` : ''}
-        ${SR() ? SR().diffPick(store, h) : ''}
+        <div class="wchips">${I.chips.map((c) => `<i>${h.esc(c)}</i>`).join('')}<i>Phí mua 0,15% · bán 0,25%</i></div></div>
+        <div data-pg="2">${MD() ? `<div class="mand intro"><div class="mrow"><span>Nhiệm vụ</span><b>Lãi ${p1(MS.target)} tới ${h.esc(DATES[N])}</b></div><div class="mrow"><span>Điều lệ quỹ</span><small>${h.esc(MD().rulesText(MS).join(' · '))}</small></div><small class="muted">Hạn mức áp dụng từ phiên 2. Mỗi phiên đóng cửa khi danh mục vượt hạn mức, quỹ mất ${nf(MD().FEE * 100, 1)}% tài sản cộng ${nf(MD().EXCESS * 100, 0)}% giá trị phần vượt hạn mức tỷ trọng; vượt trần tiền mặt chỉ mất ${nf(MD().FEE * 100, 1)}%. Ba sao: đạt mục tiêu, thắng ${h.esc(cfg.benchName)}, tuân thủ hạn mức.</small></div>` : ''}
+        ${r ? `<p class="wbest">Kỷ lục của bạn: ${starTxt(r.stars || 0)} · ${money(r.E)} (${p1(r.ret)}) · ${h.esc(r.verdict)} · đã chơi ${nf(r.plays)} lần</p>` : ''}</div>
+        <div data-pg="3">${SR() ? SR().diffPick(store, h) : ''}${G.pacePick ? G.pacePick(store, h) : ''}
         <p class="small muted">${h.esc(cfg.real ? 'Giá là giá lịch sử thật (Yahoo Finance, HOSE). Tin là sự kiện có thật. Tài khoản và lời đồn là hư cấu.' : 'Chưa có tệp dữ liệu thật.')}</p>
-        <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="${P}start">Bắt đầu · ${h.esc(DATES[0])}</button></div>
+        <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="${P}start">Bắt đầu · ${h.esc(DATES[0])}</button></div></div>
       </div>`;
     }
     function newsList(items, h) {
       return `<ul class="wnews">${items.map(([k, d, tx], i) => `<li class="nin" style="--i:${i}">${sav(SRC[k][1], k.slice(0, 3), h)}<div><b>${h.esc(SRC[k][0])}</b><p>${h.esc(tx)}</p></div></li>`).join('')}</ul>`;
     }
+    // v1.9: chọn cỡ lệnh trên điện thoại (nút Mua/Bán mỗi dòng dùng cỡ này)
+    const stepSel = (s1, s2, u, h) => G.stepSel ? G.stepSel(s1, s2, u, h) : '';
     function vTrade(store, w, h) {
       const S = SESS[w.t], [s1, s2] = STEPS, pv = preview(w), c = pv.c;
       const tape = ASSETS.map((x) => { const p = PX[x.id][w.t], q = w.t ? PX[x.id][w.t - 1] : null, dd = q ? p / q - 1 : 0; return `<span class="tki ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${h.esc(x.name)} ${pxf(x.id, p)}${q ? ` ${dd >= 0 ? '▲' : '▼'}${nf(Math.abs(dd) * 100, 1)}%` : ''}</span>`; }).join('');
       const E = equity(w);
       const rows = ASSETS.map((x) => {
         const a = x.id, p = PX[a][w.t], prev = w.t ? PX[a][w.t - 1] : null, v = val(w, a), d = w.ord[a] || 0;
-        const ctl = (dv) => { const dis = (dv < 0 && v + Math.min(0, d) + dv < -0.5) || (dv > 0 && d >= 0 && c.cash < 1); return `<button class="btn small ${dv > 0 ? 'buy' : 'sell'}" data-act="${P}ord" data-a="${a}" data-v="${dv}" ${dis ? 'disabled' : ''}>${dv > 0 ? '+' : '−'}${Math.abs(dv)} tr</button>`; };
+        const ctl = (dv) => { const dis = (dv < 0 && v + Math.min(0, d) + dv < -0.5) || (dv > 0 && d >= 0 && c.cash < 1); return `<button class="btn small ${dv > 0 ? 'buy' : 'sell'} ${Math.abs(dv) === s2 ? 's2' : 's1'}" data-act="${P}ord" data-a="${a}" data-v="${dv}" ${dis ? 'disabled' : ''} aria-label="${dv > 0 ? 'Mua' : 'Bán'} ${Math.abs(dv)} triệu ${h.esc(x.name)}"><span class="bl">${dv > 0 ? '+' : '−'}${Math.abs(dv)} tr</span><span class="bm">${dv > 0 ? 'Mua' : 'Bán'}</span></button>`; };
         const wt = E > 0 ? (v + d) / E : 0;
         return `<div class="wo${d ? ' has' : ''}">
           <div class="wn">${dot(x)}<div><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}</small></div></div>
-          <div class="wp"><b class="pf0" data-pf="${prev ? (p >= prev ? 'up' : 'dn') : ''}">${pxf(a, p)}</b>${prev ? `<small class="${cls(p / prev - 1)}">${p1(p / prev - 1)} từ phiên trước</small>` : '<small>&nbsp;</small>'}${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1), x.name) : ''}</div>
-          <div class="wv"><small>Đang giữ</small><b>${v > 0.5 ? money(v) : '—'}</b>${v + d > 0.5 ? `<small class="muted">${nf(wt * 100, 0)}% sau lệnh</small>` : ''}</div>
-          <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}</span>${ctl(s1)}${ctl(s2)}${v > 0.5 ? `<button class="btn small ghost" data-act="${P}all" data-a="${a}">Bán hết</button>` : ''}</div>
+          <div class="wp"><b class="pf0" data-pf="${prev ? (p >= prev ? 'up' : 'dn') : ''}">${pxf(a, p)}</b>${prev ? `<small class="${cls(p / prev - 1)}"><span class="chg">${p1(p / prev - 1)}</span><span class="xl"> từ phiên trước</span></small>` : '<small class="xl">&nbsp;</small>'}${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1), x.name) : ''}</div>
+          <div class="wv"><small>Đang giữ<span class="xs">:</span></small><b>${v > 0.5 ? money(v) : '—'}</b>${v + d > 0.5 ? `<small class="muted">${nf(wt * 100, 0)}% sau lệnh</small>` : ''}</div>
+          <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}</span>${ctl(s1)}${ctl(s2)}${v > 0.5 ? `<button class="btn small ghost xall" data-act="${P}all" data-a="${a}">Bán hết</button>` : ''}</div>
         </div>`;
       }).join('');
       const nOrd = Object.values(w.ord).filter(Boolean).length;
@@ -159,22 +161,24 @@
       const desk = `<h3 style="margin:12px 0 4px">Lời đồn</h3><ul class="wnews desk">${deskOf(w, w.t).map(([k, tx], i) => `<li class="nin" style="--i:${i + S.news.length}">${sav(DESKP[k][1], k, h)}<div><b>${h.esc(DESKP[k][0])}</b><p>“${h.esc(tx)}”</p></div></li>`).join('')}</ul>`;
       const mand = MD() ? (mandOn(w.t) ? MD().panel(MS, { ret: E / START - 1, breaches: pv.br, strikes: w.strikes || 0, E, money }, h) : `<div class="mand"><div class="mrow"><span>Mục tiêu</span><b>${p1(MS.target)} tới ${h.esc(DATES[N])}</b></div><small class="mok">Phiên làm quen: hạn mức áp dụng từ phiên 2${pv.br.length ? `. Nếu là phiên 2, danh mục này sẽ vi phạm: ${h.esc(pv.br.map((x) => x.text).join('; '))}` : ''}.</small></div>`) : '';
       return `<div class="tkr wtape" aria-hidden="true"><div class="tkr-run"><span>${tape}</span><span>${tape}</span></div></div><div class="wall">
-        <section class="paper sc wcol">
+        <section class="paper sc wcol" data-pane="news">
           <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])} · phiên sau: ${h.esc(DATES[w.t + 1])}</span></div>
           <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
           ${SR() ? SR().box(sigOf(w, w.t), h) : ''}
           ${newsList(S.news, h)}
           ${desk}
         </section>
-        <section class="paper sc wcol">
-          <h3 style="margin-top:0">Bảng lệnh</h3>
-          <div class="tsum"><div><small>Tổng tài sản</small><b>${money(E)}</b><small class="${cls(E / START - 1)}">${p1(E / START - 1)} từ đầu</small></div><div><small>Tiền mặt sau lệnh</small><b class="${c.cash < -0.01 ? 'down' : ''}">${money(c.cash)}</b><small class="muted">${E > 0 ? nf((c.cash / E) * 100, 0) : 0}% tài sản</small></div></div>
-          ${mand}
-          <div class="wb">${rows}</div>
+        <section class="paper sc wcol wcol-o">
+          <h3 style="margin-top:0" data-pane="port">Bảng lệnh</h3>
+          <div class="tsum" data-pane="port"><div><small>Tổng tài sản</small><b>${money(E)}</b><small class="${cls(E / START - 1)}">${p1(E / START - 1)} từ đầu</small></div><div><small>Tiền mặt sau lệnh</small><b class="${c.cash < -0.01 ? 'down' : ''}">${money(c.cash)}</b><small class="muted">${E > 0 ? nf((c.cash / E) * 100, 0) : 0}% tài sản</small></div></div>
+          <div data-pane="port">${mand}</div>
+          ${stepSel(s1, s2, 'tr', h)}
+          <div class="wb" data-pane="ord">${rows}</div>
           ${errs}
-          <div class="row end" style="margin-top:10px">${nOrd ? `<button class="btn ghost small" data-act="${P}clear">Xoá các lệnh</button>` : ''}<button class="btn primary" data-act="${P}commit">${nOrd ? `Khớp ${nOrd} lệnh, đóng phiên` : 'Không giao dịch, đóng phiên'}</button></div>
+          <div class="row end crow" style="margin-top:10px">${nOrd ? `<button class="btn ghost small" data-act="${P}clear">Xoá các lệnh</button>` : ''}<button class="btn primary" data-act="${P}commit">${nOrd ? `Khớp ${nOrd} lệnh, đóng phiên` : 'Không giao dịch, đóng phiên'}</button></div>
         </section></div>`;
     }
+    const fold = (k, t, body) => (G.fold ? G.fold(k, t, body) : `<h3 style="margin:12px 0 4px">${t}</h3>${body}`);
     function vAfter(store, w, h) {
       const L = w.last, E1 = equity(w), dE = E1 - L.E0, t0 = L.t;
       const mv = ASSETS.map((x) => ({ x, c: chg(x.id, t0) })).sort((a, b) => b.c - a.c);
@@ -189,14 +193,12 @@
           ${(() => { const j = SR() && SR().judge(sigOf(w, t0)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
           ${brk}
           ${L.fees > 0.05 ? `<p class="small muted">Phí và thuế giao dịch: ${money(L.fees)}.</p>` : ''}
-          ${pnl}
-          <h3 style="margin:12px 0 4px">Bảng điện cả giai đoạn</h3>
-          <div class="mvlist">${mv.map(({ x, c }) => `<div class="${cls(c)}"><span>${dot(x)}${h.esc(x.name)}</span><b>${p1(c)}</b></div>`).join('')}</div>
+          ${fold('pnl', 'Lãi/lỗ từng tài sản', pnl)}
+          ${fold('mv', 'Bảng điện cả giai đoạn', `<div class="mvlist">${mv.map(({ x, c }) => `<div class="${cls(c)}"><span>${dot(x)}${h.esc(x.name)}</span><b>${p1(c)}</b></div>`).join('')}</div>`)}
         </section>
         <section class="paper sc wcol">
-          <h3 style="margin-top:0">Lời đồn phiên trước</h3>
-          ${rum}
-          <div class="row end" style="margin-top:12px"><button class="btn primary" data-act="${P}next">${last ? 'Xem kết quả' : `Mở phiên ${w.t + 1} · ${h.esc(DATES[w.t])}`}</button></div>
+          ${fold('rum', 'Lời đồn phiên trước: ai nói đúng?', rum)}
+          <div class="row end nrow" style="margin-top:12px"><button class="btn primary" data-act="${P}next">${last ? 'Xem kết quả' : `Mở phiên ${w.t + 1} · ${h.esc(DATES[w.t])}`}</button></div>
         </section></div>`;
     }
     function vEnd(store, w, h) {

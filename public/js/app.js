@@ -1,10 +1,13 @@
-/* Planora · app.js · vỏ game v1.1 (v1.7: ảnh bìa trang chính, tên màn mới, tài khoản quản trị (v1.8); v1.5: ba màn; v1.6: đồng hồ lưu theo phiên, thanh khớp lệnh trên điện thoại, làm sạch và tự sửa bản lưu)
+/* Planora · app.js · vỏ game v1.1 (v1.9: lượt chơi gọn trên điện thoại (thẻ Tin tức/Danh mục/Đặt lệnh, nút đóng phiên ghim đáy, kết quả phiên dạng cửa sổ trượt lên, màn giới thiệu chia trang), thêm mức đồng hồ; v1.7: ảnh bìa trang chính, tên màn mới, tài khoản quản trị (v1.8); v1.5: ba màn; v1.6: đồng hồ lưu theo phiên, thanh khớp lệnh trên điện thoại, làm sạch và tự sửa bản lưu)
  * Giả định (Phố Wall 2007–2009, js/scenario-2008.js) và Hành trình thời gian (Việt Nam 2019, Việt Nam 2024: js/trip-engine.js + js/trip-vn2019.js, js/trip-vn2024.js).
  * Vỏ lo: trang chính, thanh khủng hoảng (phiên, ngày, tài sản, mức hoảng loạn, đồng hồ phiên), màn mở phiên, cài đặt, lưu.
  * Mỗi phần cung cấp view(store,h), act{}, meta(store). Thao tác Z… thuộc 2008, T… thuộc Việt Nam 2019, V… thuộc Việt Nam 2024.
  */
 (function () {
   const G = window.PLANORA, KEY = 'planora.v02';
+  // v1.9: thêm mức đồng hồ phiên (0 = không giới hạn)
+  const PACES = [30, 60, 90, 120, 0];
+  const PACE_NAME = { 30: '30 giây', 60: '60 giây', 90: '90 giây', 120: '2 phút', 0: 'Không giới hạn' };
   const app = document.getElementById('app'), live = document.getElementById('live');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nf = (v, d = 0) => Number(v).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -26,14 +29,15 @@
     if (!s.settings || typeof s.settings !== 'object') s.settings = {};
     s.settings = Object.assign({ sound: true, music: true, musicVol: 0.6, sfxVol: 0.8, muted: false, reduced: false, pace: 90, diff: 'normal' }, s.settings || {});
     if (s.settings.audioV !== 3) { s.settings.sound = true; s.settings.music = true; s.settings.audioV = 3; } // v1.3: bật âm thanh và nhạc mặc định
-    if (s.settings.pace === undefined || ![0, 60, 90].includes(+s.settings.pace)) s.settings.pace = 90;
+    if (s.settings.pace === undefined || !PACES.includes(+s.settings.pace)) s.settings.pace = 90;
     // v1.8: quyền quản trị chỉ bật được bằng cách đăng nhập tài khoản quản trị (Cài đặt › Giới thiệu, chạm 5 lần vào dòng phiên bản)
     s.settings.admin = s.settings.admin === true;
     return s;
   }
   let store = load(), saveWarn = false;
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { saveWarn = true; } }
-  const ui = { screen: 'home', focusKey: '', toast: null, confirmReset: false, fresh: false, overlay: null };
+  const ui = { screen: 'home', focusKey: '', toast: null, confirmReset: false, fresh: false, overlay: null, tab: 'news', big: false, folds: {}, nopen: {}, ipg: 1 };
+  const narrow = () => !!(window.matchMedia && matchMedia('(max-width: 900px)').matches);
   const GAME = { wall: G.scenario, trip: G.trip, tar: G.tar };
   const BYP = {}; for (const g of Object.values(GAME)) if (g) BYP[g.prefix || (g === G.scenario ? 'Z' : 'T')] = g;
   const game = () => GAME[ui.screen] || null;
@@ -202,8 +206,8 @@
     const st = store.settings;
     const opt = (k, v, t) => `<button class="chip" aria-pressed="${String(st[k]) === String(v)}" data-act="setting" data-k="${k}" data-v="${v}">${t}</button>`;
     return `<div class="paper set"><h2 id="h" tabindex="-1">Cài đặt</h2>
-      <div class="field"><h3>Đồng hồ phiên</h3><div class="chips">${opt('pace', 60, 'Gấp · 60 giây')}${opt('pace', 90, 'Vừa · 90 giây')}${opt('pace', 0, 'Tắt')}</div>
-        <p class="small muted">Hết giờ, phiên đóng cửa với những lệnh bạn đã đặt. Độ khó Khủng hoảng luôn dùng 45 giây.</p></div>
+      <div class="field"><h3>Đồng hồ phiên</h3><div class="chips">${PACES.map((v) => opt('pace', v, PACE_NAME[v])).join('')}</div>
+        <p class="small muted">Thời gian cho mỗi phiên. Hết giờ, phiên đóng cửa với những lệnh bạn đã đặt. Độ khó Khủng hoảng dùng tối đa 45 giây.</p></div>
       <div class="field"><h3>Độ khó</h3><div class="chips">${opt('diff', 'normal', 'Thường')}${opt('diff', 'crisis', 'Khủng hoảng')}</div>
         <p class="small muted">${esc(G.siren ? G.siren.DIFF[st.diff === 'crisis' ? 'crisis' : 'normal'].desc : '')} Áp dụng từ lượt chơi mới.</p></div>
       <div class="field"><h3>Nhạc nền</h3><div class="chips">${opt('music', true, 'Bật')}${opt('music', false, 'Tắt')}</div>
@@ -216,24 +220,38 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.8">Planora v1.8</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.9">Planora v1.9</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
   }
+
+  /* ---------- v1.9 · mảnh giao diện dùng chung cho các màn ---------- */
+  // Chọn đồng hồ phiên ngay ở màn giới thiệu
+  G.pacePick = (st, h) => { const cur = +store.settings.pace; return `<div class="dpick ppick"><h3>Đồng hồ mỗi phiên</h3><div class="chips">${PACES.map((v) => `<button class="chip" aria-pressed="${cur === v}" data-act="setting" data-k="pace" data-v="${v}">${PACE_NAME[v]}</button>`).join('')}</div><p class="small muted">${cur ? `Mỗi phiên có ${PACE_NAME[cur]} để ra quyết định, hết giờ phiên tự đóng.` : 'Không đếm giờ, bạn tự đóng phiên khi sẵn sàng.'} Đổi lại bất cứ lúc nào trong Cài đặt.</p></div>`; };
+  // Cỡ lệnh trên điện thoại: mỗi dòng chỉ còn một nút Bán và một nút Mua theo cỡ đang chọn
+  G.stepSel = (s1, s2, unit, h, fmt) => { const f = fmt || ((v) => nf(v)); return `<div class="stepsel" data-pane="ord" role="group" aria-label="Cỡ lệnh mỗi lần bấm"><span>Mỗi lần bấm</span><button class="chip" aria-pressed="${!ui.big}" data-act="big" data-v="0">${esc(f(s1))} ${esc(unit)}</button><button class="chip" aria-pressed="${ui.big}" data-act="big" data-v="1">${esc(f(s2))} ${esc(unit)}</button></div>`; };
+  // Khối thu gọn: trên máy tính luôn mở, trên điện thoại bấm tiêu đề để mở
+  G.fold = (k, t, body) => `<div class="fold${ui.folds[k] ? ' open' : ''}"><button type="button" class="fold-h" data-act="fold" data-k="${esc(k)}" aria-expanded="${!!ui.folds[k]}">${esc(t)}</button><div class="fold-b">${body}</div></div>`;
 
   /* ---------- Thanh khủng hoảng + màn mở phiên ---------- */
   function bar(M) {
     const p = Math.round(M.panic * 100);
     const lvl = p >= 75 ? 'Hoảng loạn' : p >= 50 ? 'Sợ hãi' : p >= 30 ? 'Bất an' : 'Bình lặng';
     return `<header class="cbar">
-      <button class="btn small ghost" data-act="go" data-to="home" aria-label="Thoát về trang chính, tiến trình được lưu">← Thoát</button>
-      ${G.lvskin ? G.lvskin.ico(ui.screen) : ''}<div class="cb-t"><b>${esc(M.label)}</b><small>${esc([M.sess, M.date].filter(Boolean).join(' · '))}</small></div>
+      <button class="btn small ghost cb-x" data-act="go" data-to="home" aria-label="Thoát về trang chính, tiến trình được lưu">←<span class="xl"> Thoát</span></button>
+      ${G.lvskin ? G.lvskin.ico(ui.screen) : ''}<div class="cb-t"><b>${esc(M.label)}</b><small>${M.sess ? `<span class="cs">${esc(M.sess)}</span>` : ''}${M.sess && M.date ? '<span class="cd"> · </span>' : ''}${M.date ? `<span class="cd">${esc(M.date)}</span>` : ''}</small></div>
       ${M.equity ? `<div class="cb-e"><small>Tài sản</small><b>${esc(M.equity)}</b></div>` : ''}
-      <div class="cb-p" title="Mức hoảng loạn của thị trường, tính từ dữ liệu thật"><small>${lvl}</small><span class="pm" role="meter" aria-label="Mức hoảng loạn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></span></div>
+      <div class="cb-p" data-lvl="${lvl}" title="Mức hoảng loạn của thị trường, tính từ dữ liệu thật"><small>${lvl}</small><span class="pm" role="meter" aria-label="Mức hoảng loạn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></span></div>
       ${muteBtn()}
       ${M.live ? `<div class="cb-c">${clockText()}${+store.settings.pace ? (() => { const left = MAX_PAUSE - clock.pauses, off = !clock.paused && left <= 0; return `<button class="btn small ghost" data-act="pause" ${off ? 'disabled' : ''} aria-label="${clock.paused ? 'Chạy tiếp đồng hồ' : off ? 'Đã hết lượt tạm dừng của phiên này' : `Tạm dừng đồng hồ, còn ${left} lần`}" title="${clock.paused ? 'Chạy tiếp' : off ? 'Hết lượt tạm dừng phiên này' : `Tạm dừng (còn ${left} lần trong phiên)`}">${clock.paused ? '▶' : '❚❚'}</button>`; })() : ''}</div>` : ''}
+      ${M.live ? tabs() : ''}
     </header>`;
+  }
+  // v1.9: trên điện thoại, một phiên chia thành ba thẻ thay vì một trang dài
+  function tabs() {
+    const T = [['news', 'Tin tức'], ['port', 'Danh mục'], ['ord', 'Đặt lệnh']];
+    return `<nav class="mtabs" role="tablist" aria-label="Phần của phiên">${T.map(([k, t]) => `<button role="tab" class="mtab" data-act="tab" data-t="${k}" aria-selected="${ui.tab === k}">${t}${k === 'ord' ? '<i class="mt-n" hidden></i>' : ''}</button>`).join('')}</nav>`;
   }
   function overlay(o) {
     return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div><small>${esc(o.kicker)}</small><b>${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
@@ -265,7 +283,7 @@
         const sv = store.clk && store.clk.key === M.key && Number.isFinite(store.clk.left) ? store.clk : null;
         clock.key = M.key; clock.paused = false;
         if (sv) { clock.left = Math.max(0, Math.round(sv.left)); clock.wait = 0; clock.pauses = Math.max(0, Math.min(MAX_PAUSE, Math.round(sv.p) || 0)); }
-        else { clock.left = +store.settings.pace ? (M.diff === 'crisis' ? 45 : +store.settings.pace) : 0; clock.wait = reduced() ? 0 : 2; clock.pauses = 0; }
+        else { clock.left = +store.settings.pace ? (M.diff === 'crisis' ? Math.min(45, +store.settings.pace) : +store.settings.pace) : 0; clock.wait = reduced() ? 0 : 2; clock.pauses = 0; }
         fresh = !sv; if (!sv) sfx(M.siren === 'up' ? 'siren' : 'bell');
         if (+store.settings.pace) saveClock();
       }
@@ -278,7 +296,8 @@
       }
       key = M.key;
       const pausedBox = M.live && clock.paused && +store.settings.pace ? '<div class="pausebox" role="status"><b>Đồng hồ đang dừng</b><span>Bảng lệnh được che khi dừng. Bấm ▶ để chạy tiếp.</span></div>' : '';
-      html = bar(M) + pausedBox + `<div class="gview">${g.view(store, { esc })}</div>` + (fresh && M.open && !reduced() ? overlay(Object.assign({ siren: M.siren }, M.open)) : '');
+      if (M.key !== ui.tabKey) { ui.tabKey = M.key; ui.tab = 'news'; ui.folds = {}; ui.nopen = {}; }
+      html = bar(M) + pausedBox + `<div class="gview${ui.big ? ' big' : ''}" data-tab="${ui.tab}" data-ipg="${ui.ipg}">${g.view(store, { esc })}</div>` + (fresh && M.open && !reduced() ? overlay(Object.assign({ siren: M.siren }, M.open)) : '');
       // v1.8: giấu tên riêng trong lúc chơi; màn kết quả giữ tên thật vì đó là lúc lộ thời kỳ
       if (!M.end && G.anon) html = G.anon(ui.screen, html);
     } else {
@@ -299,15 +318,20 @@
     // v1.7e: ảnh bìa 3D (three.js); không có WebGL thì giữ ảnh SVG
     if (!g && ui.screen !== 'settings' && G.hero3d) { try { G.hero3d.mount(app.querySelector('.hero'), homeLevels()); } catch (e) { /* giữ ảnh SVG */ } }
     // v1.6: trên điện thoại, thanh dưới cùng luôn có nút đóng phiên và nút nhảy tới bảng lệnh
+    // v1.9: thanh này là nút "Xác nhận lượt" ghim ở đáy; có lệnh thì thêm nút xoá lệnh, thẻ Đặt lệnh hiện số lệnh
     if (M && M.live) {
-      const cb = app.querySelector(`.gview [data-act="${M.commit}"]`);
-      if (cb) app.insertAdjacentHTML('beforeend', `<div class="mbar" role="region" aria-label="Thao tác nhanh"><button class="btn ghost small" data-act="jump">Bảng lệnh ↓</button><button class="btn primary" data-act="${esc(M.commit)}">${esc(cb.textContent.trim())}</button></div>`);
+      const cb = app.querySelector(`.gview [data-act="${M.commit}"]`), nOrd = app.querySelectorAll('.gview .wo.has').length;
+      if (cb) app.insertAdjacentHTML('beforeend', `<div class="mbar" role="region" aria-label="Thao tác nhanh"><button class="btn ghost small mb-j" data-act="jump">Bảng lệnh ↓</button>${nOrd ? `<button class="btn ghost small mb-c" data-act="${esc(M.clear)}">Xoá lệnh</button>` : ''}<button class="btn primary" data-act="${esc(M.commit)}">${esc(cb.textContent.trim())}</button></div>`);
+      const n = app.querySelector('.mt-n'); if (n && nOrd) { n.hidden = false; n.textContent = nOrd; }
     }
+    if (g) postGame(M); else document.documentElement.classList.remove('aft');
     if (key !== ui.focusKey) {
       ui.focusKey = key; window.scrollTo(0, 0);
       const h = document.getElementById('h'); if (h) h.focus({ preventScroll: true });
       if (fresh && M && M.open) { const t = `${M.open.kicker}. ${M.open.title}. ${M.open.move}.`; say(G.anon ? G.anon(ui.screen, t) : t); }
-    } else window.scrollTo(0, y);
+    } else if (ui.tabScroll) window.scrollTo(0, 0);
+    else window.scrollTo(0, y);
+    ui.tabScroll = false;
     if (ui.jump) {
       ui.jump = false;
       const cb = app.querySelector(M ? `.gview [data-act="${M.commit}"]` : 'x'), sec = cb && (cb.closest('section') || cb.closest('.paper'));
@@ -315,14 +339,51 @@
     }
   }
 
+  /* ---------- v1.9 · lớp điện thoại cho màn chơi ---------- */
+  function postGame(M) {
+    const gv = app.querySelector('.gview'); if (!gv) return;
+    const small = narrow();
+    // Màn giới thiệu chia trang
+    const pgs = [...gv.querySelectorAll('[data-pg]')].map((e) => +e.dataset.pg), n = pgs.length ? Math.max(...pgs) : 0;
+    if (!n) ui.ipg = 1;
+    else {
+      if (ui.ipg > n) ui.ipg = n;
+      gv.dataset.ipg = ui.ipg;
+      const p = gv.querySelector('.paper');
+      if (p) p.insertAdjacentHTML('beforeend', `<div class="ipager" role="group" aria-label="Trang giới thiệu"><button class="btn ghost" data-act="ipg" data-d="-1" ${ui.ipg <= 1 ? 'hidden' : ''}>← Trước</button><span class="ipdots" aria-label="Trang ${ui.ipg}/${n}">${Array.from({ length: n }, (_, i) => `<i class="${i + 1 === ui.ipg ? 'on' : ''}"></i>`).join('')}</span><button class="btn primary" data-act="ipg" data-d="1" ${ui.ipg >= n ? 'hidden' : ''}>Tiếp →</button></div>`);
+    }
+    // Tin tức thu gọn thành một dòng, chạm để mở
+    if (small && M && M.live) gv.querySelectorAll('.wnews li').forEach((li, i) => { li.dataset.act = 'nx'; li.dataset.i = i; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-expanded', String(!!ui.nopen[i])); if (ui.nopen[i]) li.classList.add('open'); });
+    // Kết quả phiên: cửa sổ trượt lên, vuốt xuống để sang phiên sau
+    const nx = gv.querySelector('.nrow [data-act$="next"]');
+    document.documentElement.classList.toggle('aft', !!nx);
+    if (nx) {
+      gv.classList.add('aft');
+      gv.insertAdjacentHTML('afterbegin', `<div class="shgrab" aria-hidden="true"><i></i><span>Vuốt xuống để ${esc(nx.textContent.trim().replace(/^./, (c) => c.toLowerCase()))}</span></div>`);
+      if (small) sheetSwipe(gv, nx);
+    }
+  }
+  function sheetSwipe(gv, nx) {
+    let y0 = null, dy = 0;
+    gv.addEventListener('touchstart', (e) => { y0 = gv.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    gv.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { gv.style.transform = `translateY(${dy}px)`; gv.style.transition = 'none'; } }, { passive: true });
+    gv.addEventListener('touchend', () => { if (y0 == null) return; gv.style.transition = ''; if (dy > 110) { gv.style.transform = 'translateY(100%)'; setTimeout(() => nx.click(), 160); } else gv.style.transform = ''; y0 = null; });
+  }
+  if (window.matchMedia) { const mq = matchMedia('(max-width: 900px)'); (mq.addEventListener ? mq.addEventListener('change', () => render()) : mq.addListener(() => render())); }
+
   /* ---------- Thao tác ---------- */
   const ACT = {
     go: (d) => { ui.screen = d.to === 'journey' ? 'home' : d.to; ui.confirmReset = false; },
-    play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; } },
+    play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; ui.ipg = 1; } },
     setting: (d) => { const k = d.k; if (k === 'admin') return; store.settings[k] = k === 'pace' ? +d.v : k === 'diff' ? (d.v === 'crisis' ? 'crisis' : 'normal') : k === 'musicSrc' ? (d.v === 'synth' ? 'synth' : 'track') : d.v === 'true'; AU.setLevels(store.settings); if (k === 'sound' && store.settings.sound) sfx('bell'); },
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
     pause: () => { if (!clock.paused && clock.pauses >= MAX_PAUSE) return; if (!clock.paused) clock.pauses++; clock.paused = !clock.paused; saveClock(); say(clock.paused ? `Đã tạm dừng đồng hồ. Còn ${MAX_PAUSE - clock.pauses} lần tạm dừng trong phiên này.` : 'Đồng hồ chạy tiếp.'); },
     jump: () => { ui.jump = true; },
+    tab: (d) => { if (['news', 'port', 'ord'].includes(d.t)) { ui.tab = d.t; ui.tabScroll = true; } },
+    big: (d) => { ui.big = d.v === '1'; },
+    fold: (d) => { ui.folds[d.k] = !ui.folds[d.k]; },
+    nx: (d) => { ui.nopen[d.i] = !ui.nopen[d.i]; },
+    ipg: (d) => { ui.ipg = Math.max(1, ui.ipg + (+d.d || 0)); ui.tabScroll = true; },
     adminTap: () => { const now = Date.now(); ui.taps = (ui.tapT && now - ui.tapT < 1500 ? (ui.taps || 0) : 0) + 1; ui.tapT = now; if (ui.taps >= 5) { ui.taps = 0; ui.adminOpen = true; ui.adminMsg = ''; } },
     adminClose: () => { ui.adminOpen = false; ui.adminMsg = ''; },
     adminOut: () => { store.settings.admin = false; ui.adminOpen = false; toast('Đã đăng xuất quản trị.'); },
@@ -341,6 +402,8 @@
     persist(); render();
   });
 
+  // v1.9: thẻ tin thu gọn mở được bằng bàn phím
+  app.addEventListener('keydown', (ev) => { const li = ev.target.closest && ev.target.closest('li[data-act=nx]'); if (li && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); li.click(); } });
   app.addEventListener('submit', (ev) => {
     const f = ev.target.closest('form[data-form=admin]'); if (!f) return;
     ev.preventDefault();

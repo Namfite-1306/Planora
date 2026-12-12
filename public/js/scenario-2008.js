@@ -482,19 +482,19 @@
     const b = (id, t1, t2) => `<button class="sopt${w.broker === id ? ' on' : ''}" data-act="Zbroker" data-b="${id}" aria-pressed="${w.broker === id}"><b>${t1}</b><small>${t2}</small></button>`;
     const ready = R && (!R.broker || w.broker);
     return `<div class="paper sc">
-      <span class="tag hist">Giả định</span>${isAdmin(store) ? ' <span class="tag sim">Quản trị: mở mọi vai</span>' : ''}
+      <div data-pg="1"><span class="tag hist">Giả định</span>${isAdmin(store) ? ' <span class="tag sim">Quản trị: mở mọi vai</span>' : ''}
       <h2 id="h" tabindex="-1" style="margin-top:8px">${NAME}</h2>
-      <p class="lead">Thứ Hai đầu tháng 7. S&amp;P 500 vừa lập kỷ lục, lãi suất 5,25%, tiền vay dễ dàng. Có vài tin không vui về trái phiếu nhà ở, nhưng phần lớn chuyên gia cho rằng không đáng lo. Mười hai phiên trong hai năm rưỡi, một quỹ, và bạn ra lệnh.</p>
-      <h3>Chọn vai</h3>
+      <p class="lead">Thứ Hai đầu tháng 7. S&amp;P 500 vừa lập kỷ lục, lãi suất 5,25%, tiền vay dễ dàng. Có vài tin không vui về trái phiếu nhà ở, nhưng phần lớn chuyên gia cho rằng không đáng lo. Mười hai phiên trong hai năm rưỡi, một quỹ, và bạn ra lệnh.</p></div>
+      <div data-pg="2"><h3>Chọn vai</h3>
       <p class="small muted" style="margin:-4px 0 8px">Bắt đầu với Nhà đầu tư cá nhân. Đạt lãi từ ${pct(UNLOCK, 0)} tới cuối màn để mở vai tiếp theo. <button class="btn ghost small" data-act="Ztut" data-s="0">Xem hướng dẫn</button></p>
       <div class="sopts wroles">${ROLES.map(card).join('')}</div>
       ${R && R.broker ? `<h3>Ai giữ tiền của quỹ?</h3>
-      <div class="sopts two">${b('leh', 'Lehman Brothers', 'Quan hệ lâu năm, chi nhánh London cho vay cổ phiếu để bán khống rất dễ.')}${b('gs', 'Goldman Sachs', 'Uy tín, nhưng thủ tục chặt và soát rủi ro kỹ.')}</div>` : ''}
-      ${compare(store, h)}
+      <div class="sopts two">${b('leh', 'Lehman Brothers', 'Quan hệ lâu năm, chi nhánh London cho vay cổ phiếu để bán khống rất dễ.')}${b('gs', 'Goldman Sachs', 'Uy tín, nhưng thủ tục chặt và soát rủi ro kỹ.')}</div>` : ''}</div>
+      <div data-pg="3">${compare(store, h)}
       ${glossBox(h)}
-      ${SR() ? SR().diffPick(store, h) : ''}
+      ${SR() ? SR().diffPick(store, h) : ''}${G.pacePick ? G.pacePick(store, h) : ''}
       <p class="small muted">Tin tức và giá là thật. Quỹ của bạn và lời đồn trong bàn tin là hư cấu.</p>
-      <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="Zstart" ${ready ? '' : 'disabled'}>${R ? `Vào vai ${h.esc(R.name)} · ${h.esc(DATES[0])}` : 'Chọn một vai để bắt đầu'}</button></div></div>`;
+      <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="Zstart" ${ready ? '' : 'disabled'}>${R ? `Vào vai ${h.esc(R.name)} · ${h.esc(DATES[0])}` : 'Chọn một vai để bắt đầu'}</button></div></div></div>`;
   }
 
   function risk(w, h, withOrd) {
@@ -550,12 +550,12 @@
       const banned = S.ban && x.fin && R.short;
       const est = d ? impactOf(w, a, d) : 0;
       const after = v + d;
-      const ctl = (v2) => { const dis = (lehDead && (v2 > 0 ? v >= -e : v <= e)) || (v2 < 0 && !R.short && after + v2 < -e && after <= e); return `<button class="btn small ${v2 > 0 ? 'buy' : 'sell'}" data-act="Zord" data-a="${a}" data-v="${v2}" ${dis ? 'disabled' : ''} aria-label="${v2 > 0 ? 'Mua thêm' : 'Bán bớt'} ${step(v2)} ${stepUnit(R)} ${h.esc(x.name)}">${v2 > 0 ? '+' : '−'}${step(v2)}</button>`; };
+      const ctl = (v2) => { const dis = (lehDead && (v2 > 0 ? v >= -e : v <= e)) || (v2 < 0 && !R.short && after + v2 < -e && after <= e); return `<button class="btn small ${v2 > 0 ? 'buy' : 'sell'} ${Math.abs(v2) === s2 ? 's2' : 's1'}" data-act="Zord" data-a="${a}" data-v="${v2}" ${dis ? 'disabled' : ''} aria-label="${v2 > 0 ? 'Mua thêm' : 'Bán bớt'} ${step(v2)} ${stepUnit(R)} ${h.esc(x.name)}"><span class="bl">${v2 > 0 ? '+' : '−'}${step(v2)}</span><span class="bm">${v2 > 0 ? 'Mua' : 'Bán'}</span></button>`; };
       return `<div class="wo${d ? ' has' : ''}">
         <div class="wn">${dot(x)}<div><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}${lehDead ? ' · đã phá sản' : ''}${banned ? ' · cấm bán khống' : ''}</small></div></div>
-        <div class="wp"><b class="${fl && prev ? (p >= prev ? 'pf up' : 'pf dn') : ''}">${price(a, p)}</b>${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1).map((v, i) => (has(a, i) ? (i === w.t ? p : v) : null)), x.name) : ''}${prev ? `<small class="${cls(p / prev - 1)}">${pct(p / prev - 1)} so với phiên trước</small>` : '<small>&nbsp;</small>'}${Math.abs(dv) > 0.0005 ? `<small class="tag sim" title="Giá lịch sử: ${price(a, real)}">giả định ${pct(dv)} so với lịch sử</small>` : ''}</div>
-        <div class="wv"><small>Vị thế</small><b class="${v < -e ? 'down' : ''}">${Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : 'Mua ') + money(Math.abs(v))}</b></div>
-        <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}${d ? `<small>${Math.abs(est) < 0.0005 ? 'quá nhỏ để làm lệch giá' : `giá lệch khoảng ${pct(est)} <em>(giả định)</em>`}</small>` : ''}</span>${ctl(s1)}${ctl(s2)}${Math.abs(v) > e ? `<button class="btn small ghost" data-act="Zclose" data-a="${a}">Đóng</button>` : ''}</div>
+        <div class="wp"><b class="${fl && prev ? (p >= prev ? 'pf up' : 'pf dn') : ''}">${price(a, p)}</b>${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1).map((v, i) => (has(a, i) ? (i === w.t ? p : v) : null)), x.name) : ''}${prev ? `<small class="${cls(p / prev - 1)}"><span class="chg">${pct(p / prev - 1)}</span><span class="xl"> so với phiên trước</span></small>` : '<small class="xl">&nbsp;</small>'}${Math.abs(dv) > 0.0005 ? `<small class="tag sim xl" title="Giá lịch sử: ${price(a, real)}">giả định ${pct(dv)} so với lịch sử</small>` : ''}</div>
+        <div class="wv"><small>Vị thế<span class="xs">:</span></small><b class="${v < -e ? 'down' : ''}">${Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : 'Mua ') + money(Math.abs(v))}</b></div>
+        <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}${d ? `<small class="xl">${Math.abs(est) < 0.0005 ? 'quá nhỏ để làm lệch giá' : `giá lệch khoảng ${pct(est)} <em>(giả định)</em>`}</small>` : ''}</span>${ctl(s1)}${ctl(s2)}${Math.abs(v) > e ? `<button class="btn small ghost xall" data-act="Zclose" data-a="${a}">Đóng</button>` : ''}</div>
       </div>`;
     }).join('');
     const nOrd = Object.values(w.ord).filter(Boolean).length;
@@ -563,7 +563,7 @@
     const rule = R.redeem ? 'Thị trường giảm mạnh thì thành viên rút tiền ở cuối giai đoạn: hãy giữ đủ tiền mặt để khỏi bị buộc bán.' : R.cut && w.t <= K ? 'Bạn đang vay qua đêm để giữ vị thế. Nếu bên cho vay hoảng, hạn mức có thể bị cắt.' : '';
     const tape = ASSETS.filter((x) => has(x.id, w.t)).map((x) => { const p = P(w, x.id), q = w.t && has(x.id, w.t - 1) ? P(w, x.id, w.t - 1) : null, dd = q ? p / q - 1 : 0; return `<span class="tki ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${h.esc(x.tk)} ${price(x.id, p)}${q ? ` ${dd >= 0 ? '▲' : '▼'}${pct(Math.abs(dd)).replace(/^[+−-]/, '')}` : ''}</span>`; }).join('');
     return `<div class="tkr wtape" aria-hidden="true"><div class="tkr-run"><span>${tape}</span><span>${tape}</span></div></div><div class="wall">
-      <section class="paper sc wcol">
+      <section class="paper sc wcol" data-pane="news">
         <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])}</span></div>
         <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
         ${SR() ? SR().box(sigOf(w, w.t), h) : ''}
@@ -573,15 +573,16 @@
         ${S.tip && (S.ban || w.t === K + 1) ? `<p class="small sin">${h.esc(S.tip)}</p>` : ''}
         ${glossBox(h)}
       </section>
-      <section class="paper sc wcol">
-        <h3 style="margin-top:0">Bảng lệnh</h3>
-        <p class="small muted" style="margin:0 0 6px">${h.esc(R.org)} · + mua, − bán${R.short ? ' hoặc bán khống' : ''} · số trên nút tính bằng <b>${stepUnit(R)}</b> · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
-        ${rule ? `<p class="small sin" style="margin:0 0 8px">${h.esc(rule)}</p>` : ''}
-        ${mandBox(w, h)}
-        <div class="wb">${rows}</div>
-        ${risk(w, h, nOrd > 0)}
+      <section class="paper sc wcol wcol-o">
+        <h3 style="margin-top:0" data-pane="port">Bảng lệnh</h3>
+        <p class="small muted" style="margin:0 0 6px" data-pane="port">${h.esc(R.org)} · + mua, − bán${R.short ? ' hoặc bán khống' : ''} · số trên nút tính bằng <b>${stepUnit(R)}</b> · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
+        ${rule ? `<p class="small sin" style="margin:0 0 8px" data-pane="port">${h.esc(rule)}</p>` : ''}
+        <div data-pane="port">${mandBox(w, h)}</div>
+        ${G.stepSel ? G.stepSel(s1, s2, stepUnit(R), h, step) : ''}
+        <div class="wb" data-pane="ord">${rows}</div>
+        <div data-pane="port">${risk(w, h, nOrd > 0)}</div>
         ${errs}
-        <div class="row end" style="margin-top:10px">${nOrd ? '<button class="btn ghost small" data-act="Zclear">Xoá các lệnh</button>' : ''}<button class="btn primary" data-act="Zcommit">${nOrd ? `Khớp ${nOrd} lệnh và` : 'Không giao dịch,'} sang ${w.t + 1 < N ? 'phiên ' + h.esc(DATES[w.t + 1]) : 'cuối màn'}</button></div>
+        <div class="row end crow" style="margin-top:10px">${nOrd ? '<button class="btn ghost small" data-act="Zclear">Xoá các lệnh</button>' : ''}<button class="btn primary" data-act="Zcommit">${nOrd ? `Khớp ${nOrd} lệnh và` : 'Không giao dịch,'} sang ${w.t + 1 < N ? 'phiên ' + h.esc(DATES[w.t + 1]) : 'cuối màn'}</button></div>
       </section></div>`;
   }
 
@@ -609,11 +610,10 @@
       ${(() => { const j = SR() && SR().judge(sigOf(w, L.t)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
       ${L.mbr && L.mbr.length ? `<div class="note warn"><b>Vi phạm hạn mức, mất ${money(L.mfee)} phí vi phạm.</b>${L.mbr.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : ''}
       ${ev}
-      ${pnl}
-      ${imp}
+      ${G.fold ? G.fold('pnl', 'Lãi/lỗ chi tiết', pnl + imp) : pnl + imp}
       ${desk}
       <p class="small muted">Cùng lúc, nếu chỉ mua và giữ quỹ S&amp;P 500 từ ${h.esc(DATES[0])}, ${money(w.S)} sẽ còn ${money(bench(w, w.t))}.</p>
-      <div class="row end"><button class="btn primary" data-act="Znext">${w.bust || w.t >= N ? 'Xem kết quả' : `Vào phiên ${w.t + 1}/${N} · ${h.esc(DATES[w.t])}`}</button></div></div>`;
+      <div class="row end nrow"><button class="btn primary" data-act="Znext">${w.bust || w.t >= N ? 'Xem kết quả' : `Vào phiên ${w.t + 1}/${N} · ${h.esc(DATES[w.t])}`}</button></div></div>`;
   }
 
   // v1.6: "Thắng cơn bão" theo mục tiêu của vai; thêm bậc "Có lãi" để lãi chưa tới mục tiêu không bị gọi là "Giữ được vốn"
@@ -717,8 +717,8 @@
   /* ---------- v1.7: Hướng dẫn chơi cơ bản ---------- */
   const TUT = [
     ['Mục tiêu', 'Bạn cầm một quỹ qua 12 phiên. Mỗi phiên là một mốc thời gian; giữa hai phiên, thị trường tự chạy theo giá lịch sử thật. Đạt lãi từ 30% tới cuối màn để mở vai tiếp theo, và đừng phá hạn mức của quỹ.'],
-    ['Đọc tình hình', 'Cột bên trái có tin tức thật, chỉ báo rủi ro (có lúc đúng, lúc trễ, lúc sai), số liệu vĩ mô và lời đồn. Lời đồn có đúng có sai, đáp án được lật ở phiên sau.'],
-    ['Đặt lệnh', 'Cột bên phải: mỗi tài sản có nút + để mua, − để bán. Số trên nút tính theo đơn vị ghi ở đầu bảng lệnh (Nghìn USD hoặc Triệu USD). Đường giá nhỏ cho thấy diễn biến từ đầu màn. Nút Đóng bán hết vị thế đang có.'],
+    ['Đọc tình hình', 'Phần Tin tức có tin thật, chỉ báo rủi ro (có lúc đúng, lúc trễ, lúc sai), số liệu vĩ mô và lời đồn. Lời đồn có đúng có sai, đáp án được lật ở phiên sau.'],
+    ['Đặt lệnh', 'Phần Đặt lệnh: mỗi tài sản có nút mua (+) và bán (−). Số trên nút tính theo đơn vị ghi ở đầu bảng lệnh (Nghìn USD hoặc Triệu USD); trên điện thoại, chọn cỡ lệnh ở đầu thẻ rồi bấm Mua hoặc Bán. Đường giá nhỏ cho thấy diễn biến từ đầu màn. Nút Đóng bán hết vị thế đang có.'],
     ['Rủi ro và hạn mức', 'Vàng tối đa 20%, mỗi tài sản khác tối đa 40% (trừ S&P 500). Đóng phiên khi vượt hạn mức sẽ mất phí. Nếu vai của bạn được vay, theo dõi thanh "Vốn trên tổng vị thế": tụt dưới vạch đỏ là bị gọi ký quỹ và buộc bán.'],
     ['Đóng phiên', 'Bấm nút Khớp lệnh (hoặc Không giao dịch) để chốt phiên. Đồng hồ đếm ngược; hết giờ, phiên tự đóng với những lệnh đã đặt. Sau mỗi phiên bạn xem lãi lỗ và ai đã nói đúng.'],
   ];
