@@ -166,9 +166,10 @@ button.wn:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
   .lord .wo { height: 100%; }
 }
 
-.tk-ov { position: fixed; inset: 0; z-index: 55; background: rgba(2,8,14,.72); backdrop-filter: blur(2px); animation: tkF .18s ease-out; }
+.tk-ov { position: fixed; inset: 0; z-index: 55; background: rgba(2,8,14,.72); backdrop-filter: blur(2px); }
+.tk-ov.tk-anim { animation: tkF .18s ease-out; } .tkt.tk-anim { animation: tkU .22s ease-out; }
 .tkt { position: fixed; z-index: 56; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, 94vw); max-height: 92vh; overflow: auto; overscroll-behavior: contain;
-  background: var(--surf, #0f2232); border: 1px solid var(--line2, rgba(127,224,224,.7)); border-top: 3px solid var(--tk); border-radius: var(--r-l, 20px); box-shadow: var(--sh-3); padding: 16px 20px 20px; outline: none; animation: tkU .22s ease-out; }
+  background: var(--surf, #0f2232); border: 1px solid var(--line2, rgba(127,224,224,.7)); border-top: 3px solid var(--tk); border-radius: var(--r-l, 20px); box-shadow: var(--sh-3); padding: 16px 20px 20px; outline: none; }
 html.tk-open { overflow: hidden; }
 @keyframes tkF { from { opacity: 0; } }
 @keyframes tkU { from { opacity: 0; transform: translate(-50%, -46%); } }
@@ -222,7 +223,8 @@ html.tk-open { overflow: hidden; }
 .tk-ord > p.small { margin: 0; text-align: right; }
 
 @media (max-width: 640px) {
-  .tkt { left: 0; right: 0; top: auto; bottom: 0; width: auto; transform: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); animation-name: tkS; }
+  .tkt { left: 0; right: 0; top: auto; bottom: 0; width: auto; transform: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .tkt.tk-anim { animation-name: tkS; }
   @keyframes tkS { from { transform: translateY(30%); opacity: 0; } }
   .tk-p { font-size: 30px; }
   .tk-ch svg { height: 120px; } .tk-ref-l, .tk-sub { display: none; }

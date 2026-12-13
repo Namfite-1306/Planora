@@ -88,8 +88,9 @@
     const chip = (v, t) => { v = r2(Math.min(v, max)); return `<button class="chip" data-act="tkAmt" data-v="${v}" aria-pressed="${Math.abs(v - amt) < 1e-9}" ${v <= 0 ? 'disabled' : ''}>${t}</button>`; };
     const sideName = side === 'buy' ? 'mua' : (o.sellName || 'bán');
     const ok = amt > s1 * 0.001;
-    return `<div class="tk-ov" data-act="tkClose" aria-hidden="true"></div>
-    <div class="tkt" role="dialog" aria-modal="true" aria-labelledby="tkH" tabindex="-1" style="--tk:${esc(o.color || 'var(--act)')}">
+    const an = G.ui && G.ui.state.tkF ? ' tk-anim' : '';
+    return `<div class="tk-ov${an}" data-act="tkClose" aria-hidden="true"></div>
+    <div class="tkt${an}" role="dialog" aria-modal="true" aria-labelledby="tkH" tabindex="-1" style="--tk:${esc(o.color || 'var(--act)')}">
       <header class="tk-h"><i class="pb-dot" style="background:${esc(o.color || 'currentColor')}"></i><div><h3 id="tkH">${esc(o.tk)}</h3><small>${esc(o.name)}${o.sub ? `<span class="tk-sub"> · ${esc(o.sub)}</span>` : ''}</small></div><button class="btn ghost small tk-x" data-act="tkClose" aria-label="Đóng bảng chi tiết">✕</button></header>
       <div class="tk-a">
       <div class="tk-px"><b class="tk-p ${dir(d1)}">${f(o.p)}</b><span class="${dir(d1)}">${o.prev ? `${ar(d1)} ${f(Math.abs(o.p - o.prev))} · ${pc(d1)}` : 'Phiên đầu'}<small>so với phiên trước</small></span></div>

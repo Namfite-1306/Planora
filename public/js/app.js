@@ -227,7 +227,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.12">Planora v1.12</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.12.1">Planora v1.12.1</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -323,6 +323,20 @@
     ui.intro = null;
     root.classList.toggle('live', !!(M && M.live));
     root.classList.toggle('clock-paused', !!(M && M.live && clock.paused && +store.settings.pace));
+    // v1.12b: đổi số tiền / chiều lệnh trong bảng chi tiết chỉ thay ruột bảng đó, không vẽ lại cả màn (hết nháy)
+    if (ui.tkOnly) {
+      ui.tkOnly = false;
+      const old = app.querySelector('.tkt');
+      if (old && g) {
+        const tp = document.createElement('template'); tp.innerHTML = html; const nw = tp.content.querySelector('.tkt');
+        if (nw) {
+          const fs = () => [...old.querySelectorAll('button, input')], f = document.activeElement, fi = fs().indexOf(f);
+          old.innerHTML = nw.innerHTML;
+          const nf2 = fi >= 0 ? fs()[fi] : null; if (nf2 && !nf2.disabled) nf2.focus({ preventScroll: true }); else if (fi >= 0) old.focus({ preventScroll: true });
+          return;
+        }
+      }
+    }
     const y = window.scrollY;
     app.classList.toggle('fresh', fresh);
     app.innerHTML = html + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
@@ -396,8 +410,8 @@
     // v1.12: bảng chi tiết một mã (biểu đồ + đặt lệnh)
     tkOpen: (d) => { ui.tk = { a: d.a, side: d.s === 'sell' ? 'sell' : 'buy', amt: null }; ui.tkF = true; },
     tkClose: () => { ui.tk = null; ui.tkBack = true; },
-    tkSide: (d) => { if (ui.tk) { ui.tk.side = d.s === 'sell' ? 'sell' : 'buy'; ui.tk.amt = null; } },
-    tkAmt: (d) => { if (ui.tk) { ui.tk.amt = Math.max(0, Number(d.v) || 0); } },
+    tkSide: (d) => { if (ui.tk) { ui.tk.side = d.s === 'sell' ? 'sell' : 'buy'; ui.tk.amt = null; ui.tkOnly = true; } },
+    tkAmt: (d) => { if (ui.tk) { ui.tk.amt = Math.max(0, Number(d.v) || 0); ui.tkOnly = true; } },
     play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; ui.ipg = 1; } },
     setting: (d) => { const k = d.k; if (k === 'admin') return; store.settings[k] = k === 'pace' ? +d.v : k === 'diff' ? (d.v === 'crisis' ? 'crisis' : 'normal') : k === 'musicSrc' ? (d.v === 'synth' ? 'synth' : 'track') : d.v === 'true'; AU.setLevels(store.settings); if (k === 'sound' && store.settings.sound) sfx('bell'); },
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
