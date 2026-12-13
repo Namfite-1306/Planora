@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.10)
+# Planora · Cỗ máy thời gian tài chính (v1.11)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -51,6 +51,12 @@ data/                   dữ liệu thô do tools/ tạo ra
 _backup-*/              bản lưu các phiên bản cũ, không dùng khi chạy game
 ```
 
+## Bố cục màn chơi và bảng giá (v1.11)
+- Trên cùng là băng chỉ số chạy ngang kiểu Phố Wall (chỉ số thị trường, VIX, lãi suất…).
+- Máy tính: cột trái gồm Rủi ro, Tin tức, Tin đồn; bên phải là Bảng giá (bảng đèn LED, ▲▼ xanh/đỏ, giá, +/−, % phiên, từ đầu màn, cao, thấp), dưới là hai ô đặt lệnh "Cổ phiếu" và "Trái phiếu và vàng" (màn Việt Nam không có trái phiếu thì ô này là "Vàng").
+- Điện thoại: 4 thẻ Tin tức / Bảng giá / Danh mục / Đặt lệnh.
+- Mã ở `public/js/board.js` và `public/css/board.css`.
+
 ## Chạy game trên máy
 
 Cách nhanh nhất: mở `public/index.html` bằng trình duyệt. Không cần cài đặt, không cần đăng nhập. Tiến trình lưu trên trình duyệt (localStorage).
@@ -76,7 +82,7 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 
 ## Tài khoản quản trị
 
-- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.10" để mở ô đăng nhập.
+- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.11" để mở ô đăng nhập.
 - Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt lãi 30%. Đăng xuất trong Cài đặt.
 - Mật khẩu không nằm dạng chữ trong mã, chỉ có mã băm SHA-256. Vì game chạy hoàn toàn trên trình duyệt, đây là cổng chặn người chơi thường, không phải bảo mật máy chủ: người rành kỹ thuật vẫn có thể tự bật quyền trong trình duyệt của chính họ, và quyền này chỉ có tác dụng trên máy đó.
 

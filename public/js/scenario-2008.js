@@ -539,10 +539,9 @@
       const late = w.t ? SESS[w.t - 1].news.filter((n) => n[0] !== 'TT') : [];
       news = `${newsList(now, h)}${hid ? `<p class="small muted">Bạn nhận tin chậm: ${hid} tin khác của phiên này sẽ đến tay bạn ở phiên sau.</p>` : ''}${late.length ? `<h3 class="small" style="margin:10px 0 0">Tin bạn mới đọc được (của phiên ${h.esc(DATES[w.t - 1])})</h3>${newsList(late, h, true)}` : ''}`;
     } else news = newsList(S.news, h);
-    const desk = `<h3 style="margin:12px 0 4px">Lời đồn</h3><ul class="wnews desk">${deskOf(w, w.t).map(([k, tx]) => `<li>${dav(k, h)}<div><b>${h.esc(DESKP[k].n)}</b><p>“${h.esc(tx)}”</p></div></li>`).join('')}</ul>`;
     const fl = flashK !== w.role + ':' + w.t; flashK = w.role + ':' + w.t;
     const [s1, s2] = R.steps;
-    const rows = ASSETS.filter((x) => has(x.id, w.t)).map((x) => {
+    const rowOf = (x) => {
       const a = x.id, p = P(w, a), prev = w.t && has(a, w.t - 1) ? P(w, a, w.t - 1) : null;
       const real = PX[a][w.t], dv = (w.dev[a] || 1) - 1;
       const v = val(w, a), d = w.ord[a] || 0;
@@ -557,33 +556,53 @@
         <div class="wv"><small>Vị thế<span class="xs">:</span></small><b class="${v < -e ? 'down' : ''}">${Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : 'Mua ') + money(Math.abs(v))}</b></div>
         <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}${d ? `<small class="xl">${Math.abs(est) < 0.0005 ? 'quá nhỏ để làm lệch giá' : `giá lệch khoảng ${pct(est)} <em>(giả định)</em>`}</small>` : ''}</span>${ctl(s1)}${ctl(s2)}${Math.abs(v) > e ? `<button class="btn small ghost xall" data-act="Zclose" data-a="${a}">Đóng</button>` : ''}</div>
       </div>`;
-    }).join('');
+    };
+    // v1.11: chia lệnh thành hai ô Cổ phiếu / Trái phiếu và vàng
+    const SAFE = { lqd: 1, tlt: 1, shy: 1, gold: 1 };
+    const live = ASSETS.filter((x) => has(x.id, w.t));
+    const stk = live.filter((x) => !SAFE[x.id]).map(rowOf).join(''), bnd = live.filter((x) => SAFE[x.id]).map(rowOf).join('');
     const nOrd = Object.values(w.ord).filter(Boolean).length;
     const errs = w.err && w.err.length ? `<div class="note warn" role="alert">${w.err.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : '';
     const rule = R.redeem ? 'Thị trường giảm mạnh thì thành viên rút tiền ở cuối giai đoạn: hãy giữ đủ tiền mặt để khỏi bị buộc bán.' : R.cut && w.t <= K ? 'Bạn đang vay qua đêm để giữ vị thế. Nếu bên cho vay hoảng, hạn mức có thể bị cắt.' : '';
-    const tape = ASSETS.filter((x) => has(x.id, w.t)).map((x) => { const p = P(w, x.id), q = w.t && has(x.id, w.t - 1) ? P(w, x.id, w.t - 1) : null, dd = q ? p / q - 1 : 0; return `<span class="tki ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${h.esc(x.tk)} ${price(x.id, p)}${q ? ` ${dd >= 0 ? '▲' : '▼'}${pct(Math.abs(dd)).replace(/^[+−-]/, '')}` : ''}</span>`; }).join('');
-    return `<div class="tkr wtape" aria-hidden="true"><div class="tkr-run"><span>${tape}</span><span>${tape}</span></div></div><div class="wall">
-      <section class="paper sc wcol" data-pane="news">
-        <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])}</span></div>
-        <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
-        ${SR() ? SR().box(sigOf(w, w.t), h) : ''}
-        ${macroStrip(w, h)}
-        ${news}
-        ${desk}
-        ${S.tip && (S.ban || w.t === K + 1) ? `<p class="small sin">${h.esc(S.tip)}</p>` : ''}
-        ${glossBox(h)}
-      </section>
-      <section class="paper sc wcol wcol-o">
-        <h3 style="margin-top:0" data-pane="port">Bảng lệnh</h3>
-        <p class="small muted" style="margin:0 0 6px" data-pane="port">${h.esc(R.org)} · + mua, − bán${R.short ? ' hoặc bán khống' : ''} · số trên nút tính bằng <b>${stepUnit(R)}</b> · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
-        ${rule ? `<p class="small sin" style="margin:0 0 8px" data-pane="port">${h.esc(rule)}</p>` : ''}
-        <div data-pane="port">${mandBox(w, h)}</div>
+    // v1.11: băng chỉ số chạy (vĩ mô + giá từng mã) và bảng giá kiểu Phố Wall
+    const bfmt = (v) => nf(v, 2);
+    const brows = live.map((x) => G.boardRow ? G.boardRow(x, PX[x.id].map((v, i) => (i <= w.t && has(x.id, i) ? P(w, x.id, i) : null)), w.t, bfmt) : null).filter(Boolean);
+    const M = RDATA.macro, mac = M ? [['VIXCLS', 'VIX (sợ hãi)'], ['TEDRATE', 'TED'], ['DFF', 'Lãi suất Fed'], ['DGS10', 'Lợi suất 10 năm'], ['DGS3MO', 'Lợi suất 3 tháng']].filter(([k]) => M[k] && M[k][w.t] != null).map(([k, n]) => { const v = M[k][w.t], q = w.t ? M[k][w.t - 1] : null; return { k: n, v: nf(v, 2), ch: q != null ? `${v >= q ? '▲' : '▼'} ${nf(Math.abs(v - q), 2)}` : '', cl: 'flat' }; }) : [];
+    const itape = G.indexTape ? G.indexTape(mac, brows, h) : '';
+    const board = G.priceBoard ? G.priceBoard({ sess: `Phiên ${w.t + 1}/${N}`, when: DATES[w.t], unit: 'USD', rows: brows, noTape: true }, h) : '';
+    return `${itape}<div class="lay">
+      <div class="lside">
+        <section class="paper sc wcol lbox lrisk">
+          <h3 class="lh">Rủi ro</h3>
+          <div data-pane="news">${SR() ? SR().box(sigOf(w, w.t), h) : ''}</div>
+          <div data-pane="port">${mandBox(w, h)}</div>
+          <div data-pane="port">${risk(w, h, nOrd > 0)}</div>
+          ${rule ? `<p class="small sin" style="margin:8px 0 0" data-pane="port">${h.esc(rule)}</p>` : ''}
+        </section>
+        <section class="paper sc wcol lbox lnews" data-pane="news">
+          <h3 class="lh">Tin tức</h3>
+          <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])}</span></div>
+          <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
+          ${news}
+          ${S.tip && (S.ban || w.t === K + 1) ? `<p class="small sin">${h.esc(S.tip)}</p>` : ''}
+        </section>
+        <section class="paper sc wcol lbox ldesk" data-pane="news">
+          <h3 class="lh">Tin đồn <small>đúng sai lộ ra ở phiên sau</small></h3>
+          <ul class="wnews desk">${deskOf(w, w.t).map(([k, tx]) => `<li>${dav(k, h)}<div><b>${h.esc(DESKP[k].n)}</b><p>“${h.esc(tx)}”</p></div></li>`).join('')}</ul>
+          ${glossBox(h)}
+        </section>
+      </div>
+      <div class="lmain">
+        ${board}
+        <p class="small muted lnote" data-pane="ord">${h.esc(R.org)} · chọn cỡ lệnh rồi bấm Mua hoặc Bán${R.short ? ' (Bán khi chưa có cổ phiếu là bán khống)' : ''} · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
         ${G.stepSel ? G.stepSel(s1, s2, stepUnit(R), h, step) : ''}
-        <div class="wb" data-pane="ord">${rows}</div>
-        <div data-pane="port">${risk(w, h, nOrd > 0)}</div>
+        <div class="lord">
+          <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu</h3><div class="wb">${stk}</div></section>
+          <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Trái phiếu và vàng <small>tài sản trú ẩn</small></h3><div class="wb">${bnd}</div></section>
+        </div>
         ${errs}
-        <div class="row end crow" style="margin-top:10px">${nOrd ? '<button class="btn ghost small" data-act="Zclear">Xoá các lệnh</button>' : ''}<button class="btn primary" data-act="Zcommit">${nOrd ? `Khớp ${nOrd} lệnh và` : 'Không giao dịch,'} sang ${w.t + 1 < N ? 'phiên ' + h.esc(DATES[w.t + 1]) : 'cuối màn'}</button></div>
-      </section></div>`;
+        <div class="row end crow" style="margin-top:12px">${nOrd ? '<button class="btn ghost small" data-act="Zclear">Xoá các lệnh</button>' : ''}<button class="btn primary" data-act="Zcommit">${nOrd ? `Khớp ${nOrd} lệnh và` : 'Không giao dịch,'} sang ${w.t + 1 < N ? 'phiên ' + h.esc(DATES[w.t + 1]) : 'cuối màn'}</button></div>
+      </div></div>`;
   }
 
   function vAfter(store, w, h) {

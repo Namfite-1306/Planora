@@ -227,7 +227,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.10">Planora v1.10</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.11">Planora v1.11</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -257,7 +257,7 @@
   }
   // v1.9: trên điện thoại, một phiên chia thành ba thẻ thay vì một trang dài
   function tabs() {
-    const T = [['news', 'Tin tức'], ['port', 'Danh mục'], ['ord', 'Đặt lệnh']];
+    const T = [['news', 'Tin tức'], ['board', 'Bảng giá'], ['port', 'Danh mục'], ['ord', 'Đặt lệnh']];
     return `<nav class="mtabs" role="tablist" aria-label="Phần của phiên">${T.map(([k, t]) => `<button role="tab" class="mtab" data-act="tab" data-t="${k}" aria-selected="${ui.tab === k}">${t}${k === 'ord' ? '<i class="mt-n" hidden></i>' : ''}</button>`).join('')}</nav>`;
   }
   function overlay(o) {
@@ -392,7 +392,7 @@
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
     pause: () => { if (!clock.paused && clock.pauses >= MAX_PAUSE) return; if (!clock.paused) clock.pauses++; clock.paused = !clock.paused; saveClock(); say(clock.paused ? `Đã tạm dừng đồng hồ. Còn ${MAX_PAUSE - clock.pauses} lần tạm dừng trong phiên này.` : 'Đồng hồ chạy tiếp.'); },
     jump: () => { ui.jump = true; },
-    tab: (d) => { if (['news', 'port', 'ord'].includes(d.t)) { ui.tab = d.t; ui.tabScroll = true; } },
+    tab: (d) => { if (['news', 'board', 'port', 'ord'].includes(d.t)) { ui.tab = d.t; ui.tabScroll = true; } },
     big: (d) => { ui.big = d.v === '1'; },
     fold: (d) => { ui.folds[d.k] = !ui.folds[d.k]; },
     nx: (d) => { ui.nopen[d.i] = !ui.nopen[d.i]; },

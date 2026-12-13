@@ -1,0 +1,148 @@
+/* Planora · board.css · Bảng giá kiểu sàn Phố Wall (bản xem trước v1.11) */
+.pboard { --led: #ffb43a; --ledg: #3cff8f; --ledr: #ff5c4d; --pb-bg: #030a10; --pb-row: #07131c; --pb-line: rgba(255,180,58,.14);
+  background: radial-gradient(120% 140% at 50% 0%, #0a1a26 0%, var(--pb-bg) 60%); color: #e9f1f4; border: 1px solid rgba(255,180,58,.35);
+  border-radius: 12px; box-shadow: 0 2px 4px rgba(3,12,20,.35), 0 10px 28px rgba(3,12,20,.32), inset 0 0 0 1px rgba(0,0,0,.6); overflow: hidden; margin: 0 0 16px; }
+.pb-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--pb-line);
+  background: linear-gradient(#0d1b26, #060f17); }
+.pb-h h3 { margin: 0; font: 700 14px/1 'IBM Plex Mono', monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--led);
+  text-shadow: 0 0 8px rgba(255,180,58,.55); }
+.pb-when { font: 600 12px/1.2 'IBM Plex Mono', monospace; color: #9fb6c3; letter-spacing: .04em; }
+.pb-live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ledr); }
+.pb-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ledr); box-shadow: 0 0 8px var(--ledr); animation: pbBlink 1.6s steps(2, start) infinite; }
+@keyframes pbBlink { to { opacity: .25; } }
+/* băng chữ chạy */
+.pb-tape { overflow: hidden; background: #000; border-bottom: 1px solid var(--pb-line); }
+.pb-run { display: flex; width: max-content; animation: pbRun 28s linear infinite; }
+.pb-run > span { display: flex; white-space: nowrap; }
+.pb-ti { padding: 8px 16px; font: 600 14px/1 'IBM Plex Mono', monospace; color: var(--led); text-shadow: 0 0 6px rgba(255,180,58,.5); border-right: 1px solid #111; }
+.pb-ti b { color: #fff; letter-spacing: .06em; margin-right: 4px; }
+.pb-ti.up { color: var(--ledg); text-shadow: 0 0 6px rgba(60,255,143,.45); } .pb-ti.down { color: var(--ledr); text-shadow: 0 0 6px rgba(255,92,77,.45); }
+@keyframes pbRun { to { transform: translateX(-50%); } }
+/* bảng */
+.pb-wrap { overflow-x: auto; }
+.pb-t { width: 100%; border-collapse: separate; border-spacing: 0; font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+.pb-t thead th { position: sticky; top: 0; background: #050d14; color: #7f97a4; font: 600 12px/1 'IBM Plex Mono', monospace; letter-spacing: .1em;
+  text-transform: uppercase; padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--pb-line); }
+.pb-t thead th:first-child { text-align: left; }
+.pb-t td, .pb-t tbody th { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.05); text-align: right; white-space: nowrap; font-size: 16px; }
+.pb-t tbody tr:nth-child(odd) { background: var(--pb-row); }
+.pb-t tbody th { text-align: left; font-weight: 400; }
+.pb-t tbody th b { color: #fff; font-weight: 700; letter-spacing: .06em; font-size: 14px; }
+.pb-t tbody th small { display: block; font: 400 12px/1.3 'Be Vietnam Pro', sans-serif; color: #8aa3b0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
+.pb-p span { display: inline-block; min-width: 6ch; padding: 4px 8px; border-radius: 4px; background: #000; color: var(--led); font-weight: 700;
+  text-shadow: 0 0 8px rgba(255,180,58,.6); box-shadow: inset 0 0 0 1px rgba(255,180,58,.18); }
+.pb-r.up .pb-p span { color: var(--ledg); text-shadow: 0 0 8px rgba(60,255,143,.55); box-shadow: inset 0 0 0 1px rgba(60,255,143,.2); }
+.pb-r.down .pb-p span { color: var(--ledr); text-shadow: 0 0 8px rgba(255,92,77,.55); box-shadow: inset 0 0 0 1px rgba(255,92,77,.2); }
+.pb-r.up .pb-a, .pb-r.up .pb-c, .pb-s.up { color: var(--ledg); }
+.pb-r.down .pb-a, .pb-r.down .pb-c, .pb-s.down { color: var(--ledr); }
+.pb-r.flat .pb-c, .pb-s.flat { color: #9fb6c3; }
+.pb-hl { color: #9fb6c3; font-size: 14px !important; }
+/* nháy sáng khi giá đổi ở phiên mới */
+.pb-new.up .pb-p span { animation: pbFlashG 1.2s ease-out calc(var(--i) * 60ms) 1 both; }
+.pb-new.down .pb-p span { animation: pbFlashR 1.2s ease-out calc(var(--i) * 60ms) 1 both; }
+@keyframes pbFlashG { 0% { background: rgba(60,255,143,.35); } 100% { background: #000; } }
+@keyframes pbFlashR { 0% { background: rgba(255,92,77,.35); } 100% { background: #000; } }
+.pb-f { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 16px; font: 600 12px/1.4 'IBM Plex Mono', monospace; background: #050d14; }
+.pb-m { display: none; } .pb-m.up { color: var(--ledg); } .pb-m.down { color: var(--ledr); } .pb-m.flat { color: #9fb6c3; }
+.pb-f .up { color: var(--ledg); } .pb-f .down { color: var(--ledr); } .pb-f .flat { color: #9fb6c3; }
+.pb-f small { flex-basis: 100%; color: #7f97a4; font: 400 12px/1.4 'Be Vietnam Pro', sans-serif; }
+@media (max-width: 640px) {
+  .pb-x, .pb-x2 { display: none; }
+  .pb-m { display: block !important; font-size: 12px; margin-top: 2px; }
+  .pb-h { padding: 8px 12px; gap: 8px; flex-wrap: wrap; } .pb-when { order: 3; flex-basis: 100%; }
+  .pb-t td, .pb-t tbody th { padding: 8px 8px; font-size: 14px; }
+  .pb-t thead th { padding: 8px 8px; }
+  .pb-t tbody th small { max-width: 88px; }
+  .pb-t thead .pb-m { color: #7f97a4; letter-spacing: .04em; text-transform: none; }
+  .pb-t td.pb-c { font-size: 14px; }
+  .pb-p span { min-width: 0; padding: 4px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .pb-run, .pb-live i, .pb-new .pb-p span { animation: none !important; } }
+
+/* ---------- v1.11 · bố cục màn chơi mới ----------
+ * Thanh trên cùng (thông tin màn) · băng chỉ số chạy · cột trái: Rủi ro / Tin tức / Tin đồn
+ * · bên phải: bảng giá, dưới là hai ô Cổ phiếu và Trái phiếu (và vàng).
+ * Điện thoại (≤900px): bốn thẻ Tin tức / Bảng giá / Danh mục / Đặt lệnh. */
+.itape { overflow: hidden; background: #000; border: 1px solid rgba(255,180,58,.35); border-radius: 12px; max-width: 1280px; margin: 0 auto 16px; }
+.itape-run { display: flex; width: max-content; animation: pbRun calc(44s - 20s * var(--panic, 0)) linear infinite; }
+.itape-run > span { display: flex; white-space: nowrap; }
+.ix { padding: 12px 20px; font: 600 14px/1 'IBM Plex Mono', monospace; color: #ffb43a; border-right: 1px solid #1a1a1a; text-shadow: 0 0 6px rgba(255,180,58,.45); }
+.ix b { color: #fff; margin-right: 4px; letter-spacing: .04em; }
+.ix em { font-style: normal; } .ix em.up { color: #3cff8f; } .ix em.down { color: #ff5c4d; } .ix em.flat { color: #9fb6c3; }
+.lay { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr); gap: 16px; max-width: 1280px; margin: 0 auto; align-items: start; }
+.lside, .lmain { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lay .sc { max-width: none; margin: 0; }
+.lbox .lh { margin: 0 0 8px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--act); }
+.lbox .lh small { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+.lrisk .tsum, .lrisk .mand, .lrisk .wrisk { margin-top: 8px; }
+.lmain .pboard { margin: 0; }
+.lnote { margin: 0; }
+.lord { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lord .wb { display: flex; flex-direction: column; gap: 8px; }
+.lord .wo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "n n" "p v" "c c"; }
+.lmain .crow { margin-top: 0 !important; }
+.lnews .wnews li p { margin: 2px 0 0; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .lay { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); }
+  .lord { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .itape { margin: 0 0 8px; border-radius: 8px; }
+  .ix { padding: 8px 12px; font-size: 12px; }
+  html.live .gview .lay { display: block; }
+  html.live .gview .lside, html.live .gview .lmain, html.live .gview .lord { display: block; }
+  html.live .gview .lbox { margin: 0 0 8px; }
+  html.live .gview .lmain .pboard { margin: 0 0 8px; }
+  /* thẻ đang chọn quyết định phần nào hiện */
+  html.live .gview[data-tab="news"] [data-pane]:not([data-pane~="news"]), html.live .gview[data-tab="board"] [data-pane]:not([data-pane~="board"]),
+  html.live .gview[data-tab="port"] [data-pane]:not([data-pane~="port"]), html.live .gview[data-tab="ord"] [data-pane]:not([data-pane~="ord"]) { display: none; }
+  html.live .gview[data-tab="ord"] .stepsel { display: flex; }
+  html.live .gview[data-tab="board"] .lside, html.live .gview[data-tab="ord"] .lside { display: none; }
+  html.live .gview[data-tab="news"] .lmain, html.live .gview[data-tab="port"] .lmain > :not(.note) { display: none; }
+  html.live .gview .lnote { display: none !important; }
+  html.live .gview .lbox .lh { font-size: 12px; }
+  html.live .gview[data-tab="board"] .itape { display: none; }
+}
+
+/* máy tính: hai ô lệnh dùng dòng gọn như điện thoại (chọn cỡ lệnh ở đầu, mỗi dòng Bán / Mua) */
+@media (min-width: 901px) {
+  .lord .wo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "n n s b" "p v s b"; gap: 1px 8px; padding: 4px 8px 4px 12px; align-items: center; min-height: 50px; }
+  .lord .wn { grid-area: n; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .lord .wn .wdot { flex: none; }
+  .lord .wn > div { min-width: 0; }
+  .lord .wn b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lord .wn small { display: none; }
+  .lord .wo .wp { grid-area: p; display: flex; gap: 4px; align-items: baseline; padding-left: 16px; white-space: nowrap; }
+  .lord .wo .wp b { font-size: 14px; } .lord .wo .wp small { font-size: 12px; margin: 0; }
+  .lord .wo .wp .xl, .lord .wo .wp .mspk, .lord .wo .wp .tag { display: none; }
+  .lord .wo .wv { grid-area: v; display: flex; gap: 4px; align-items: baseline; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .lord .wo .wv small { font-size: 12px; color: var(--muted); } .lord .wo .wv b { font-size: 12px; }
+  .lord .wo .wv .xs { display: inline; } .lord .wo .wv small.muted { display: none; }
+  .lord .wo .wctl { display: contents; }
+  .lord .wctl .bl { display: none; } .lord .wctl .bm { display: inline; }
+  .lord .wctl .btn.sell { grid-area: s; } .lord .wctl .btn.buy { grid-area: b; }
+  .lord .wctl .btn.buy, .lord .wctl .btn.sell { min-width: 56px; min-height: 44px; padding: 4px 8px; font-family: inherit; font-size: 14px; }
+  .gview:not(.big) .lord .wctl .s2, .gview.big .lord .wctl .s1 { display: none; }
+  .lord .wctl .xall { display: none; }
+  .lord .wamt { display: none; }
+  .lord .wo.has .wv { display: none; }
+  .lord .wo.has .wamt { display: block; grid-area: v; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .lord .wo { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "n n n s b" "p c c s b" "k v v s b"; row-gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+  .lord .wo .wp { display: contents; }
+  .lord .wo .wp > b { grid-area: p; padding-left: 16px; }
+  .lord .wo .wp > small:not(.tag):not(.xl) { grid-area: c; white-space: nowrap; }
+  .lord .wo .wp > .mspk { display: inline-flex; grid-area: k; margin: 0; gap: 0; padding-left: 16px; }
+  .lord .wo .wp > .mspk small, .lord .wo .wp > .mspk.none { display: none; }
+  .lord .wo .wp > .mspk svg { width: 72px; height: 20px; }
+  .lord .wo .wv { padding-left: 8px; }
+  .lmain .stepsel { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; } .stepsel span { font-size: 12px; color: var(--muted); margin-right: auto; }
+  .lmain .stepsel .chip { min-height: 34px; padding: 4px 12px; font-family: var(--mono); font-size: 14px; }
+  .lmain .stepsel { max-width: 420px; }
+  .lord .wo { min-height: 72px; }
+  .lrisk .wrisk { grid-template-columns: 1fr 1fr; } .lrisk .wrisk .sg:nth-child(3) { grid-column: 1 / -1; }
+  .lrisk .wrisk .sg b { font-size: 18px !important; white-space: nowrap; }
+  .lmain .pb-t td, .lmain .pb-t tbody th, .lmain .pb-t thead th { padding-left: 8px; padding-right: 8px; }
+  .lmain .pb-t tbody th small { max-width: 160px; }
+}
+@media (min-width:901px){.lmain .stepsel .chip{min-height:44px}}
