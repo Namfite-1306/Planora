@@ -147,12 +147,14 @@
       const rowOf = (x) => {
         const a = x.id, p = PX[a][w.t], prev = w.t ? PX[a][w.t - 1] : null, v = val(w, a), d = w.ord[a] || 0;
         const ctl = (dv) => { const dis = (dv < 0 && v + Math.min(0, d) + dv < -0.5) || (dv > 0 && d >= 0 && c.cash < 1); return `<button class="btn small ${dv > 0 ? 'buy' : 'sell'} ${Math.abs(dv) === s2 ? 's2' : 's1'}" data-act="${P}ord" data-a="${a}" data-v="${dv}" ${dis ? 'disabled' : ''} aria-label="${dv > 0 ? 'Mua' : 'Bán'} ${Math.abs(dv)} triệu ${h.esc(x.name)}"><span class="bl">${dv > 0 ? '+' : '−'}${Math.abs(dv)} tr</span><span class="bm">${dv > 0 ? 'Mua' : 'Bán'}</span></button>`; };
+        // v1.12: Mua/Bán mở bảng chi tiết để chọn số tiền
+        const tko = (sg) => { const dis = sg < 0 ? v + Math.min(0, d) < 0.5 && d >= 0 : c.cash < 1 && d <= 0; return `<button class="btn small ${sg > 0 ? 'buy' : 'sell'} tko" data-act="tkOpen" data-a="${a}" data-s="${sg > 0 ? 'buy' : 'sell'}" ${dis ? 'disabled' : ''} aria-label="${sg > 0 ? 'Mua' : 'Bán'} ${h.esc(x.name)}: chọn số tiền"><span class="bm">${sg > 0 ? 'Mua' : 'Bán'}</span></button>`; };
         const wt = E > 0 ? (v + d) / E : 0;
         return `<div class="wo${d ? ' has' : ''}">
-          <div class="wn">${dot(x)}<div><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}</small></div></div>
+          <button type="button" class="wn" data-act="tkOpen" data-a="${a}" aria-label="Xem biểu đồ và đặt lệnh ${h.esc(x.name)}">${dot(x)}<span><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}</small></span></button>
           <div class="wp"><b class="pf0" data-pf="${prev ? (p >= prev ? 'up' : 'dn') : ''}">${pxf(a, p)}</b>${prev ? `<small class="${cls(p / prev - 1)}"><span class="chg">${p1(p / prev - 1)}</span><span class="xl"> từ phiên trước</span></small>` : '<small class="xl">&nbsp;</small>'}${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1), x.name) : ''}</div>
           <div class="wv"><small>Đang giữ<span class="xs">:</span></small><b>${v > 0.5 ? money(v) : '—'}</b>${v + d > 0.5 ? `<small class="muted">${nf(wt * 100, 0)}% sau lệnh</small>` : ''}</div>
-          <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}</span>${ctl(s1)}${ctl(s2)}${v > 0.5 ? `<button class="btn small ghost xall" data-act="${P}all" data-a="${a}">Bán hết</button>` : ''}</div>
+          <div class="wctl">${tko(-1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}</span>${tko(1)}${v > 0.5 ? `<button class="btn small ghost xall" data-act="${P}all" data-a="${a}">Bán hết</button>` : ''}</div>
         </div>`;
       };
       // v1.11: hai ô lệnh Cổ phiếu / Vàng (và trái phiếu nếu màn có)
@@ -187,14 +189,22 @@
         </div>
         <div class="lmain">
           ${board}
-          ${stepSel(s1, s2, 'tr', h)}
           <div class="lord">
-            <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu <small>mỗi lần bấm tính bằng triệu đồng</small></h3><div class="wb">${stk}</div></section>
+            <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu <small>bấm vào tài sản để xem biểu đồ và đặt lệnh</small></h3><div class="wb">${stk}</div></section>
             <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">${safe.some((x) => x.bond) ? 'Trái phiếu và vàng' : 'Vàng'} <small>tài sản trú ẩn</small></h3><div class="wb">${bnd}</div></section>
           </div>
           ${errs}
           <div class="row end crow" style="margin-top:12px">${nOrd ? `<button class="btn ghost small" data-act="${P}clear">Xoá các lệnh</button>` : ''}<button class="btn primary" data-act="${P}commit">${nOrd ? `Khớp ${nOrd} lệnh, đóng phiên` : 'Không giao dịch, đóng phiên'}</button></div>
-        </div></div>`;
+        </div></div>${tkHtml(w, pv, h)}`;
+    }
+    function tkHtml(w, pv, h) {
+      const st = G.ui && G.ui.state.tk; if (!st || !A[st.a] || !G.ticket) return '';
+      const x = A[st.a], a = x.id, s = PX[a].slice(0, w.t + 1), d = w.ord[a] || 0, v = val(w, a), f = fee(a) || FEE_BUY;
+      const maxBuy = Math.max(0, Math.floor(((pv.c.cash + Math.max(d, 0) * (1 + f)) / (1 + f)) * 100) / 100);
+      return G.ticket({ P, a, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => pxf(a, q), money, amtFmt: money,
+        p: s[w.t], prev: w.t ? s[w.t - 1] : null, p0: s[0], hi: Math.max(...s), lo: Math.min(...s), held: v > 0.5 ? money(v) : '—', d,
+        maxBuy, maxSell: Math.floor(v * 100) / 100, steps: STEPS, inU: 'triệu đồng', d0: DATES[0], d1: DATES[w.t],
+        note: `Phí ${nf(f * 100, 2)}% khi mua.` }, h);
     }
     const fold = (k, t, body) => (G.fold ? G.fold(k, t, body) : `<h3 style="margin:12px 0 4px">${t}</h3>${body}`);
     function vAfter(store, w, h) {
@@ -257,9 +267,18 @@
     const act = {};
     act[P + 'start'] = (store) => { const w = W(store); if (w.step !== 'intro') return; w.step = 'trade'; seedRun(store, w); };
     act[P + 'ord'] = (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a]) return; let dv = Number(d.v); if (dv > 0 && (w.ord[d.a] || 0) >= 0) { const room = Math.floor((check(w).cash / (1 + (fee(d.a) || FEE_BUY))) * 100) / 100; dv = Math.min(dv, room); if (dv < 1) { w.err = ['Hết tiền mặt. Bán bớt thứ khác nếu muốn mua thêm.']; return; } } const n = Math.round(((w.ord[d.a] || 0) + dv) * 100) / 100; if (Math.abs(n) < 0.01) delete w.ord[d.a]; else w.ord[d.a] = n; w.err = []; };
+    // v1.12: đặt lệnh từ bảng chi tiết: v > 0 mua v triệu, v < 0 bán, 0 huỷ; thay lệnh đang chờ của mã đó
+    act[P + 'set'] = (store, d) => {
+      const w = W(store); if (w.step !== 'trade' || !A[d.a]) return;
+      let v = Number(d.v) || 0; const old = w.ord[d.a]; delete w.ord[d.a];
+      if (v > 0) { const room = Math.floor((check(w).cash / (1 + (fee(d.a) || FEE_BUY))) * 100) / 100; v = Math.min(v, room); if (v < 0.01) { if (old) w.ord[d.a] = old; w.err = ['Hết tiền mặt. Bán bớt thứ khác nếu muốn mua thêm.']; return; } }
+      if (v < 0) v = Math.max(v, -Math.floor(val(w, d.a) * 100) / 100);
+      v = Math.round(v * 100) / 100; if (Math.abs(v) >= 0.01) w.ord[d.a] = v;
+      w.err = []; if (G.ui) G.ui.state.tk = null;
+    };
     act[P + 'all'] = (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a]) return; w.ord[d.a] = -Math.floor(val(w, d.a) * 100) / 100; w.err = []; };
     act[P + 'clear'] = (store) => { const w = W(store); w.ord = {}; w.err = []; };
-    act[P + 'commit'] = (store) => { const w = W(store); if (w.step === 'trade') commit(w); };
+    act[P + 'commit'] = (store) => { const w = W(store); if (G.ui) G.ui.state.tk = null; if (w.step === 'trade') commit(w); };
     act[P + 'next'] = (store) => { const w = W(store); if (w.step !== 'after') return; if (w.t >= N) { finish(store, w); w.step = 'end'; } else w.step = 'trade'; };
     act[P + 'reset'] = (store) => { store[cfg.key] = blank(); };
 

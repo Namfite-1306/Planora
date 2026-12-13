@@ -227,7 +227,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.11">Planora v1.11</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.12">Planora v1.12</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -345,6 +345,12 @@
     } else if (ui.tabScroll) window.scrollTo(0, 0);
     else window.scrollTo(0, y);
     ui.tabScroll = false;
+    // v1.12: mở bảng chi tiết thì đưa tiêu điểm vào bảng; đóng thì trả về mã vừa mở
+    { const t = app.querySelector('.gview .tkt'), o = app.querySelector('.gview .tk-ov'); if (o) app.appendChild(o); if (t) app.appendChild(t); } // ra ngoài .gview để nằm trên thanh trên/dưới
+    document.documentElement.classList.toggle('tk-open', !!app.querySelector('.tkt'));
+    if (ui.tkF) { ui.tkF = false; const t = app.querySelector('.tkt'); if (t) t.focus({ preventScroll: true }); }
+    if (ui.tkBack) { ui.tkBack = false; const b = ui.tkLast && app.querySelector(`button.wn[data-a="${ui.tkLast}"]`) || app.querySelector(`.pb-r[data-a="${ui.tkLast}"]`); if (b) b.focus({ preventScroll: true }); }
+    if (ui.tk) ui.tkLast = ui.tk.a; else if (!app.querySelector('.tkt')) ui.tk = null;
     if (ui.jump) {
       ui.jump = false;
       const cb = app.querySelector(M ? `.gview [data-act="${M.commit}"]` : 'x'), sec = cb && (cb.closest('section') || cb.closest('.paper'));
@@ -386,7 +392,12 @@
 
   /* ---------- Thao tác ---------- */
   const ACT = {
-    go: (d) => { ui.screen = d.to === 'journey' ? 'home' : d.to; ui.confirmReset = false; },
+    go: (d) => { ui.screen = d.to === 'journey' ? 'home' : d.to; ui.confirmReset = false; ui.tk = null; },
+    // v1.12: bảng chi tiết một mã (biểu đồ + đặt lệnh)
+    tkOpen: (d) => { ui.tk = { a: d.a, side: d.s === 'sell' ? 'sell' : 'buy', amt: null }; ui.tkF = true; },
+    tkClose: () => { ui.tk = null; ui.tkBack = true; },
+    tkSide: (d) => { if (ui.tk) { ui.tk.side = d.s === 'sell' ? 'sell' : 'buy'; ui.tk.amt = null; } },
+    tkAmt: (d) => { if (ui.tk) { ui.tk.amt = Math.max(0, Number(d.v) || 0); } },
     play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; ui.ipg = 1; } },
     setting: (d) => { const k = d.k; if (k === 'admin') return; store.settings[k] = k === 'pace' ? +d.v : k === 'diff' ? (d.v === 'crisis' ? 'crisis' : 'normal') : k === 'musicSrc' ? (d.v === 'synth' ? 'synth' : 'track') : d.v === 'true'; AU.setLevels(store.settings); if (k === 'sound' && store.settings.sound) sfx('bell'); },
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
@@ -408,7 +419,7 @@
     if (!el || el.disabled) return;
     const a = el.dataset.act;
     AU.unlock();
-    if (/^[ZTV]ord$/.test(a)) sfx(Number(el.dataset.v) > 0 ? 'buy' : 'sell'); else if (a === 'Zclose' || /^[TV]all$/.test(a)) sfx('sell'); else if (!/commit|start/i.test(a)) sfx('click');
+    if (/^[ZTV](ord|set)$/.test(a) && Number(el.dataset.v)) sfx(Number(el.dataset.v) > 0 ? 'buy' : 'sell'); else if (a === 'Zclose' || /^[TV]all$/.test(a)) sfx('sell'); else if (!/commit|start/i.test(a)) sfx('click');
     if (BYP[a[0]] && BYP[a[0]].act[a]) BYP[a[0]].act[a](store, el.dataset);
     else if (ACT[a]) ACT[a](el.dataset);
     else return;
@@ -416,6 +427,22 @@
     persist(); render();
   });
 
+  // v1.12: ô nhập số tiền trong bảng chi tiết; Esc đóng bảng; Enter mở mã trên bảng giá
+  // Không vẽ lại khi gõ (vẽ lại lúc rời ô sẽ nuốt mất cú bấm "Đặt lệnh"): chỉ cập nhật nút đặt lệnh tại chỗ
+  const tkVal = (i) => Math.max(0, Math.min(Number(i.dataset.max) || 0, (Number(String(i.value).replace(',', '.')) || 0) / (Number(i.dataset.k) || 1)));
+  const tkIn = (ev) => {
+    const i = ev.target.closest && ev.target.closest('[data-tkin]'); if (!i || !ui.tk) return;
+    const v = tkVal(i), go = app.querySelector('.tk-go .btn.primary'); ui.tk.amt = v;
+    if (go) { go.dataset.v = String(ui.tk.side === 'sell' ? -v : v); go.disabled = !(v > 0); const t = go.querySelector('.tk-v'); if (t) t.textContent = ''; }
+    if (ev.type === 'change') i.value = String(Math.round(v * (Number(i.dataset.k) || 1) * 1e6) / 1e6);
+    app.querySelectorAll('.tk-q .chip').forEach((c) => c.setAttribute('aria-pressed', String(Math.abs(Number(c.dataset.v) - v) < 1e-9)));
+  };
+  app.addEventListener('input', tkIn); app.addEventListener('change', tkIn);
+  app.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && ui.tk) { ev.preventDefault(); ui.tk = null; ui.tkBack = true; render(); return; }
+    if (ev.key === 'Enter' && ev.target.closest && ev.target.closest('[data-tkin]')) { ev.preventDefault(); ev.target.blur(); return; }
+    const r = ev.target.closest && ev.target.closest('[data-act=tkOpen]'); if (r && r.tagName !== 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); r.click(); }
+  });
   // v1.9: thẻ tin thu gọn mở được bằng bàn phím
   app.addEventListener('keydown', (ev) => { const li = ev.target.closest && ev.target.closest('li[data-act=nx]'); if (li && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); li.click(); } });
   app.addEventListener('submit', (ev) => {

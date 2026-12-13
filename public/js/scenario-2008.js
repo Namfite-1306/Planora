@@ -319,6 +319,14 @@
     if (G2 > L * E + e && G2 > G1 + e) errs.push(L === 1 ? `Sau lệnh, quỹ cần ${money(G2)} nhưng chỉ có ${money(Math.max(E, 0))}. ${R.name} không được vay để mua.` : `Tổng vị thế sau lệnh là ${money(G2)}, vượt hạn mức đòn bẩy ${nf(L, 1)} lần vốn (${money(L * Math.max(E, 0))}). Hãy giảm bớt lệnh.`);
     return [...new Set(errs)];
   }
+  // v1.12: hạn mức mua/bán thêm cho một mã (để bảng chi tiết gợi ý "tối đa"), bỏ qua lệnh đang chờ của chính mã đó
+  function tkLim(w, a) {
+    const R = R_(w), e = eps(w), E = equity(w), L = maxLev(w), cur = val(w, a);
+    const others = ASSETS.reduce((s, x) => (x.id === a ? s : s + Math.abs(val(w, x.id) + (w.ord[x.id] || 0))), 0);
+    const room = Math.max(0, L * E - others);
+    if (a === 'leh' && w.t >= K + 1) return { buy: cur < -e ? -cur : 0, sell: cur > e ? cur : 0 };
+    return { buy: Math.max(0, room - cur), sell: R.short ? Math.max(0, room + cur) : Math.max(0, cur) };
+  }
   const depthAt = (a, t) => (RDATA.adv[a] && RDATA.adv[a][t] ? Math.max(5, RDATA.adv[a][t] * ADV_K) : A[a].depth);
   const panicAt = (t) => (RDATA.vix ? 0.5 + RDATA.vix[t] / 40 : 1 + PANIC[t]);
   function impactOf(w, a, d) { return clamp((d / depthAt(a, w.t) / 100) * panicAt(w.t), -0.15, 0.15); }
@@ -550,11 +558,13 @@
       const est = d ? impactOf(w, a, d) : 0;
       const after = v + d;
       const ctl = (v2) => { const dis = (lehDead && (v2 > 0 ? v >= -e : v <= e)) || (v2 < 0 && !R.short && after + v2 < -e && after <= e); return `<button class="btn small ${v2 > 0 ? 'buy' : 'sell'} ${Math.abs(v2) === s2 ? 's2' : 's1'}" data-act="Zord" data-a="${a}" data-v="${v2}" ${dis ? 'disabled' : ''} aria-label="${v2 > 0 ? 'Mua thêm' : 'Bán bớt'} ${step(v2)} ${stepUnit(R)} ${h.esc(x.name)}"><span class="bl">${v2 > 0 ? '+' : '−'}${step(v2)}</span><span class="bm">${v2 > 0 ? 'Mua' : 'Bán'}</span></button>`; };
+      const lim = tkLim(w, a);
+      const tko = (sg) => { const dis = sg > 0 ? lim.buy < e && d <= 0 : lim.sell < e && d >= 0; return `<button class="btn small ${sg > 0 ? 'buy' : 'sell'} tko" data-act="tkOpen" data-a="${a}" data-s="${sg > 0 ? 'buy' : 'sell'}" ${dis ? 'disabled' : ''} aria-label="${sg > 0 ? 'Mua' : 'Bán'} ${h.esc(x.name)}: chọn số tiền"><span class="bm">${sg > 0 ? 'Mua' : 'Bán'}</span></button>`; };
       return `<div class="wo${d ? ' has' : ''}">
-        <div class="wn">${dot(x)}<div><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}${lehDead ? ' · đã phá sản' : ''}${banned ? ' · cấm bán khống' : ''}</small></div></div>
+        <button type="button" class="wn" data-act="tkOpen" data-a="${a}" aria-label="Xem biểu đồ và đặt lệnh ${h.esc(x.name)}">${dot(x)}<span><b>${h.esc(x.name)}</b> <small class="muted">${h.esc(x.tk)}</small><small>${h.esc(x.sub)}${lehDead ? ' · đã phá sản' : ''}${banned ? ' · cấm bán khống' : ''}</small></span></button>
         <div class="wp"><b class="${fl && prev ? (p >= prev ? 'pf up' : 'pf dn') : ''}">${price(a, p)}</b>${G.miniSpark ? G.miniSpark(PX[a].slice(0, w.t + 1).map((v, i) => (has(a, i) ? (i === w.t ? p : v) : null)), x.name) : ''}${prev ? `<small class="${cls(p / prev - 1)}"><span class="chg">${pct(p / prev - 1)}</span><span class="xl"> so với phiên trước</span></small>` : '<small class="xl">&nbsp;</small>'}${Math.abs(dv) > 0.0005 ? `<small class="tag sim xl" title="Giá lịch sử: ${price(a, real)}">giả định ${pct(dv)} so với lịch sử</small>` : ''}</div>
         <div class="wv"><small>Vị thế<span class="xs">:</span></small><b class="${v < -e ? 'down' : ''}">${Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : 'Mua ') + money(Math.abs(v))}</b></div>
-        <div class="wctl">${ctl(-s2)}${ctl(-s1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}${d ? `<small class="xl">${Math.abs(est) < 0.0005 ? 'quá nhỏ để làm lệch giá' : `giá lệch khoảng ${pct(est)} <em>(giả định)</em>`}</small>` : ''}</span>${ctl(s1)}${ctl(s2)}${Math.abs(v) > e ? `<button class="btn small ghost xall" data-act="Zclose" data-a="${a}">Đóng</button>` : ''}</div>
+        <div class="wctl">${tko(-1)}<span class="wamt${d > 0 ? ' up' : d < 0 ? ' down' : ''}" aria-live="polite">${d ? (d > 0 ? 'Mua ' : 'Bán ') + money(Math.abs(d)) : 'Không đặt lệnh'}${d ? `<small class="xl">${Math.abs(est) < 0.0005 ? 'quá nhỏ để làm lệch giá' : `giá lệch khoảng ${pct(est)} <em>(giả định)</em>`}</small>` : ''}</span>${tko(1)}${Math.abs(v) > e ? `<button class="btn small ghost xall" data-act="Zclose" data-a="${a}">Đóng</button>` : ''}</div>
       </div>`;
     };
     // v1.11: chia lệnh thành hai ô Cổ phiếu / Trái phiếu và vàng
@@ -594,15 +604,26 @@
       </div>
       <div class="lmain">
         ${board}
-        <p class="small muted lnote" data-pane="ord">${h.esc(R.org)} · chọn cỡ lệnh rồi bấm Mua hoặc Bán${R.short ? ' (Bán khi chưa có cổ phiếu là bán khống)' : ''} · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
-        ${G.stepSel ? G.stepSel(s1, s2, stepUnit(R), h, step) : ''}
+        <p class="small muted lnote" data-pane="ord">${h.esc(R.org)} · bấm vào mã, Mua hoặc Bán để chọn số tiền${R.short ? ' (Bán khi chưa có cổ phiếu là bán khống)' : ''} · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
         <div class="lord">
           <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu</h3><div class="wb">${stk}</div></section>
           <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Trái phiếu và vàng <small>tài sản trú ẩn</small></h3><div class="wb">${bnd}</div></section>
         </div>
         ${errs}
         <div class="row end crow" style="margin-top:12px">${nOrd ? '<button class="btn ghost small" data-act="Zclear">Xoá các lệnh</button>' : ''}<button class="btn primary" data-act="Zcommit">${nOrd ? `Khớp ${nOrd} lệnh và` : 'Không giao dịch,'} sang ${w.t + 1 < N ? 'phiên ' + h.esc(DATES[w.t + 1]) : 'cuối màn'}</button></div>
-      </div></div>`;
+      </div></div>${tkHtml(w, h)}`;
+  }
+  function tkHtml(w, h) {
+    const st = G.ui && G.ui.state.tk; if (!st || !A[st.a] || !has(st.a, w.t) || !G.ticket) return '';
+    const R = R_(w), x = A[st.a], a = x.id, e = eps(w), v = val(w, a), d = w.ord[a] || 0, lim = tkLim(w, a);
+    const s = PX[a].slice(0, w.t + 1).map((q, i) => (has(a, i) ? P(w, a, i) : null)), ok = s.filter((q) => q != null);
+    const prevI = w.t && has(a, w.t - 1) ? s[w.t - 1] : null, [u0] = unitOf(R.steps[0]);
+    const est = d ? impactOf(w, a, d) : 0;
+    return G.ticket({ P: 'Z', a, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => price(a, q), money, amtFmt: money,
+      p: s[w.t], prev: prevI, p0: ok[0], hi: Math.max(...ok), lo: Math.min(...ok), d,
+      held: Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : '') + money(Math.abs(v)),
+      maxBuy: lim.buy, maxSell: lim.sell, steps: R.steps, inK: u0 / R.steps[0], inU: unitOf(R.steps[0])[1], d0: DATES[0], d1: DATES[w.t],
+      note: [R.short ? 'Bán nhiều hơn số đang giữ là bán khống.' : '', d && Math.abs(est) >= 0.0005 ? `Lệnh đang chờ làm giá lệch khoảng ${pct(est)} (giả định).` : '', 'Lệnh lớn làm giá lệch nhiều hơn khi thị trường hoảng loạn.'].filter(Boolean).join(' ') }, h);
   }
 
   function vAfter(store, w, h) {
@@ -762,7 +783,9 @@
     Zord: (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a] || !has(d.a, w.t)) return; const n = rnd((w.ord[d.a] || 0) + Number(d.v)); if (Math.abs(n) < eps(w) / 10) delete w.ord[d.a]; else w.ord[d.a] = n; w.err = []; },
     Zclose: (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a]) return; const n = -val(w, d.a); if (Math.abs(n) < eps(w)) delete w.ord[d.a]; else w.ord[d.a] = n; w.err = []; },
     Zclear: (store) => { const w = W(store); w.ord = {}; w.err = []; },
-    Zcommit: (store) => { const w = W(store); if (w.step === 'trade') commit(w); },
+    Zcommit: (store) => { const w = W(store); if (G.ui) G.ui.state.tk = null; if (w.step === 'trade') commit(w); },
+    // v1.12: đặt lệnh từ bảng chi tiết: thay lệnh đang chờ của mã đó (v > 0 mua, v < 0 bán, 0 huỷ)
+    Zset: (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a] || !has(d.a, w.t)) return; const n = rnd(Number(d.v) || 0); if (Math.abs(n) < eps(w) / 10) delete w.ord[d.a]; else w.ord[d.a] = n; w.err = []; if (G.ui) G.ui.state.tk = null; },
     Znext: (store) => { const w = W(store); if (w.step !== 'after') return; if (w.bust || w.t >= N) { finish(store, w); w.step = 'end'; } else w.step = 'trade'; },
     Zreset: (store) => { store.wall = blank(); },
     Ztut: (store, d) => { tutStep = Math.max(0, Math.min(TUT.length - 1, Number(d.s) || 0)); },
