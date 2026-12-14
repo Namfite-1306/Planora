@@ -245,3 +245,15 @@ html.tk-open { overflow: hidden; }
 .lord button.wn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .lord .wo .wctl .btn { position: relative; z-index: 1; }
 .lord .wo:hover { border-color: var(--line2, var(--act)); }
+
+/* v1.13.1: máy tính, cột trái (rủi ro, tin tức, tin đồn) cao đúng bằng cột phải; tin dài thì cuộn bên trong */
+@media (min-width: 901px) {
+  .lay { align-items: stretch; }
+  .lside { contain: size; min-height: 560px; }
+  .lside > .lrisk { flex: none; }
+  .lside > .lnews, .lside > .ldesk { flex: 1 1 0; min-height: 150px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .lside > .lnews { flex-grow: 3; }
+  .lside > .ldesk { flex-grow: 2; }
+  .lside > .lnews .lh, .lside > .ldesk .lh { position: sticky; top: -16px; z-index: 1; background: var(--paper); padding: 4px 0; margin-top: -4px; }
+  .lside > .lnews.more::after, .lside > .ldesk.more::after { content: '▾ cuộn để đọc tiếp'; position: sticky; bottom: -16px; display: block; margin: 8px -16px -16px; padding: 18px 16px 6px; font-size: 12px; text-align: center; color: var(--muted); background: linear-gradient(transparent, var(--paper) 55%); pointer-events: none; }
+}

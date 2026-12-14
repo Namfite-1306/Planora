@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.13)
+# Planora · Cỗ máy thời gian tài chính (v1.13.1)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -39,6 +39,7 @@ Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến
 - **Bối cảnh rõ hơn**: màn giới thiệu có sơ đồ thị trường (bối cảnh, từng mã thuộc nhóm nào, vì sao có mặt). Màn kết quả có bảng "Các mã trong màn là ai?" với tên thật và biến động cả màn.
 - **Điện thoại**: chỉ báo rủi ro hiện đủ chữ; chữ trên trang chính (Chuyến đi, tên màn, nút Khởi hành) to và rõ hơn, "Khởi hành" thành nút; lần đầu vào game có gợi ý bấm vào đâu, thẻ Đặt lệnh có gợi ý "Bấm vào đây để mua bán".
 - **Phân tích hành vi**: cuối mỗi chương có bảng khẩu vị rủi ro (Thận trọng / Cân bằng / Mạo hiểm) dựa trên tỷ trọng tài sản rủi ro, mức tập trung, đòn bẩy, tần suất giao dịch và phản ứng khi thị trường giảm.
+- **v1.13.1, màn đặt lệnh trên máy tính**: cột trái (Rủi ro, Tin tức, Tin đồn) cao đúng bằng cột phải (bảng giá, ô lệnh, nút đóng phiên). Tin tức và tin đồn dài thì cuộn bên trong khung, có dòng "cuộn để đọc tiếp"; vị trí cuộn được giữ khi đặt lệnh. Điện thoại không đổi.
 - Mã mới: `public/js/learn.js` (thuật ngữ, sơ đồ thị trường), `public/js/profile.js` (phân tích hành vi); `public/js/mandate.js` có thước đo, thanh hạn mức và cảnh báo.
 
 ## Cấu trúc repo
@@ -97,7 +98,7 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 
 ## Tài khoản quản trị
 
-- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.13" để mở ô đăng nhập.
+- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.13.1" để mở ô đăng nhập.
 - Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt điều kiện mở vai. Đăng xuất trong Cài đặt.
 - Mật khẩu không nằm dạng chữ trong mã, chỉ có mã băm SHA-256. Vì game chạy hoàn toàn trên trình duyệt, đây là cổng chặn người chơi thường, không phải bảo mật máy chủ: người rành kỹ thuật vẫn có thể tự bật quyền trong trình duyệt của chính họ, và quyền này chỉ có tác dụng trên máy đó.
 
