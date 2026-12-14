@@ -9,14 +9,14 @@
   if (!D || !G.makeTrip) return;
 
   const ASSETS = [
-    { id: 'etf', tk: 'ETF-30', name: 'Quỹ ETF VN30', sub: '30 cổ phiếu lớn nhất sàn', color: '#4a7bd1' },
-    { id: 'bank', tk: 'NH', name: 'Ngân hàng', sub: 'Một ngân hàng quốc doanh lớn', color: '#5a8f6a' },
-    { id: 'travel', tk: 'HK', name: 'Hàng không', sub: 'Hai hãng bay nội địa', color: '#d1643f' },
-    { id: 'steel', tk: 'THÉP', name: 'Thép', sub: 'Ba nhà sản xuất thép lớn', color: '#8a96a3' },
-    { id: 'tech', tk: 'CN', name: 'Công nghệ', sub: 'Hai tập đoàn công nghệ', color: '#3fb6a8' },
-    { id: 'health', tk: 'DƯỢC', name: 'Dược', sub: 'Ba công ty dược', color: '#7fc36a' },
-    { id: 'retail', tk: 'BL', name: 'Bán lẻ', sub: 'Ba chuỗi bán lẻ lớn', color: '#c7a13a' },
-    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'Giá thế giới quy đổi VND', color: '#e0b84a' },
+    { id: 'etf', tk: 'ETF-30', name: 'Quỹ ETF VN30', sub: '30 cổ phiếu lớn nhất sàn', color: '#4a7bd1', grp: 'mkt', why: 'Đại diện cả thị trường, cũng là chuẩn để so kết quả', real: 'E1VFVN30, chứng chỉ quỹ ETF VFMVN30' },
+    { id: 'bank', tk: 'NH', name: 'Ngân hàng', sub: 'Một ngân hàng quốc doanh lớn', color: '#5a8f6a', grp: 'fin', why: 'Ngân hàng hưởng lợi khi lãi suất giảm, tín dụng tăng', real: 'VCB, Vietcombank' },
+    { id: 'travel', tk: 'HK', name: 'Hàng không', sub: 'Hai hãng bay nội địa', color: '#d1643f', grp: 'cyc', why: 'Sống nhờ khách đi lại: nhạy với giá dầu và mọi cú sốc đi lại', real: 'HVN (Vietnam Airlines), VJC (Vietjet)' },
+    { id: 'steel', tk: 'THÉP', name: 'Thép', sub: 'Ba nhà sản xuất thép lớn', color: '#8a96a3', grp: 'cyc', why: 'Theo chu kỳ xây dựng và giá thép thế giới', real: 'HPG (Hòa Phát), HSG (Hoa Sen), NKG (Nam Kim)' },
+    { id: 'tech', tk: 'CN', name: 'Công nghệ', sub: 'Hai tập đoàn công nghệ', color: '#3fb6a8', grp: 'grow', why: 'Doanh thu xuất khẩu phần mềm, ít phụ thuộc chu kỳ trong nước', real: 'FPT, CMG (CMC)' },
+    { id: 'health', tk: 'DƯỢC', name: 'Dược', sub: 'Ba công ty dược', color: '#7fc36a', grp: 'def', why: 'Phòng thủ: người ta vẫn cần thuốc khi kinh tế xấu', real: 'DHG (Dược Hậu Giang), IMP (Imexpharm), DMC (Domesco)' },
+    { id: 'retail', tk: 'BL', name: 'Bán lẻ', sub: 'Ba chuỗi bán lẻ lớn', color: '#c7a13a', grp: 'grow', why: 'Theo sức mua của người dân', real: 'MWG (Thế Giới Di Động), PNJ, FRT (FPT Retail)' },
+    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'Giá thế giới quy đổi VND', color: '#e0b84a', grp: 'safe', why: 'Kênh trú ẩn khi bất ổn', real: 'Giá vàng thế giới quy đổi VND' },
   ];
   const SRC = {
     VH: ['Y tế Trung Quốc', '#7a3b2e'], BYT: ['Bộ Y tế', '#2e6b5e'], WHO: ['WHO', '#2f5f9e'], CP: ['Chính phủ', '#9e2f2f'], NHNN: ['NHNN', '#6b4fa0'],
@@ -100,6 +100,7 @@
     id: 'vn2019', P: 'T', key: 'trip', resKey: 'tripRes', label: 'Hành trình thời gian · Nhịp bảy phần trăm', name: 'Nhịp bảy phần trăm', realName: 'Việt Nam 28/6/2019 → 31/12/2020', months: 18,
     reveal: 'Chiến tranh thương mại Mỹ – Trung, Fed hạ lãi suất, rồi đại dịch COVID-19: VN-Index rơi về đáy tháng 3/2020 trước khi hồi phục mạnh tới cuối năm.',
     assets: ASSETS, px: D.px, dates: D.dates, bench: 'etf', benchName: 'Quỹ ETF VN30', src: SRC, sess: SESS, desk: DESK, deskp: DESKP, noise: 'vn', real: true,
+    map: { ctx: ['GDP tăng gần 7% một năm', 'Mỹ và Trung Quốc áp thuế lẫn nhau', 'Fed sắp hạ lãi suất'], groups: [['mkt', 'Cả thị trường'], ['fin', 'Ngân hàng'], ['cyc', 'Theo chu kỳ: nhạy với tin xấu'], ['grow', 'Tăng trưởng'], ['def', 'Phòng thủ'], ['safe', 'Trú ẩn']] },
     mandate: { target: 0.3, caps: { gold: 0.2, etf: 0.6 }, single: 0.4, cash: 0.5 },
     intro: {
       title: 'Nhịp bảy phần trăm',

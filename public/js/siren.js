@@ -3,7 +3,9 @@
  * Chỉ báo không đáng tin tuyệt đối: mỗi lượt chơi có hạt giống riêng, quyết định phiên nào chỉ báo đúng, trễ
  * (phản ứng với cú rơi đã qua), báo sai (ngược hướng) hay im lặng. Giá vẫn là giá lịch sử thật.
  *   Thường:      đúng 65%, muộn 20%, sai 15%, không im lặng
- *   Khủng hoảng: đúng 35%, muộn 25%, sai 20%, im lặng 20%; đồng hồ 45 giây; thêm hai lời đồn nhiễu mỗi phiên
+ *   Khủng hoảng: đúng 35%, muộn 25%, sai 20%, im lặng 20%; đồng hồ 30 giây; thị trường mỏng hơn (lệnh lệch giá nhiều hơn);
+ *                hai "phiên sốc" báo trước, lệnh khớp lệch giá 4% so với bảng giá.
+ * v1.13: Khủng hoảng khác Thường ở diễn biến, không ở lượng chữ: bỏ lời đồn nhiễu thêm vào mỗi phiên.
  */
 (function () {
   const G = (window.PLANORA = window.PLANORA || {});
@@ -47,12 +49,8 @@
     vn: [['CH', 'Nghe nói có quỹ ngoại sắp gom mạnh, chuẩn bị tăng trần.'], ['DD', 'Biểu đồ VN-Index đã thủng đáy, về 500 điểm là chắc.'], ['DN', 'Người quen ở ngân hàng bảo sắp có gói cứu trợ chứng khoán.'], ['CH', 'Cổ phiếu cảng biển sẽ còn tăng mười phiên trần.'], ['DD', 'Sắp tạm ngừng giao dịch vài phiên để chống bán tháo.'], ['DN', 'Vàng sắp lên 60 triệu một lượng, mua ngay kẻo lỡ.'], ['CH', 'Đội lái đang kéo thép, bám theo là ăn.'], ['DD', 'Khối ngoại sẽ rút hết vốn khỏi Việt Nam trong tuần này.']],
     vn24: [['CH', 'Nghe nói có quỹ ngoại sắp gom mạnh, chuẩn bị tăng trần.'], ['DD', 'Biểu đồ đã thủng hỗ trợ, VN-Index về 900 điểm là chắc.'], ['DN', 'Người quen ở ngân hàng bảo sắp có gói hỗ trợ chứng khoán.'], ['CH', 'Đội lái đang kéo bất động sản, bám theo là ăn.'], ['DD', 'Sắp thu hẹp biên độ giao dịch xuống 3% để chặn bán tháo.'], ['DN', 'Vàng miếng sắp lên 150 triệu một lượng, mua ngay kẻo lỡ.'], ['CH', 'Tuần sau khối ngoại mua ròng nghìn tỷ, tin nội bộ.'], ['DD', 'Sắp có thông báo hoãn giao dịch để chống bán tháo.']],
   };
-  function noise(w, t, market) {
-    if (w.diff !== 'crisis') return [];
-    const P = POOL[market] || POOL.vn, r = rng((w.seed || 1) * 31 + t * 977 + 5), out = [], used = {};
-    while (out.length < 2) { const i = Math.floor(r() * P.length); if (!used[i]) { used[i] = 1; out.push(P[i]); } }
-    return out;
-  }
+  // v1.13: không thêm lời đồn nhiễu nữa (người chơi bỏ qua khi quá nhiều chữ). POOL giữ lại để tham khảo.
+  function noise() { return []; }
   // Xáo thứ tự lời đồn ổn định theo hạt giống, để lời đồn nhiễu không luôn nằm cuối
   function shuffle(w, t, arr) {
     const r = rng((w.seed || 1) * 13 + t * 31 + 9), a = arr.slice();
@@ -60,11 +58,20 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  // v1.13 · Phiên sốc (chỉ độ khó Khủng hoảng): hai phiên trong khoảng [2, N-2], chọn theo hạt giống của lượt chơi.
+  // Phiên sốc được báo ngay khi mở phiên; lệnh khớp lệch giá SHOCK so với bảng giá (mua đắt hơn, bán rẻ hơn).
+  const SHOCK = 0.04, THIN = 0.005;
+  function shockAt(w, t, N) {
+    if (!w || w.diff !== 'crisis' || !(N > 4)) return false;
+    const r = rng((w.seed || 1) * 53 + 11), lo = 2, n = N - 3, a = lo + Math.floor(r() * n);
+    let b = lo + Math.floor(r() * n); if (b === a) b = lo + ((b - lo + 1 + Math.floor(n / 2)) % n);
+    return t === a || t === b;
+  }
   const newSeed = () => 1 + Math.floor(Math.random() * 2147483000);
-  const DIFF = { normal: { name: 'Thường', desc: 'Chỉ báo rủi ro phát tín hiệu mọi phiên, đúng khoảng 65% số phiên, có lúc trễ hoặc sai.' }, crisis: { name: 'Khủng hoảng', desc: 'Chỉ báo đúng khoảng 35% số phiên, có phiên không phát tín hiệu; đồng hồ 45 giây; thêm lời đồn nhiễu.' } };
+  const DIFF = { normal: { name: 'Thường', desc: 'Chỉ báo rủi ro phát tín hiệu mọi phiên, đúng khoảng 65% số phiên, có lúc trễ hoặc sai.' }, crisis: { name: 'Khủng hoảng', desc: 'Thị trường mỏng: lệnh khớp lệch giá nhiều hơn. Có 2 phiên sốc thanh khoản (lệnh lệch giá 4%). Chỉ báo chỉ đúng khoảng 35% số phiên. Đồng hồ tối đa 30 giây.' } };
   function diffPick(store, h) {
     const cur = store.settings && store.settings.diff === 'crisis' ? 'crisis' : 'normal';
     return `<div class="dpick"><h3>Độ khó</h3><div class="chips">${Object.entries(DIFF).map(([k, v]) => `<button class="chip" aria-pressed="${cur === k}" data-act="setting" data-k="diff" data-v="${k}">${v.name}</button>`).join('')}</div><p class="small muted">${h.esc(DIFF[cur].desc)}</p></div>`;
   }
-  G.siren = { signal, box, judge, noise, shuffle, newSeed, diffPick, DIFF, dirOf };
+  G.siren = { signal, box, judge, noise, shuffle, newSeed, diffPick, DIFF, dirOf, shockAt, SHOCK, THIN };
 })();

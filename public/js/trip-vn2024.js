@@ -10,14 +10,14 @@
   if (!D || !G.makeTrip) return;
 
   const ASSETS = [
-    { id: 'etf', tk: 'ETF-KN', name: 'Quỹ ETF Diamond', sub: 'Rổ cổ phiếu lớn, gần hết room ngoại', color: '#4a7bd1' },
-    { id: 'export', tk: 'XK', name: 'Xuất khẩu', sub: 'Thủy sản, gỗ, dệt may', color: '#d1643f' },
-    { id: 'kcn', tk: 'KCN', name: 'Khu công nghiệp, cảng', sub: 'Ba doanh nghiệp khu công nghiệp và cảng biển', color: '#9a6fd1' },
-    { id: 'bank', tk: 'NH', name: 'Ngân hàng', sub: 'Hai ngân hàng tư nhân lớn', color: '#5a8f6a' },
-    { id: 'steel', tk: 'THÉP', name: 'Thép', sub: 'Hai nhà sản xuất thép lớn', color: '#8a96a3' },
-    { id: 'tech', tk: 'CN', name: 'Công nghệ', sub: 'Tập đoàn công nghệ đầu ngành', color: '#3fb6a8' },
-    { id: 'retail', tk: 'BL', name: 'Bán lẻ', sub: 'Hai chuỗi bán lẻ lớn', color: '#c7a13a' },
-    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'Giá thế giới quy đổi VND', color: '#e0b84a' },
+    { id: 'etf', tk: 'ETF-KN', name: 'Quỹ ETF Diamond', sub: 'Rổ cổ phiếu lớn, gần hết room ngoại', color: '#4a7bd1', grp: 'mkt', why: 'Đại diện nhóm cổ phiếu lớn, cũng là chuẩn để so kết quả', real: 'FUEVFVND, chứng chỉ quỹ ETF VFM VNDiamond' },
+    { id: 'export', tk: 'XK', name: 'Xuất khẩu', sub: 'Thủy sản, gỗ, dệt may', color: '#d1643f', grp: 'cyc', why: 'Sống nhờ đơn hàng từ Mỹ, châu Âu', real: 'VHC (Vĩnh Hoàn), ANV (Nam Việt), PTB (Phú Tài), TCM (Thành Công), MSH (May Sông Hồng)' },
+    { id: 'kcn', tk: 'KCN', name: 'Khu công nghiệp, cảng', sub: 'Ba doanh nghiệp khu công nghiệp và cảng biển', color: '#9a6fd1', grp: 'cyc', why: 'Đón dòng vốn FDI dịch chuyển khỏi Trung Quốc', real: 'KBC (Kinh Bắc), SZC (Sonadezi Châu Đức), GMD (Gemadept)' },
+    { id: 'bank', tk: 'NH', name: 'Ngân hàng', sub: 'Hai ngân hàng tư nhân lớn', color: '#5a8f6a', grp: 'fin', why: 'Theo tăng trưởng tín dụng và nợ xấu', real: 'TCB (Techcombank), MBB (MB Bank)' },
+    { id: 'steel', tk: 'THÉP', name: 'Thép', sub: 'Hai nhà sản xuất thép lớn', color: '#8a96a3', grp: 'cyc', why: 'Theo xây dựng, đầu tư công và giá thép thế giới', real: 'HPG (Hòa Phát), HSG (Hoa Sen)' },
+    { id: 'tech', tk: 'CN', name: 'Công nghệ', sub: 'Tập đoàn công nghệ đầu ngành', color: '#3fb6a8', grp: 'grow', why: 'Doanh thu xuất khẩu phần mềm và chuyển đổi số', real: 'FPT' },
+    { id: 'retail', tk: 'BL', name: 'Bán lẻ', sub: 'Hai chuỗi bán lẻ lớn', color: '#c7a13a', grp: 'grow', why: 'Theo sức mua của người dân', real: 'MWG (Thế Giới Di Động), PNJ' },
+    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'Giá thế giới quy đổi VND', color: '#e0b84a', grp: 'safe', why: 'Kênh trú ẩn khi bất ổn', real: 'Giá vàng thế giới quy đổi VND' },
   ];
   const SRC = {
     TT: ['Thị trường', '#3a4652'], FED: ['Fed', '#35506b'], MY: ['Mỹ', '#35506b'], TK: ['Thống kê', '#4f6b3a'], CP: ['Chính phủ', '#9e2f2f'],
@@ -92,6 +92,7 @@
     id: 'vn2024', P: 'V', key: 'tar', resKey: 'tarRes', label: 'Hành trình thời gian · Trời quang mây tạnh', name: 'Trời quang mây tạnh', realName: 'Việt Nam 28/6/2024 → 30/9/2025', months: 15,
     reveal: 'Fed bắt đầu hạ lãi suất, bầu cử Mỹ, rồi thuế đối ứng 46% với Việt Nam ngày 2/4/2025, hoãn 90 ngày và chốt ở mức 20%.',
     assets: ASSETS, px: D.px, dates: D.dates, bench: 'etf', benchName: 'Quỹ ETF Diamond', src: SRC, sess: SESS, desk: DESK, deskp: DESKP, noise: 'vn24', real: true,
+    map: { ctx: ['Lạm phát đã hạ nhiệt', 'Fed sắp hạ lãi suất', 'Xuất khẩu đang hồi phục, Mỹ là khách hàng lớn nhất'], groups: [['mkt', 'Cả thị trường'], ['fin', 'Ngân hàng'], ['cyc', 'Xuất khẩu và chu kỳ'], ['grow', 'Tăng trưởng trong nước'], ['safe', 'Trú ẩn']] },
     mandate: { target: 0.2, caps: { gold: 0.2, etf: 0.6 }, single: 0.4, cash: 0.5 },
     intro: {
       title: 'Trời quang mây tạnh',

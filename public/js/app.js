@@ -151,6 +151,8 @@
       art.querySelectorAll('[data-d]').forEach((g) => { const d = +g.dataset.d; g.style.transform = `translate(${(-dx * 26 * d).toFixed(1)}px, ${(-dy * 10 * d).toFixed(1)}px)`; });
     });
   }, { passive: true });
+  // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
+  const firstVisit = () => !store.settings.hintHome && !store.wall && !store.wallRes && !store.trip && !store.tar && !Object.keys(store).some((k) => /Res$/.test(k));
   function homeLevels() {
     return [['wall', G.scenario, 'Mùa hè tiền rẻ'], ['trip', G.trip, 'Nhịp bảy phần trăm'], ['tar', G.tar, 'Trời quang mây tạnh']]
       .filter((x) => x[1]).map(([m, g, d]) => ({ m, title: g.name || d, started: !!g.started(store) }));
@@ -171,6 +173,7 @@
         ${T ? lv({ m: 'trip', title: T.name || 'Nhịp bảy phần trăm', started: T.started(store) }) : ''}
         ${V ? lv({ m: 'tar', title: V.name || 'Trời quang mây tạnh', started: V.started(store) }) : ''}
       </nav>
+      ${firstVisit() && S ? `<div class="hhint" role="note"><span class="hh-ic" aria-hidden="true">👇</span><p><b>Lần đầu chơi?</b> Bấm <b>Khởi hành</b> dưới tên một chuyến đi. Nên bắt đầu với Chuyến đi I.</p><div class="row"><button class="btn primary small" data-act="play" data-m="wall">Khởi hành Chuyến đi I</button><button class="btn ghost small" data-act="hintX" aria-label="Ẩn gợi ý">Ẩn</button></div></div>` : ''}
     </div>`;
   }
 
@@ -199,7 +202,7 @@
   }
   function vAdmin() {
     const st = store.settings;
-    if (st.admin) return `<div class="field adm"><h3>Quản trị</h3><p class="small">Đang đăng nhập quản trị: mọi vai ở “Mùa hè tiền rẻ” đều mở, không cần đạt lãi 30%.</p>
+    if (st.admin) return `<div class="field adm"><h3>Quản trị</h3><p class="small">Đang đăng nhập quản trị: mọi vai ở “Mùa hè tiền rẻ” đều mở, không cần đạt điều kiện mở vai.</p>
       <button class="btn small" data-act="adminOut">Đăng xuất quản trị</button></div>`;
     if (!ui.adminOpen) return '';
     const locked = ui.adminLock && Date.now() < ui.adminLock;
@@ -227,7 +230,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.12.1">Planora v1.12.1</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.13">Planora v1.13</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -252,17 +255,20 @@
       <div class="cb-p" data-lvl="${lvl}" title="Mức hoảng loạn của thị trường, tính từ dữ liệu thật"><small>${lvl}</small><span class="pm" role="meter" aria-label="Mức hoảng loạn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></span></div>
       ${muteBtn()}
       ${M.live ? `<div class="cb-c">${clockText()}${+store.settings.pace ? (() => { const left = MAX_PAUSE - clock.pauses, off = !clock.paused && left <= 0; return `<button class="btn small ghost" data-act="pause" ${off ? 'disabled' : ''} aria-label="${clock.paused ? 'Chạy tiếp đồng hồ' : off ? 'Đã hết lượt tạm dừng của phiên này' : `Tạm dừng đồng hồ, còn ${left} lần`}" title="${clock.paused ? 'Chạy tiếp' : off ? 'Hết lượt tạm dừng phiên này' : `Tạm dừng (còn ${left} lần trong phiên)`}">${clock.paused ? '▶' : '❚❚'}</button>`; })() : ''}</div>` : ''}
+      ${M.strip ? M.strip : ''}
       ${M.live ? tabs() : ''}
     </header>`;
   }
   // v1.9: trên điện thoại, một phiên chia thành ba thẻ thay vì một trang dài
   function tabs() {
     const T = [['news', 'Tin tức'], ['board', 'Bảng giá'], ['port', 'Danh mục'], ['ord', 'Đặt lệnh']];
-    return `<nav class="mtabs" role="tablist" aria-label="Phần của phiên">${T.map(([k, t]) => `<button role="tab" class="mtab" data-act="tab" data-t="${k}" aria-selected="${ui.tab === k}">${t}${k === 'ord' ? '<i class="mt-n" hidden></i>' : ''}</button>`).join('')}</nav>`;
+    // v1.13: lần đầu, thẻ Đặt lệnh có gợi ý "bấm vào đây" cho tới khi người chơi mở nó
+    const coach = !store.settings.hintOrd && ui.tab !== 'ord';
+    return `<nav class="mtabs" role="tablist" aria-label="Phần của phiên">${T.map(([k, t]) => `<button role="tab" class="mtab${k === 'ord' && coach ? ' coach' : ''}" data-act="tab" data-t="${k}" aria-selected="${ui.tab === k}">${t}${k === 'ord' ? '<i class="mt-n" hidden></i>' : ''}${k === 'ord' && coach ? '<span class="coach-b" aria-hidden="true">Bấm vào đây để mua bán</span>' : ''}</button>`).join('')}</nav>`;
   }
   function overlay(o) {
     const fx = G.comic ? (o.siren === 'up' ? G.comic.burst('Ò E Ò E!', '#ff7866') : Math.abs(o.chg || 0) >= 0.05 ? G.comic.burst(o.up ? 'VÚT!' : 'RẦM!', o.up ? '#3ccf7a' : '#ff7866') : '') : '';
-    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div>${fx}<small>${esc(o.kicker)}</small><b>${/^[+−-]/.test(String(o.title)) ? `<i class="so-ar">${/^\+/.test(String(o.title)) ? '▲' : '▼'}</i> ` : ''}${esc(o.title)}</b><span>${esc(o.move)}</span>${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
+    return `<div class="sopen${o.up ? ' up' : ' dn'}" aria-hidden="true"><div>${fx}<small>${esc(o.kicker)}</small><b>${/^[+−-]/.test(String(o.title)) ? `<i class="so-ar">${/^\+/.test(String(o.title)) ? '▲' : '▼'}</i> ` : ''}${esc(o.title)}</b><span>${esc(o.move)}</span>${o.shock ? '<em class="so-s s-up">⚡ Phiên sốc thanh khoản</em>' : ''}${o.siren ? `<em class="so-s s-${o.siren}">${o.siren === 'up' ? 'Chỉ báo rủi ro: tăng' : o.siren === 'down' ? 'Chỉ báo rủi ro: giảm' : 'Chỉ báo rủi ro: trung tính'}</em>` : ''}</div></div>`;
   }
 
   function muteBtn() { const m = store.settings.muted; return `<button class="btn small ghost mute" data-act="mute" aria-label="${m ? 'Bật tiếng' : 'Tắt tiếng'}" title="${m ? 'Bật tiếng' : 'Tắt tiếng'}">${m ? '🔇' : '🔊'}</button>`; }
@@ -291,8 +297,8 @@
         const sv = store.clk && store.clk.key === M.key && Number.isFinite(store.clk.left) ? store.clk : null;
         clock.key = M.key; clock.paused = false;
         if (sv) { clock.left = Math.max(0, Math.round(sv.left)); clock.wait = 0; clock.pauses = Math.max(0, Math.min(MAX_PAUSE, Math.round(sv.p) || 0)); }
-        else { clock.left = +store.settings.pace ? (M.diff === 'crisis' ? Math.min(45, +store.settings.pace) : +store.settings.pace) : 0; clock.wait = reduced() ? 0 : 2; clock.pauses = 0; }
-        clock.total = +store.settings.pace ? (M.diff === 'crisis' ? Math.min(45, +store.settings.pace) : +store.settings.pace) : 90;
+        else { clock.left = +store.settings.pace ? (M.diff === 'crisis' ? Math.min(30, +store.settings.pace) : +store.settings.pace) : 0; clock.wait = reduced() ? 0 : 2; clock.pauses = 0; }
+        clock.total = +store.settings.pace ? (M.diff === 'crisis' ? Math.min(30, +store.settings.pace) : +store.settings.pace) : 90;
         fresh = !sv; if (!sv) sfx(M.siren === 'up' ? 'siren' : 'bell');
         if (fresh && G.comic) G.comic.closePop();
         if (+store.settings.pace) saveClock();
@@ -309,6 +315,8 @@
       const pausedBox = M.live && clock.paused && +store.settings.pace ? '<div class="pausebox" role="status"><b>Đồng hồ đang dừng</b><span>Bảng lệnh được che khi dừng. Bấm ▶ để chạy tiếp.</span></div>' : '';
       if (M.key !== ui.tabKey) { ui.tabKey = M.key; ui.tab = 'news'; ui.folds = {}; ui.nopen = {}; }
       html = bar(M) + pausedBox + `<div class="gview${ui.big ? ' big' : ''}" data-tab="${ui.tab}" data-ipg="${ui.ipg}">${g.view(store, { esc })}</div>` + (fresh && M.open && !reduced() ? overlay(Object.assign({ siren: M.siren }, M.open)) : '');
+      // v1.13: thẻ thuật ngữ minh họa (tuỳ chọn), mở khi bấm từ gạch chân hoặc chip "Từ khó"
+      if (ui.gloss && G.learn) html += G.learn.card(ui.gloss);
       // v1.8: giấu tên riêng trong lúc chơi; màn kết quả giữ tên thật vì đó là lúc lộ thời kỳ
       if (!M.end && G.anon) html = G.anon(ui.screen, html);
     } else {
@@ -352,6 +360,9 @@
       const n = app.querySelector('.mt-n'); if (n && nOrd) { n.hidden = false; n.textContent = nOrd; }
     }
     if (g) postGame(M); else document.documentElement.classList.remove('aft');
+    if (g && G.learn && !(M && M.end)) { try { G.learn.mark(app.querySelector('.gview')); } catch (e) { /* bỏ qua */ } }
+    document.documentElement.classList.toggle('gl-open', !!app.querySelector('.glc'));
+    if (ui.glossF) { ui.glossF = false; const c = app.querySelector('.glc'); if (c) c.focus({ preventScroll: true }); }
     if (key !== ui.focusKey) {
       ui.focusKey = key; window.scrollTo(0, 0);
       const h = document.getElementById('h'); if (h) h.focus({ preventScroll: true });
@@ -406,18 +417,21 @@
 
   /* ---------- Thao tác ---------- */
   const ACT = {
-    go: (d) => { ui.screen = d.to === 'journey' ? 'home' : d.to; ui.confirmReset = false; ui.tk = null; },
+    go: (d) => { ui.screen = d.to === 'journey' ? 'home' : d.to; ui.confirmReset = false; ui.tk = null; ui.gloss = null; },
     // v1.12: bảng chi tiết một mã (biểu đồ + đặt lệnh)
     tkOpen: (d) => { ui.tk = { a: d.a, side: d.s === 'sell' ? 'sell' : 'buy', amt: null }; ui.tkF = true; },
     tkClose: () => { ui.tk = null; ui.tkBack = true; },
+    gloss: (d) => { if (G.learn && G.learn.T[d.g]) { ui.gloss = d.g; ui.glossF = true; } },
+    glossX: () => { ui.gloss = null; },
+    hintX: () => { store.settings.hintHome = true; },
     tkSide: (d) => { if (ui.tk) { ui.tk.side = d.s === 'sell' ? 'sell' : 'buy'; ui.tk.amt = null; ui.tkOnly = true; } },
     tkAmt: (d) => { if (ui.tk) { ui.tk.amt = Math.max(0, Number(d.v) || 0); ui.tkOnly = true; } },
-    play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; ui.ipg = 1; } },
+    play: (d) => { if (GAME[d.m]) { ui.screen = d.m; ui.intro = d.m; ui.ipg = 1; ui.gloss = null; store.settings.hintHome = true; } },
     setting: (d) => { const k = d.k; if (k === 'admin') return; store.settings[k] = k === 'pace' ? +d.v : k === 'diff' ? (d.v === 'crisis' ? 'crisis' : 'normal') : k === 'musicSrc' ? (d.v === 'synth' ? 'synth' : 'track') : d.v === 'true'; AU.setLevels(store.settings); if (k === 'sound' && store.settings.sound) sfx('bell'); },
     mute: () => { store.settings.muted = !store.settings.muted; AU.setLevels(store.settings); say(store.settings.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.'); },
     pause: () => { if (!clock.paused && clock.pauses >= MAX_PAUSE) return; if (!clock.paused) clock.pauses++; clock.paused = !clock.paused; saveClock(); say(clock.paused ? `Đã tạm dừng đồng hồ. Còn ${MAX_PAUSE - clock.pauses} lần tạm dừng trong phiên này.` : 'Đồng hồ chạy tiếp.'); },
     jump: () => { ui.jump = true; },
-    tab: (d) => { if (['news', 'board', 'port', 'ord'].includes(d.t)) { ui.tab = d.t; ui.tabScroll = true; } },
+    tab: (d) => { if (['news', 'board', 'port', 'ord'].includes(d.t)) { ui.tab = d.t; ui.tabScroll = true; if (d.t === 'ord') store.settings.hintOrd = true; } },
     big: (d) => { ui.big = d.v === '1'; },
     fold: (d) => { ui.folds[d.k] = !ui.folds[d.k]; },
     nx: (d) => { ui.nopen[d.i] = !ui.nopen[d.i]; },
@@ -450,9 +464,13 @@
     if (go) { go.dataset.v = String(ui.tk.side === 'sell' ? -v : v); go.disabled = !(v > 0); const t = go.querySelector('.tk-v'); if (t) t.textContent = ''; }
     if (ev.type === 'change') i.value = String(Math.round(v * (Number(i.dataset.k) || 1) * 1e6) / 1e6);
     app.querySelectorAll('.tk-q .chip').forEach((c) => c.setAttribute('aria-pressed', String(Math.abs(Number(c.dataset.v) - v) < 1e-9)));
+    // v1.13: cảnh báo hạn mức cập nhật theo số tiền đang gõ
+    const wb = app.querySelector('.tk-warn[data-lim]');
+    if (wb && G.mandate) { try { const wn = G.mandate.warnFor(JSON.parse(wb.dataset.lim), ui.tk.side === 'sell' ? -v : v); wb.hidden = !wn; wb.className = 'tk-warn' + (wn ? ' ' + wn.lvl : ''); wb.textContent = wn ? wn.t : ''; } catch (e) { /* bỏ qua */ } }
   };
   app.addEventListener('input', tkIn); app.addEventListener('change', tkIn);
   app.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && ui.gloss) { ev.preventDefault(); ui.gloss = null; render(); return; }
     if (ev.key === 'Escape' && ui.tk) { ev.preventDefault(); ui.tk = null; ui.tkBack = true; render(); return; }
     if (ev.key === 'Enter' && ev.target.closest && ev.target.closest('[data-tkin]')) { ev.preventDefault(); ev.target.blur(); return; }
     const r = ev.target.closest && ev.target.closest('[data-act=tkOpen]'); if (r && r.tagName !== 'BUTTON' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); r.click(); }

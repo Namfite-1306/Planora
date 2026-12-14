@@ -11,6 +11,9 @@
  * Phần giả định (có nhãn): lệnh lớn làm giá lệch khỏi lịch sử, độ lệch phai dần và giá cuối trở về lịch sử.
  * Giá S&P 500 là giá đóng cửa thật; giá cổ phiếu, vàng làm tròn, gần đúng.
  * Đơn vị tiền: Triệu USD. Trạng thái: store.wall (lượt đang chơi), store.wallRes (kết quả từng vai).
+ * v1.13: vai Nhà đầu tư cá nhân có mục tiêu "thắng thị trường" và không có hạn mức; mỗi phiên còn 2 lời đồn;
+ *        độ khó Khủng hoảng: thị trường mỏng hơn (lệnh lệch giá ×1,5) và 2 phiên sốc thanh khoản; sơ đồ thị trường,
+ *        thuật ngữ minh họa, thanh hạn mức, cảnh báo trong bảng đặt lệnh, bảng phân tích hành vi cuối màn.
  */
 (function () {
   const G = (window.PLANORA = window.PLANORA || {});
@@ -26,9 +29,9 @@
       init: { spx: 3000, jpm: 250, gs: 250, aig: 250 },
       brief: 'Bạn giữ 5 Tỷ USD tiền hưu của giáo viên, đã đầu tư sẵn phần lớn vào cổ phiếu. Không được bán khống, không được vay. Thị trường giảm thì nhiều thành viên rút tiền và quỹ phải trả.',
       rules: ['Không được bán khống, không được vay', 'Danh mục có sẵn: 3 tỷ S&P 500 và cổ phiếu ngân hàng', 'Thị trường giảm mạnh thì thành viên rút tiền', 'Thiếu tiền mặt thì buộc bán, giá xấu'] },
-    { id: 'retail', av: 'CN', c: '#b8860b', name: 'Nhà đầu tư cá nhân', org: 'Tài khoản của một kỹ sư 45 tuổi ở Ohio', start: 0.2, steps: [0.005, 0.02], lev: 1.5, mm: 0.4, short: false, slow: true,
+    { id: 'retail', av: 'CN', c: '#b8860b', name: 'Nhà đầu tư cá nhân', org: 'Tài khoản của một kỹ sư 45 tuổi ở Ohio', start: 0.2, steps: [0.005, 0.02], lev: 1.5, mm: 0.4, short: false, slow: true, beat: true,
       brief: 'Bạn có 200 Nghìn USD dành dụm cho tuổi hưu, giao dịch qua một công ty chứng khoán trực tuyến. Lệnh của bạn quá nhỏ để làm giá nhúc nhích, và bạn đọc tin chậm hơn dân Phố Wall.',
-      rules: ['Không được bán khống', 'Vay ký quỹ tối đa 1,5 lần vốn', 'Gọi ký quỹ khi vốn dưới 40% tổng vị thế', 'Nhận phần lớn tin tức chậm một phiên'] },
+      rules: ['Mục tiêu: thắng thị trường', 'Không có hạn mức tỷ trọng', 'Không được bán khống', 'Vay ký quỹ tối đa 1,5 lần vốn, gọi ký quỹ khi vốn dưới 40%', 'Nhận phần lớn tin tức chậm một phiên'] },
     { id: 'ib', av: 'TD', c: '#6b4fa0', name: 'Bàn tự doanh ngân hàng đầu tư', org: 'Bàn tự doanh của Planora Securities', start: 1000, steps: [100, 400], lev: 4, mm: 0.15, short: true, cut: true,
       brief: 'Bạn giao dịch bằng 1 Tỷ USD vốn của ngân hàng, vay qua đêm để giữ vị thế gấp 4 lần. Khi các bên cho vay hoảng sợ, nguồn vay qua đêm có thể bị cắt.',
       rules: ['Được bán khống', 'Đòn bẩy tối đa 4 lần vốn', 'Khi các bên cho vay hoảng loạn: chỉ còn vay được 2 lần, phần vượt bị buộc bán', 'Gọi ký quỹ khi vốn dưới 15% tổng vị thế'] },
@@ -41,18 +44,23 @@
   const REVEAL = 'Khủng hoảng tài chính toàn cầu: nhà đất Mỹ vỡ bong bóng, Bear Stearns được bán, Lehman Brothers phá sản ngày 15/9/2008, AIG được cứu, S&P 500 mất hơn một nửa giá trị tới đáy 9/3/2009 rồi hồi phục.';
 
   /* ---------- Tài sản ---------- */
+  // v1.13: grp/why cho sơ đồ thị trường ở màn giới thiệu; real là tên thật, chỉ hiện ở màn kết quả
   const ASSETS = [
-    { id: 'spx', tk: 'CHỈ SỐ', name: 'Quỹ chỉ số thị trường', sub: 'Quỹ theo chỉ số 500 công ty lớn nhất', depth: 5000, fin: false, color: '#1d3a55' },
-    { id: 'xlp', tk: 'TIÊU DÙNG', name: 'Hàng tiêu dùng thiết yếu', sub: 'Quỹ cổ phiếu thực phẩm, đồ gia dụng, bán lẻ thiết yếu', depth: 1500, fin: false, safe: true, color: '#5a8f6a' },
-    { id: 'jpm', tk: 'NH-A', name: 'Ngân hàng A', sub: 'Ngân hàng thương mại lớn', depth: 400, fin: true, color: '#14675d' },
-    { id: 'gs', tk: 'NHĐT-B', name: 'Ngân hàng đầu tư B', sub: 'Ngân hàng đầu tư hàng đầu', depth: 300, fin: true, color: '#6b4fa0' },
-    { id: 'aig', tk: 'BH-C', name: 'Tập đoàn bảo hiểm C', sub: 'Tập đoàn bảo hiểm, bán nhiều CDS', depth: 100, fin: true, color: '#b8860b' },
-    { id: 'leh', tk: 'NHĐT-D', name: 'Ngân hàng đầu tư D', sub: 'Ngân hàng đầu tư, nặng bất động sản', depth: 30, fin: true, from: K, color: '#7a2a1a' },
-    { id: 'lqd', tk: 'TP-DN', name: 'Trái phiếu doanh nghiệp', sub: 'Quỹ trái phiếu hạng đầu tư', depth: 800, fin: false, safe: true, color: '#8a7a5a' },
-    { id: 'tlt', tk: 'TP-DH', name: 'Trái phiếu Kho bạc 20+ năm', sub: 'Quỹ trái phiếu chính phủ Mỹ dài hạn', depth: 1500, fin: false, safe: true, color: '#3a6a9a' },
-    { id: 'shy', tk: 'TP-NH', name: 'Trái phiếu Kho bạc 1–3 năm', sub: 'Quỹ trái phiếu chính phủ Mỹ ngắn hạn, gần như tiền gửi', depth: 2000, fin: false, safe: true, color: '#6a8aa0' },
-    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'USD một ounce', depth: 800, fin: false, color: '#c9a227' },
+    { id: 'spx', tk: 'CHỈ SỐ', name: 'Quỹ chỉ số thị trường', sub: 'Quỹ theo chỉ số 500 công ty lớn nhất', depth: 5000, fin: false, color: '#1d3a55', grp: 'mkt', why: 'Thước đo cả thị trường, cũng là chuẩn để so kết quả của bạn', real: 'SPY, quỹ theo chỉ số S&P 500' },
+    { id: 'xlp', tk: 'TIÊU DÙNG', name: 'Hàng tiêu dùng thiết yếu', sub: 'Quỹ cổ phiếu thực phẩm, đồ gia dụng, bán lẻ thiết yếu', depth: 1500, fin: false, safe: true, color: '#5a8f6a', grp: 'def', why: 'Người ta vẫn mua kem đánh răng khi kinh tế xấu: nhóm phòng thủ', real: 'XLP, quỹ ngành hàng tiêu dùng thiết yếu Mỹ' },
+    { id: 'jpm', tk: 'NH-A', name: 'Ngân hàng A', sub: 'Ngân hàng thương mại lớn', depth: 400, fin: true, color: '#14675d', grp: 'fin', why: 'Ngân hàng lớn, nhiều tiền gửi: chịu ảnh hưởng nhưng vững hơn', real: 'JPMorgan Chase' },
+    { id: 'gs', tk: 'NHĐT-B', name: 'Ngân hàng đầu tư B', sub: 'Ngân hàng đầu tư hàng đầu', depth: 300, fin: true, color: '#6b4fa0', grp: 'fin', why: 'Sống nhờ giao dịch và vốn vay ngắn hạn: rất nhạy với khủng hoảng', real: 'Goldman Sachs' },
+    { id: 'aig', tk: 'BH-C', name: 'Tập đoàn bảo hiểm C', sub: 'Tập đoàn bảo hiểm, bán nhiều CDS', depth: 100, fin: true, color: '#b8860b', grp: 'fin', why: 'Bán bảo hiểm cho trái phiếu nhà đất (CDS): đặt cược lớn vào thị trường nhà', real: 'AIG (American International Group)' },
+    { id: 'leh', tk: 'NHĐT-D', name: 'Ngân hàng đầu tư D', sub: 'Ngân hàng đầu tư, nặng bất động sản', depth: 30, fin: true, from: K, color: '#7a2a1a', grp: 'fin', why: 'Ôm nhiều tài sản bất động sản bằng vốn vay; giao dịch từ phiên 5', real: 'Lehman Brothers' },
+    { id: 'lqd', tk: 'TP-DN', name: 'Trái phiếu doanh nghiệp', sub: 'Quỹ trái phiếu hạng đầu tư', depth: 800, fin: false, safe: true, color: '#8a7a5a', grp: 'safe', why: 'Cho doanh nghiệp vay lấy lãi: an toàn hơn cổ phiếu, kém hơn trái phiếu nhà nước', real: 'LQD, quỹ trái phiếu doanh nghiệp hạng đầu tư' },
+    { id: 'tlt', tk: 'TP-DH', name: 'Trái phiếu Kho bạc 20+ năm', sub: 'Quỹ trái phiếu chính phủ Mỹ dài hạn', depth: 1500, fin: false, safe: true, color: '#3a6a9a', grp: 'safe', why: 'Cho nhà nước Mỹ vay 20 năm: thường tăng giá khi lãi suất giảm', real: 'TLT, quỹ trái phiếu Kho bạc Mỹ trên 20 năm' },
+    { id: 'shy', tk: 'TP-NH', name: 'Trái phiếu Kho bạc 1–3 năm', sub: 'Quỹ trái phiếu chính phủ Mỹ ngắn hạn, gần như tiền gửi', depth: 2000, fin: false, safe: true, color: '#6a8aa0', grp: 'safe', why: 'Gần như tiền gửi: giá đi rất ít', real: 'SHY, quỹ trái phiếu Kho bạc Mỹ 1–3 năm' },
+    { id: 'gold', tk: 'VÀNG', name: 'Vàng', sub: 'USD một ounce', depth: 800, fin: false, color: '#c9a227', grp: 'safe', why: 'Kênh trú ẩn truyền thống khi niềm tin vào hệ thống lung lay', real: 'Vàng, hợp đồng tương lai COMEX' },
   ];
+  const MAP = {
+    ctx: ['Chỉ số thị trường vừa lập kỷ lục', 'Lãi suất Fed 5,25%, tiền vay dễ dàng', 'Vài tin xấu về nợ vay mua nhà rủi ro cao'],
+    groups: [['mkt', 'Cả thị trường'], ['fin', 'Nhóm tài chính: tâm điểm câu chuyện'], ['def', 'Phòng thủ'], ['safe', 'Trú ẩn: trái phiếu và vàng']],
+  };
   const A = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 
   // Mốc giá (v1.5): 2/7/07, 9/10/07, 14/3/08, 30/6/08 | 12/9/08, 15/9, 17/9, 29/9, 10/10, 13/10, 20/11, 9/3/09, 31/12/09
@@ -156,9 +164,7 @@
     { title: 'Cấm bán khống và cú bỏ phiếu 777 điểm', ban: true, news: [
       ['SEC', '19/9', 'SEC tạm cấm bán khống gần 800 cổ phiếu tài chính, đến hết ngày 8/10.'],
       ['HP', '20/9', 'Paulson gửi Quốc hội đề xuất gói 700 Tỷ USD để mua tài sản xấu từ các ngân hàng.'],
-      ['LB', '21/9', 'Goldman Sachs và Morgan Stanley chuyển thành công ty mẹ ngân hàng để được Fed giám sát và hỗ trợ thanh khoản.'],
       ['WB', '23/9', 'Berkshire Hathaway của Warren Buffett đầu tư 5 Tỷ USD vào cổ phiếu ưu đãi của Goldman Sachs, cổ tức 10% một năm.'],
-      ['JD', '25/9', 'JPMorgan Chase mua mảng ngân hàng của Washington Mutual từ cơ quan bảo hiểm tiền gửi FDIC với giá 1,9 Tỷ USD.'],
       ['QH', '29/9', 'Hạ viện bác gói cứu trợ với 228 phiếu chống, 205 phiếu thuận. Dow Jones mất 777 điểm, S&P 500 mất 8,8% trong ngày.'],
     ], tip: 'Lệnh cấm của SEC: phiên này bạn không thể mở hay tăng vị thế bán khống cổ phiếu tài chính (LEH, AIG, GS, JPM). Vẫn được mua lại để đóng vị thế bán khống.' },
     { title: 'Tuần tệ nhất', news: [
@@ -248,15 +254,22 @@
      ['CFO', 'Tháng này ngân hàng tôi lần đầu có lãi trở lại.', 1, 'Đúng. Ngày 10/3/2009, tin Citigroup có lãi trong hai tháng đầu năm giúp thị trường bật tăng.']],
   ];
 
+  // v1.13: mỗi phiên chỉ giữ 2 lời đồn liên quan trực tiếp tới tài sản trên bảng (một đúng, một nhiễu khi có thể)
+  const KEEP = [[0, 1], [0, 1], [0, 2], [0, 1], [0, 1], [1, 2], [0, 2], [0, 1], [0, 1], [0, 1], [0, 2], [0, 1]];
+  KEEP.forEach((k, t) => { DESK[t] = k.map((i) => DESK[t][i]); });
   const SR = () => G.siren;
   /* ---------- Mục tiêu và hạn mức (v1.5, js/mandate.js) ---------- */
   const MD = () => G.mandate;
-  // v1.7: mọi vai cùng mục tiêu +30%, cũng là ngưỡng mở vai tiếp theo
+  // v1.7: các vai quỹ cùng mục tiêu +30%, cũng là ngưỡng mở vai tiếp theo
+  // v1.13: Nhà đầu tư cá nhân: mục tiêu thắng thị trường (lãi hơn hoặc lỗ ít hơn S&P 500), không có hạn mức; thắng thị trường thì mở vai tiếp theo
   const UNLOCK = 0.3;
-  const TARGET = { hedge: UNLOCK, pension: UNLOCK, retail: UNLOCK, ib: UNLOCK };
+  const TARGET = { hedge: UNLOCK, pension: UNLOCK, retail: null, ib: UNLOCK };
+  const BENCH_RET = () => PX.spx[N] / PX.spx[0] - 1;
   const MSPEC = {};
   // v1.6: nhà đầu tư cá nhân không có trần tiền mặt (giữ tiền trong khủng hoảng không phải vi phạm); quỹ hưu trí tối đa 50%; vai có đòn bẩy tính tỷ trọng trên tổng vị thế
-  const MS = (w) => { const R = R_(w); return MSPEC[R.id] || (MSPEC[R.id] = { target: TARGET[R.id], caps: { gold: 0.2 }, single: 0.4, exempt: ['spx'], cash: R.redeem ? 0.5 : null, gross: R.lev > 1, names: Object.fromEntries(ASSETS.map((x) => [x.id, x.name])) }); };
+  const MS = (w) => { const R = R_(w); return MSPEC[R.id] || (MSPEC[R.id] = R.beat ? { beat: true, target: null, caps: {}, single: null, cash: null, names: Object.fromEntries(ASSETS.map((x) => [x.id, x.name])) } : { target: TARGET[R.id], caps: { gold: 0.2 }, single: 0.4, exempt: ['spx'], cash: R.redeem ? 0.5 : null, gross: R.lev > 1, names: Object.fromEntries(ASSETS.map((x) => [x.id, x.name])) }); };
+  const goalLbl = (R) => (R.beat ? 'Mục tiêu: thắng thị trường (chỉ số 500 công ty)' : `Mục tiêu ${pct(TARGET[R.id], 0)} tới ${DATES[N]}`);
+  const unlockLbl = (R) => (R.beat ? 'thắng thị trường' : `đạt lãi từ ${pct(UNLOCK, 0)}`);
   const mandOn = (t) => t >= 1;
   const posNow = (w, withOrd) => Object.fromEntries(ASSETS.map((x) => [x.id, val(w, x.id) + (withOrd ? w.ord[x.id] || 0 : 0)]));
   const NOISE_WHY = 'Nhiễu: không có nguồn, chỉ là tiếng ồn trên sàn.';
@@ -329,7 +342,9 @@
   }
   const depthAt = (a, t) => (RDATA.adv[a] && RDATA.adv[a][t] ? Math.max(5, RDATA.adv[a][t] * ADV_K) : A[a].depth);
   const panicAt = (t) => (RDATA.vix ? 0.5 + RDATA.vix[t] / 40 : 1 + PANIC[t]);
-  function impactOf(w, a, d) { return clamp((d / depthAt(a, w.t) / 100) * panicAt(w.t), -0.15, 0.15); }
+  // v1.13: độ khó Khủng hoảng: thị trường mỏng hơn, lệnh làm lệch giá gấp 1,5 lần
+  function impactOf(w, a, d) { return clamp((d / depthAt(a, w.t) / 100) * panicAt(w.t) * (w.diff === 'crisis' ? 1.5 : 1), -0.15, 0.15); }
+  const shockOf = (w, t) => (SR() && SR().shockAt ? (SR().shockAt(w, t == null ? w.t : t, N) ? SR().SHOCK : 0) : 0);
 
   function sellPro(w, need, slip) { // bán theo tỷ lệ các vị thế mua để có tiền mặt
     const longs = ASSETS.map((x) => [x.id, val(w, x.id)]).filter(([, v]) => v > 0);
@@ -345,18 +360,18 @@
     const errs = check(w);
     w.err = errs;
     if (errs.length) return;
-    const R = R_(w), e = eps(w), t = w.t, imp = {}, orders = [];
+    const R = R_(w), e = eps(w), t = w.t, imp = {}, orders = [], shk = shockOf(w, t);
     let sellFin = 0;
     for (const x of ASSETS) {
       const a = x.id, d = w.ord[a] || 0;
       if (!d) continue;
       const cur0 = val(w, a);
-      const p = P(w, a), i0 = impactOf(w, a, d), fill = p * (1 + i0 / 2);
+      const p = P(w, a), i0 = impactOf(w, a, d), fill = p * (1 + i0 / 2 + Math.sign(d) * shk);
       w.q[a] = (w.q[a] || 0) + d / fill;
       if (Math.abs(w.q[a] * p) < e) w.q[a] = 0;
       w.cash -= d + Math.abs(d) * 0.001;
       imp[a] = (imp[a] || 0) + i0;
-      orders.push({ a, d, imp: i0, slip: Math.abs(d) * Math.abs(i0) / 2 });
+      orders.push({ a, d, imp: i0, slip: Math.abs(d) * (Math.abs(i0) / 2 + shk) });
       if (x.fin && d < 0) sellFin += -d;
       w.nOrd++;
       if (x.fin && d > 0 && cur0 >= -e && (t === K + 1 || t === K + 2 || t === K + 4)) w.flags.knife = 1;
@@ -382,6 +397,18 @@
     const E0 = equity(w), G0 = gross(w);
     if (G0 > 0.8 * R.lev * E0 && R.lev > 1) w.flags.lever = 1;
     const v0 = Object.fromEntries(ASSETS.map((x) => [x.id, val(w, x.id)]));
+    // v1.13: ghi hành vi của phiên để dựng bảng phân tích khẩu vị rủi ro cuối màn
+    if (G.profile) {
+      const risky = (a) => !A[a].safe && a !== 'gold', Eb = Math.max(E0, 1e-9);
+      (w.bx = w.bx || []).push(G.profile.rec({
+        risk: ASSETS.reduce((s2, x) => s2 + (risky(x.id) ? Math.abs(v0[x.id]) : 0), 0) / Eb,
+        top: Math.max(0, ...ASSETS.map((x) => Math.abs(v0[x.id]))) / Eb, lev: G0 / Eb,
+        n: orders.filter((o) => !o.spill).length, mk: t ? PX.spx[t] / PX.spx[t - 1] - 1 : 0,
+        buyR: orders.filter((o) => !o.spill && o.d > 0 && risky(o.a)).reduce((s2, o) => s2 + o.d, 0) / Eb,
+        sellR: orders.filter((o) => !o.spill && o.d < 0 && risky(o.a)).reduce((s2, o) => s2 - o.d, 0) / Eb,
+        short: ASSETS.some((x) => v0[x.id] < -e),
+      }));
+    }
     const dev0 = { ...w.dev };
     w.t = t + 1;
     for (const x of ASSETS) w.dev[x.id] = w.t >= N ? 1 : clamp(1 + ((w.dev[x.id] || 1) - 1) * 0.5 + (imp[x.id] || 0), 0.7, 1.3);
@@ -427,7 +454,7 @@
       if (E <= 0) { w.bust = true; ev.push({ k: 'bust', v: E }); }
     }
     w.hist.push({ t: w.t, E: E + w.paid, B: bench(w, w.t) });
-    w.last = { t, orders, pnl, ev, E0, E1: E, mbr: mbr.map((x) => x.text), mfee };
+    w.last = { t, orders, pnl, ev, E0, E1: E, mbr: mbr.map((x) => x.text), mfee, shock: shk };
     w.log.push({ t, orders: orders.map((o) => ({ a: o.a, d: o.d, imp: o.imp, spill: !!o.spill })) });
     w.ord = {}; w.err = [];
     w.step = 'after';
@@ -443,12 +470,12 @@
     const res = store.wallRes || (store.wallRes = {});
     const prev = res[w.role];
     const st = starsOf(w);
-    const r = { v15: 1, stars: st.n, diff: w.diff || 'normal', E: h.E, S: w.S, ret: h.E / w.S - 1, bench: PX.spx[N] / PX.spx[0] - 1, mc: w.mc, n: w.nOrd, v: v.t, paid: w.paid, plays: (prev ? prev.plays : 0) + 1 };
+    const r = { v15: 1, stars: st.n, diff: w.diff || 'normal', E: h.E, S: w.S, ret: h.E / w.S - 1, bench: BENCH_RET(), mc: w.mc, n: w.nOrd, v: v.t, paid: w.paid, plays: (prev ? prev.plays : 0) + 1, prof: G.profile && w.bx ? G.profile.type(w.bx) : null };
     if (!prev || !prev.v15 || r.stars > (prev.stars || 0) || (r.stars === (prev.stars || 0) && r.ret >= prev.ret)) res[w.role] = r; else prev.plays = r.plays;
   }
   function starsOf(w) {
     const E = w.done ? w.hist[w.hist.length - 1].E : perf(w);
-    return MD() ? MD().stars(MS(w), E / w.S - 1, PX.spx[N] / PX.spx[0] - 1, w.strikes || 0, !w.bust) : { n: 0, list: [] };
+    return MD() ? MD().stars(MS(w), E / w.S - 1, BENCH_RET(), w.strikes || 0, !w.bust, { mc: w.mc }) : { n: 0, list: [] };
   }
 
   /* ---------- Giao diện ---------- */
@@ -463,7 +490,9 @@
   // v1.7: mở vai tiếp theo khi kết quả tốt nhất của vai trước lãi từ 30% (tài khoản quản trị mở tất cả)
   const isAdmin = (store) => !!(store.settings && store.settings.admin === true);
   const bestRet = (store, id) => { const r = store.wallRes && store.wallRes[id]; return r && r.v15 && typeof r.ret === 'number' ? r.ret : null; };
-  const unlocked = (store, i) => i === 0 || isAdmin(store) || (bestRet(store, ROLES[i - 1].id) || -1) >= UNLOCK;
+  // v1.13: vai trước có mục tiêu "thắng thị trường" thì mở vai sau khi kết quả tốt nhất thắng S&P 500
+  const passed = (store, R) => { const b = bestRet(store, R.id); return b != null && (R.beat ? b > BENCH_RET() : b >= UNLOCK); };
+  const unlocked = (store, i) => i === 0 || isAdmin(store) || passed(store, ROLES[i - 1]);
 
   function compare(store, h, cur) {
     const res = store.wallRes || {};
@@ -482,9 +511,9 @@
     const card = (X, i) => {
       const open = unlocked(store, i), r = store.wallRes && store.wallRes[X.id];
       return `<button class="sopt wrole${w.role === X.id ? ' on' : ''}" data-act="Zrole" data-r="${X.id}" ${open ? '' : 'disabled'} aria-pressed="${w.role === X.id}">
-        <span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap">${rav(X, h, true)}<span><b>${h.esc(X.name)}</b><small>${open ? h.esc(X.org) : `Đạt lãi từ ${pct(UNLOCK, 0)} ở vai “${h.esc(ROLES[i - 1].name)}” để mở${bestRet(store, ROLES[i - 1].id) != null ? ` (tốt nhất: ${pct(bestRet(store, ROLES[i - 1].id))})` : ''}`}</small></span></span>
+        <span class="row" style="gap:10px;align-items:center;flex-wrap:nowrap">${rav(X, h, true)}<span><b>${h.esc(X.name)}</b><small>${open ? h.esc(X.org) : `${h.esc(unlockLbl(ROLES[i - 1]).replace(/^./, (c) => c.toUpperCase()))} ở vai “${h.esc(ROLES[i - 1].name)}” để mở${bestRet(store, ROLES[i - 1].id) != null ? ` (tốt nhất: ${pct(bestRet(store, ROLES[i - 1].id))})` : ''}`}</small></span></span>
         ${open ? `<span class="wchips">${X.rules.map((s) => `<i>${h.esc(s)}</i>`).join('')}</span>` : ''}
-        ${open ? `<small class="muted">Mục tiêu ${pct(TARGET[X.id], 0)} tới 31/12/2009</small>` : ''}
+        ${open ? `<small class="muted">${h.esc(goalLbl(X))}</small>` : ''}
         ${r ? `<small class="wbest">Tốt nhất: ${r.v15 ? (() => { const n = Math.max(0, Math.min(3, Math.round(Number(r.stars)) || 0)); return '★'.repeat(n) + '☆'.repeat(3 - n) + ' · '; })() : ''}${money(r.E)} (${pct(r.ret)}) · ${h.esc(r.v)}</small>` : ''}</button>`;
     };
     const b = (id, t1, t2) => `<button class="sopt${w.broker === id ? ' on' : ''}" data-act="Zbroker" data-b="${id}" aria-pressed="${w.broker === id}"><b>${t1}</b><small>${t2}</small></button>`;
@@ -492,9 +521,11 @@
     return `<div class="paper sc">
       <div data-pg="1"><span class="tag hist">Giả định</span>${isAdmin(store) ? ' <span class="tag sim">Quản trị: mở mọi vai</span>' : ''}
       <h2 id="h" tabindex="-1" style="margin-top:8px">${NAME}</h2>
-      <p class="lead">Thứ Hai đầu tháng 7. S&amp;P 500 vừa lập kỷ lục, lãi suất 5,25%, tiền vay dễ dàng. Có vài tin không vui về trái phiếu nhà ở, nhưng phần lớn chuyên gia cho rằng không đáng lo. Mười hai phiên trong hai năm rưỡi, một quỹ, và bạn ra lệnh.</p></div>
+      <p class="lead">Thứ Hai đầu tháng 7. S&amp;P 500 vừa lập kỷ lục, lãi suất 5,25%, tiền vay dễ dàng. Có vài tin không vui về trái phiếu nhà ở, nhưng phần lớn chuyên gia cho rằng không đáng lo. Mười hai phiên trong hai năm rưỡi, một quỹ, và bạn ra lệnh.</p>
+      ${G.learn ? G.learn.map({ ctx: MAP.ctx, groups: MAP.groups, assets: ASSETS }, h) : ''}
+      ${G.learn ? G.learn.chips(['ban-khong', 'ky-quy', 'don-bay', 'trai-phieu', 'thanh-khoan', 'vay-qua-dem', 'doi-tac'], h) : ''}</div>
       <div data-pg="2"><h3>Chọn vai</h3>
-      <p class="small muted" style="margin:-4px 0 8px">Bắt đầu với Nhà đầu tư cá nhân. Đạt lãi từ ${pct(UNLOCK, 0)} tới cuối màn để mở vai tiếp theo. <button class="btn ghost small" data-act="Ztut" data-s="0">Xem hướng dẫn</button></p>
+      <p class="small muted" style="margin:-4px 0 8px">Bắt đầu với Nhà đầu tư cá nhân: chỉ cần thắng thị trường để mở vai tiếp theo. Các vai quỹ cần lãi từ ${pct(UNLOCK, 0)} và giữ hạn mức. <button class="btn ghost small" data-act="Ztut" data-s="0">Xem hướng dẫn</button></p>
       <div class="sopts wroles">${ROLES.map(card).join('')}</div>
       ${R && R.broker ? `<h3>Ai giữ tiền của quỹ?</h3>
       <div class="sopts two">${b('leh', 'Lehman Brothers', 'Quan hệ lâu năm, chi nhánh London cho vay cổ phiếu để bán khống rất dễ.')}${b('gs', 'Goldman Sachs', 'Uy tín, nhưng thủ tục chặt và soát rủi ro kỹ.')}</div>` : ''}</div>
@@ -524,9 +555,10 @@
   function mandBox(w, h) {
     if (!MD()) return '';
     const spec = MS(w), pos = posNow(w, true), cashA = w.cash - Object.values(w.ord).reduce((s2, v) => s2 + (v || 0), 0);
-    const Eq = equity(w), br = MD().breaches(spec, pos, cashA, Eq);
-    if (!mandOn(w.t)) return `<div class="mand"><div class="mrow"><span>Mục tiêu</span><b>${pct(spec.target, 0)} tới ${h.esc(DATES[N])}</b></div><div class="mrow"><span>Hạn mức</span><small>${h.esc(MD().rulesText(spec).join(' · '))}</small></div><small class="mok">Phiên làm quen: hạn mức áp dụng từ phiên 2.</small></div>`;
-    return MD().panel(spec, { ret: (Eq + w.paid) / w.S - 1, breaches: br, strikes: w.strikes || 0, E: Eq, money }, h);
+    const Eq = equity(w), br = MD().breaches(spec, pos, cashA, Eq), items = MD().meters(spec, pos, cashA, Eq);
+    const live = { ret: (Eq + w.paid) / w.S - 1, bench: PX.spx[w.t] / PX.spx[0] - 1, breaches: mandOn(w.t) ? br : [], strikes: w.strikes || 0, E: Eq, money, items };
+    if (!mandOn(w.t) && MD().hasCaps(spec)) return MD().panel(spec, live, h).replace('<small class="mok">Danh mục sau lệnh nằm trong hạn mức.</small>', `<small class="mok">Phiên làm quen: hạn mức áp dụng từ phiên 2${br.length ? '. Nếu là phiên 2, danh mục này sẽ vi phạm' : ''}.</small>`);
+    return MD().panel(spec, live, h);
   }
   function macroStrip(w, h) {
     const M = RDATA.macro;
@@ -573,6 +605,8 @@
     const stk = live.filter((x) => !SAFE[x.id]).map(rowOf).join(''), bnd = live.filter((x) => SAFE[x.id]).map(rowOf).join('');
     const nOrd = Object.values(w.ord).filter(Boolean).length;
     const errs = w.err && w.err.length ? `<div class="note warn" role="alert">${w.err.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : '';
+    const shk = shockOf(w);
+    const shockNote = shk ? `<div class="note warn shock" role="alert"><b>⚡ Phiên sốc thanh khoản.</b> Người mua và người bán rút khỏi thị trường. Lệnh phiên này khớp lệch ${nf(shk * 100)}% so với bảng giá (mua đắt hơn, bán rẻ hơn). Đứng yên cũng là một lựa chọn.</div>` : '';
     const rule = R.redeem ? 'Thị trường giảm mạnh thì thành viên rút tiền ở cuối giai đoạn: hãy giữ đủ tiền mặt để khỏi bị buộc bán.' : R.cut && w.t <= K ? 'Bạn đang vay qua đêm để giữ vị thế. Nếu bên cho vay hoảng, hạn mức có thể bị cắt.' : '';
     // v1.11: băng chỉ số chạy (vĩ mô + giá từng mã) và bảng giá kiểu Phố Wall
     const bfmt = (v) => nf(v, 2);
@@ -593,18 +627,19 @@
           <h3 class="lh">Tin tức</h3>
           <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])}</span></div>
           <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
+          ${shockNote}
           ${news}
           ${S.tip && (S.ban || w.t === K + 1) ? `<p class="small sin">${h.esc(S.tip)}</p>` : ''}
         </section>
         <section class="paper sc wcol lbox ldesk" data-pane="news">
           <h3 class="lh">Tin đồn <small>đúng sai lộ ra ở phiên sau</small></h3>
           <ul class="wnews desk">${deskOf(w, w.t).map(([k, tx]) => `<li>${dav(k, h)}<div><b>${h.esc(DESKP[k].n)}</b><p>“${h.esc(tx)}”</p></div></li>`).join('')}</ul>
-          ${glossBox(h)}
         </section>
       </div>
       <div class="lmain">
         ${board}
         <p class="small muted lnote" data-pane="ord">${h.esc(R.org)} · bấm vào mã, Mua hoặc Bán để chọn số tiền${R.short ? ' (Bán khi chưa có cổ phiếu là bán khống)' : ''} · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
+        ${shk ? `<div data-pane="ord">${shockNote}</div>` : ''}
         <div class="lord">
           <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu</h3><div class="wb">${stk}</div></section>
           <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Trái phiếu và vàng <small>tài sản trú ẩn</small></h3><div class="wb">${bnd}</div></section>
@@ -619,11 +654,17 @@
     const s = PX[a].slice(0, w.t + 1).map((q, i) => (has(a, i) ? P(w, a, i) : null)), ok = s.filter((q) => q != null);
     const prevI = w.t && has(a, w.t - 1) ? s[w.t - 1] : null, [u0] = unitOf(R.steps[0]);
     const est = d ? impactOf(w, a, d) : 0;
-    return G.ticket({ P: 'Z', a, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => price(a, q), money, amtFmt: money,
+    // v1.13: dữ liệu để cảnh báo hạn mức ngay trong bảng đặt lệnh (lệnh mới thay lệnh đang chờ của mã này)
+    const spec = MS(w), cap = MD() ? MD().capOf(spec, a) : null;
+    const othG = ASSETS.reduce((s2, y) => (y.id === a ? s2 : s2 + Math.abs(val(w, y.id) + (w.ord[y.id] || 0))), 0);
+    const othO = ASSETS.reduce((s2, y) => (y.id === a ? s2 : s2 + (w.ord[y.id] || 0)), 0);
+    const mlim = MD() && MD().hasCaps(spec) ? { name: x.name, cap: cap == null ? null : cap, cur: v, oth: othG, E: equity(w), gross: !!spec.gross, cash: w.cash - othO, ccap: spec.cash, on: mandOn(w.t) } : null;
+    const shk = shockOf(w);
+    return G.ticket({ P: 'Z', lim: mlim, a, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => price(a, q), money, amtFmt: money,
       p: s[w.t], prev: prevI, p0: ok[0], hi: Math.max(...ok), lo: Math.min(...ok), d,
       held: Math.abs(v) < e ? '—' : (v < 0 ? 'Bán khống ' : '') + money(Math.abs(v)),
       maxBuy: lim.buy, maxSell: lim.sell, steps: R.steps, inK: u0 / R.steps[0], inU: unitOf(R.steps[0])[1], d0: DATES[0], d1: DATES[w.t],
-      note: [R.short ? 'Bán nhiều hơn số đang giữ là bán khống.' : '', d && Math.abs(est) >= 0.0005 ? `Lệnh đang chờ làm giá lệch khoảng ${pct(est)} (giả định).` : '', 'Lệnh lớn làm giá lệch nhiều hơn khi thị trường hoảng loạn.'].filter(Boolean).join(' ') }, h);
+      note: [shk ? `⚡ Phiên sốc: lệnh khớp lệch ${nf(shk * 100)}% so với giá trên bảng.` : '', R.short ? 'Bán nhiều hơn số đang giữ là bán khống.' : '', d && Math.abs(est) >= 0.0005 ? `Lệnh đang chờ làm giá lệch khoảng ${pct(est)} (giả định).` : '', 'Lệnh lớn làm giá lệch nhiều hơn khi thị trường hoảng loạn.'].filter(Boolean).join(' ') }, h);
   }
 
   function vAfter(store, w, h) {
@@ -648,6 +689,7 @@
       <h2 id="h" tabindex="-1" style="margin:6px 0">Vốn: ${money(E1)} <small class="${cls(dE)}">(${sm(dE)})</small></h2>
       <p>${h.esc(AFTER[w.t])}</p>
       ${(() => { const j = SR() && SR().judge(sigOf(w, L.t)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
+      ${L.shock ? `<p class="small sin">⚡ Phiên sốc thanh khoản: các lệnh của bạn khớp lệch ${nf(L.shock * 100)}% so với bảng giá.</p>` : ''}
       ${L.mbr && L.mbr.length ? `<div class="note warn"><b>Vi phạm hạn mức, mất ${money(L.mfee)} phí vi phạm.</b>${L.mbr.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : ''}
       ${ev}
       ${G.fold ? G.fold('pnl', 'Lãi/lỗ chi tiết', pnl + imp) : pnl + imp}
@@ -658,8 +700,15 @@
 
   // v1.6: "Thắng cơn bão" theo mục tiêu của vai; thêm bậc "Có lãi" để lãi chưa tới mục tiêu không bị gọi là "Giữ được vốn"
   function verdict(w) {
-    const E = w.hist[w.hist.length - 1].E, B = bench(w, N), S0 = w.S, ret = E / S0 - 1, tg = TARGET[R_(w).id] || 0;
+    const E = w.hist[w.hist.length - 1].E, B = bench(w, N), S0 = w.S, ret = E / S0 - 1, tg = TARGET[R_(w).id] || 0, br = B / S0 - 1;
     if (w.bust) return { t: 'Mất trắng', x: 'Đòn bẩy và thị trường đi ngược chiều đã xoá sạch vốn. Đây là cách nhiều quỹ và nhà đầu tư thật đã biến mất năm 2008.' };
+    if (R_(w).beat) {
+      const pa = (x) => `${nf(Math.abs(x) * 100, 1)}%`;
+      if (ret > 0.02) return { t: 'Thắng cơn bão', x: `Bạn kết thúc có lãi ${pct(ret)} trong khi thị trường mất ${pa(br)}. Mục tiêu thắng thị trường: đạt.` };
+      if (ret >= -0.03) return { t: 'Giữ được vốn', x: `Thị trường mất ${pa(br)}, còn bạn gần như nguyên vốn (${pct(ret)}). Mục tiêu thắng thị trường: đạt.` };
+      if (ret > br) return { t: 'Thắng thị trường', x: `Bạn lỗ ${pa(ret)}, ít hơn mức ${pa(br)} của người chỉ mua và giữ S&P 500. Mục tiêu thắng thị trường: đạt.` };
+      return { t: 'Bị cơn bão cuốn đi', x: `Bạn lỗ ${pa(ret)}, nhiều hơn cả người chỉ mua và giữ S&P 500 (${pct(br)}). Mục tiêu thắng thị trường: chưa đạt.` };
+    }
     if (ret >= tg && ret > 0.02) return { t: 'Thắng cơn bão', x: `Bạn kết thúc với ${pct(ret)} và đạt mục tiêu ${pct(tg, 0)}, trong khi phần lớn nhà đầu tư thua lỗ nặng.` };
     if (ret > 0.02) return { t: 'Có lãi giữa cơn bão', x: `Bạn kết thúc có lãi ${pct(ret)}, dù chưa tới mục tiêu ${pct(tg, 0)}. Mua và giữ S&P 500 thì lỗ ${pct(Math.abs(B / S0 - 1))}.` };
     if (ret >= -0.03) return { t: 'Giữ được vốn', x: 'Bạn đi qua cuộc khủng hoảng tệ nhất kể từ thập niên 1930 mà gần như không mất tiền.' };
@@ -727,8 +776,10 @@
       <div class="fig">${chart}</div>
       <div class="wbadges">${w.diff === 'crisis' ? '<span class="dcr">Độ khó Khủng hoảng</span>' : ''}${w.strikes ? `<span>Vi phạm hạn mức ${w.strikes} phiên · phí ${money(w.mfees || 0)}</span>` : ''}${lessons(w).map(([t1]) => `<span>${h.esc(t1)}</span>`).join('')}</div>
       ${compare(store, h, w.role)}
-      ${nx ? (nxOpen ? `<div class="note">🔓 Đã mở vai <b>${h.esc(nx.name)}</b>${isAdmin(store) && (bestRet(store, R.id) || -1) < UNLOCK ? ' (quyền quản trị)' : ''}</div>` : `<div class="note warn">🔒 Vai <b>${h.esc(nx.name)}</b> mở khi bạn đạt lãi từ ${pct(UNLOCK, 0)} ở vai này. Lần này: ${pct(E / S0 - 1)}. Thử lại nhé.</div>`) : ''}
+      ${nx ? (nxOpen ? `<div class="note">🔓 Đã mở vai <b>${h.esc(nx.name)}</b>${isAdmin(store) && !passed(store, R) ? ' (quyền quản trị)' : ''}</div>` : `<div class="note warn">🔒 Vai <b>${h.esc(nx.name)}</b> mở khi bạn ${h.esc(unlockLbl(R))} ở vai này. Lần này: ${pct(E / S0 - 1)}${R.beat ? `, thị trường ${pct(BENCH_RET())}` : ''}. Thử lại nhé.</div>`) : ''}
+      ${G.profile && w.bx && w.bx.length ? G.profile.html(w.bx, h, { lev: R.lev > 1, short: R.short }) : ''}
       <div class="reveal"><small>Bạn vừa đi qua</small><b>${h.esc(REAL_NAME)}</b><span>${h.esc(REVEAL)}</span></div>
+      ${G.learn ? G.learn.reveal(ASSETS.map((x) => { const i0 = PX[x.id].findIndex((q) => q != null); return { tk: x.tk, name: x.name, real: x.real, color: x.color, ret: i0 >= 0 && PX[x.id][i0] > 0 ? PX[x.id][N] / PX[x.id][i0] - 1 : null, from: i0 > 0 ? DATES[i0] : '' }; }), DATES[0], DATES[N], h) : ''}
       <p class="small muted">Ngoài đời: ${h.esc(ROLE_REAL[R.id])}</p>
       <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn" data-act="Zreset">Chọn vai khác</button><button class="btn${nxOpen ? '' : ' primary'}" data-act="Zrole2" data-r="${R.id}">Chơi lại vai này</button>${nextBtn}</div></div>`;
   }
@@ -745,6 +796,7 @@
     if (w.step === 'after' && (!w.last || !Number.isInteger(w.last.t) || !Array.isArray(w.last.ev) || !Array.isArray(w.last.orders) || !Array.isArray(w.last.pnl))) return false;
     for (const k of ['nOrd', 'strikes', 'mfees', 'mc', 'frozen', 'paid']) if (w[k] != null && !num(w[k])) return false;
     if (!Array.isArray(w.log) || !w.flags || typeof w.flags !== 'object') return false;
+    if (w.bx != null && !(Array.isArray(w.bx) && w.bx.every((x) => x && typeof x === 'object'))) return false;
     return true;
   }
   function view(store, h) {
@@ -755,16 +807,25 @@
   }
 
   /* ---------- v1.7: Hướng dẫn chơi cơ bản ---------- */
-  const TUT = [
+  const TUT0 = [
     ['Mục tiêu', 'Bạn cầm một quỹ qua 12 phiên. Mỗi phiên là một mốc thời gian; giữa hai phiên, thị trường tự chạy theo giá lịch sử thật. Đạt lãi từ 30% tới cuối màn để mở vai tiếp theo, và đừng phá hạn mức của quỹ.'],
     ['Đọc tình hình', 'Phần Tin tức có tin thật, chỉ báo rủi ro (có lúc đúng, lúc trễ, lúc sai), số liệu vĩ mô và lời đồn. Lời đồn có đúng có sai, đáp án được lật ở phiên sau.'],
     ['Đặt lệnh', 'Phần Đặt lệnh: mỗi tài sản có nút mua (+) và bán (−). Số trên nút tính theo đơn vị ghi ở đầu bảng lệnh (Nghìn USD hoặc Triệu USD); trên điện thoại, chọn cỡ lệnh ở đầu thẻ rồi bấm Mua hoặc Bán. Đường giá nhỏ cho thấy diễn biến từ đầu màn. Nút Đóng bán hết vị thế đang có.'],
-    ['Rủi ro và hạn mức', 'Vàng tối đa 20%, mỗi tài sản khác tối đa 40% (trừ S&P 500). Đóng phiên khi vượt hạn mức sẽ mất phí. Nếu vai của bạn được vay, theo dõi thanh "Vốn trên tổng vị thế": tụt dưới vạch đỏ là bị gọi ký quỹ và buộc bán.'],
-    ['Đóng phiên', 'Bấm nút Khớp lệnh (hoặc Không giao dịch) để chốt phiên. Đồng hồ đếm ngược; hết giờ, phiên tự đóng với những lệnh đã đặt. Sau mỗi phiên bạn xem lãi lỗ và ai đã nói đúng.'],
+    ['Rủi ro và hạn mức', 'Thanh "Hạn mức" trên cùng luôn cho biết bạn đang ở đâu: xanh là an toàn, vàng là sát hạn mức, đỏ là vượt. Bảng đặt lệnh cũng báo trước khi lệnh làm bạn vượt hạn mức. Nếu vai của bạn được vay, theo dõi thanh "Vốn trên tổng vị thế": tụt dưới vạch đỏ là bị gọi ký quỹ và buộc bán.'],
+    ['Đóng phiên', 'Bấm nút Khớp lệnh (hoặc Không giao dịch) để chốt phiên. Đồng hồ đếm ngược; hết giờ, phiên tự đóng với những lệnh đã đặt. Sau mỗi phiên bạn xem lãi lỗ và ai đã nói đúng. Gặp từ khó có gạch chân (như ký quỹ, bán khống), bấm vào để xem giải thích bằng tranh.'],
   ];
+  // v1.13: hướng dẫn theo vai: Nhà đầu tư cá nhân có mục tiêu thắng thị trường và không có hạn mức
+  const TUT_RETAIL = [
+    ['Mục tiêu', 'Bạn cầm tài khoản hưu trí 200 Nghìn USD qua 12 phiên. Giữa hai phiên, thị trường tự chạy theo giá lịch sử thật. Mục tiêu: thắng thị trường, tức là lãi nhiều hơn hoặc lỗ ít hơn người chỉ mua và giữ quỹ chỉ số. Làm được thì mở vai tiếp theo.'],
+    TUT0[1], TUT0[2],
+    ['Rủi ro', 'Vai này không có hạn mức tỷ trọng: bạn tự phân bổ. Bạn được vay ký quỹ tối đa 1,5 lần vốn; theo dõi thanh "Vốn trên tổng vị thế": tụt dưới vạch đỏ là bị gọi ký quỹ và buộc bán ở giá xấu.'],
+    TUT0[4],
+  ];
+  let TUT = TUT0;
   const tutOpen = (store, w) => w.step !== 'end' && ((w.step === 'trade' && w.t === 0 && !(store.settings && store.settings.tutWall)) || typeof tutStep === 'number');
   let tutStep = null;
   function vTut(store, h) {
+    TUT = store.wall && store.wall.role === 'retail' ? TUT_RETAIL : TUT0;
     const i = Math.max(0, Math.min(TUT.length - 1, tutStep == null ? 0 : tutStep)), [t, x] = TUT[i];
     return `<div class="tutback" role="dialog" aria-modal="true" aria-labelledby="tut-h"><div class="tut paper">
       <small class="muted">Hướng dẫn · ${i + 1}/${TUT.length}</small>
@@ -802,8 +863,9 @@
       label: `Giả định · ${NAME}${w.step === 'end' ? ' · ' + REAL_NAME : ''}` + (w.role && w.step !== 'intro' ? ' · ' + R_(w).name : ''), date: w.step === 'end' ? DATES[t] : TM.mask(DATES[t]),
       sess: w.step === 'trade' || w.step === 'after' ? `Phiên ${Math.min(w.t + (w.step === 'after' ? 0 : 1), N)}/${N}` : '',
       panic, diff: w.diff || 'normal', siren: w.step === 'trade' ? (sigOf(w, w.t) || {}).dir || null : undefined, live: w.step === 'trade' && !w.bust && !tutOpen(store, w), key: 'wall:' + (w.role || '') + ':' + w.step + ':' + w.t, commit: 'Zcommit', clear: 'Zclear',
-      open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(S.title), move: t ? `S&P 500 ${nf(PX.spx[t], 2)} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `S&P 500 ${nf(PX.spx[0], 2)}`, up: m >= 0, chg: m } : null,
+      open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(S.title), move: t ? `S&P 500 ${nf(PX.spx[t], 2)} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `S&P 500 ${nf(PX.spx[0], 2)}`, up: m >= 0, chg: m, shock: !!shockOf(w) } : null,
       equity: w.step === 'intro' ? '' : money(equity(w)),
+      strip: w.step === 'trade' && MD() ? (() => { const spec = MS(w), oc = Object.values(w.ord).reduce((s2, v) => s2 + (v || 0), 0), Eq = equity(w); return MD().strip(spec, { ret: (Eq + w.paid) / w.S - 1, bench: PX.spx[w.t] / PX.spx[0] - 1, items: MD().meters(spec, posNow(w, true), w.cash - oc, Eq), off: !mandOn(w.t), after: oc !== 0 || Object.keys(w.ord).length > 0 }); })() : '',
       after: w.step === 'after' && w.last ? { rel: (equity(w) - w.last.E0) / Math.max(1e-9, Math.abs(w.last.E0)), ev: w.last.ev.map((x) => x.k) } : null,
       end: w.step === 'end' ? { win: !w.bust && starsOf(w).n >= 2 } : null,
     };

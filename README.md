@@ -1,14 +1,14 @@
-# Planora · Cỗ máy thời gian tài chính (v1.12)
+# Planora · Cỗ máy thời gian tài chính (v1.13)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
 ## Ba chuyến đi
 
-- **I · Mùa hè tiền rẻ**: bốn vai (nhà đầu tư cá nhân, quỹ hưu trí, quỹ phòng hộ, bàn tự doanh ngân hàng đầu tư), 12 phiên, đơn vị USD. Vai sau mở khi vai trước đạt lãi từ 30%. Có hướng dẫn chơi cơ bản ở lần đầu.
+- **I · Mùa hè tiền rẻ**: bốn vai (nhà đầu tư cá nhân, quỹ hưu trí, quỹ phòng hộ, bàn tự doanh ngân hàng đầu tư), 12 phiên, đơn vị USD. Nhà đầu tư cá nhân có mục tiêu thắng thị trường và không có hạn mức; thắng thị trường thì mở vai quỹ hưu trí. Các vai quỹ có mục tiêu lãi 30% và hạn mức; vai sau mở khi vai trước đạt lãi từ 30%. Có hướng dẫn chơi cơ bản ở lần đầu.
 - **II · Nhịp bảy phần trăm**: 9 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
 - **III · Trời quang mây tạnh**: 8 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
 
-Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo rủi ro, tin tức và lời đồn, đồng hồ phiên (30 giây, 60 giây, 90 giây, 2 phút hoặc không giới hạn; chọn ở màn giới thiệu hoặc trong Cài đặt) và chấm sao ở cuối.
+Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo rủi ro, tin tức và 2 lời đồn mỗi phiên, đồng hồ phiên (30 giây, 60 giây, 90 giây, 2 phút hoặc không giới hạn; chọn ở màn giới thiệu hoặc trong Cài đặt) và chấm sao ở cuối.
 
 ## Trên điện thoại (v1.9)
 
@@ -30,6 +30,17 @@ Trang chính giữ nguyên. Trong màn chơi, mỗi ô là một khung truyện 
 
 Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến cố lớn nhất: vài khung tranh rồi trang "Chuyện gì vừa xảy ra?" với biến động giá thật của màn và ảnh hưởng tới tài khoản người chơi. Ngày trong cut scene đi qua `timemask.js`, tên riêng đi qua `anon.js`, nên không lộ thời kỳ trước màn kết quả. Màn kết quả của phiên đó có nút xem lại.
 
+## Cải tiến theo feedback người chơi (v1.13)
+
+- **Bớt chữ**: mỗi phiên chỉ còn 2 lời đồn (chương I trước đây có 3, độ khó Khủng hoảng còn thêm 2 lời đồn nhiễu). Độ khó Khủng hoảng giờ khác ở diễn biến: thị trường mỏng hơn (lệnh lệch giá nhiều hơn, chương II–III trượt giá 0,5%), 2 phiên sốc thanh khoản được báo trước (lệnh khớp lệch 4%), chỉ báo rủi ro kém tin cậy hơn, đồng hồ tối đa 30 giây.
+- **Hạn mức dễ theo dõi**: thanh "Hạn mức" luôn hiện ở thanh trên cùng khi đặt lệnh, mỗi chỉ tiêu có màu xanh / vàng / đỏ. Ô Rủi ro có thước đo từng hạn mức. Bảng đặt lệnh báo trước khi bấm, ví dụ "Lệnh này sẽ đẩy Vàng lên 24% tài sản, vượt hạn mức 20%". Điều lệ quỹ ở chương II và III rút gọn còn 3 dòng, phần còn lại trong "Xem đầy đủ".
+- **Nhà đầu tư cá nhân**: mục tiêu đổi từ lãi 30% thành thắng thị trường (kết quả cuối tốt hơn mua và giữ S&P 500), bỏ hạn mức tỷ trọng. Ba sao của vai này: thắng thị trường, giữ được vốn, không bị gọi ký quỹ.
+- **Thuật ngữ minh họa (tuỳ chọn)**: từ khó như ký quỹ, bán khống, đòn bẩy, hạn mức, trái phiếu được gạch chân. Bấm vào mở thẻ truyện tranh 4 khung kèm thanh kéo để thử con số. Màn giới thiệu có hàng chip "Từ khó trong màn".
+- **Bối cảnh rõ hơn**: màn giới thiệu có sơ đồ thị trường (bối cảnh, từng mã thuộc nhóm nào, vì sao có mặt). Màn kết quả có bảng "Các mã trong màn là ai?" với tên thật và biến động cả màn.
+- **Điện thoại**: chỉ báo rủi ro hiện đủ chữ; chữ trên trang chính (Chuyến đi, tên màn, nút Khởi hành) to và rõ hơn, "Khởi hành" thành nút; lần đầu vào game có gợi ý bấm vào đâu, thẻ Đặt lệnh có gợi ý "Bấm vào đây để mua bán".
+- **Phân tích hành vi**: cuối mỗi chương có bảng khẩu vị rủi ro (Thận trọng / Cân bằng / Mạo hiểm) dựa trên tỷ trọng tài sản rủi ro, mức tập trung, đòn bẩy, tần suất giao dịch và phản ứng khi thị trường giảm.
+- Mã mới: `public/js/learn.js` (thuật ngữ, sơ đồ thị trường), `public/js/profile.js` (phân tích hành vi); `public/js/mandate.js` có thước đo, thanh hạn mức và cảnh báo.
+
 ## Cấu trúc repo
 
 ```
@@ -40,6 +51,8 @@ public/                 toàn bộ game (đây là thư mục được deploy)
   css/comic.css         lớp truyện tranh đêm cho các màn chơi (trang chính không dùng)
   js/                   mã game (script thường, không cần build)
   js/comic.js           popup dạng khung truyện, cut scene biến cố và trang tóm tắt
+  js/learn.js           thuật ngữ minh họa, sơ đồ thị trường (v1.13)
+  js/profile.js         phân tích hành vi, khẩu vị rủi ro (v1.13)
   js/data/              dữ liệu giá lịch sử đã dựng sẵn
   js/lib/hero3d.js      ảnh bìa 3D (three.js đóng gói sẵn)
   audio/bgm.mp3         nhạc nền
@@ -84,8 +97,8 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 
 ## Tài khoản quản trị
 
-- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.12" để mở ô đăng nhập.
-- Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt lãi 30%. Đăng xuất trong Cài đặt.
+- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.13" để mở ô đăng nhập.
+- Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt điều kiện mở vai. Đăng xuất trong Cài đặt.
 - Mật khẩu không nằm dạng chữ trong mã, chỉ có mã băm SHA-256. Vì game chạy hoàn toàn trên trình duyệt, đây là cổng chặn người chơi thường, không phải bảo mật máy chủ: người rành kỹ thuật vẫn có thể tự bật quyền trong trình duyệt của chính họ, và quyền này chỉ có tác dụng trên máy đó.
 
 ## Nguồn dữ liệu và bản quyền

@@ -4,7 +4,9 @@
  * Cơ chế lệnh (giữ như v1.4): lệnh khớp ở giá đầu phiên, rồi mới áp biến động của giai đoạn; tiền bán về ngay.
  * Hạn mức được kiểm sau khi khớp, theo giá phiên đó, từ phiên 2 trở đi; vi phạm thì trừ phí vi phạm.
  * cfg: { id, P (tiền tố thao tác), key, resKey, label, start, steps, assets, px, dates, bench, benchName,
- *        src, sess, desk, deskp, mandate, intro, endNote, verdicts, noise, real }
+ *        src, sess, desk, deskp, mandate, intro, endNote, verdicts, noise, real, map }
+ * v1.13: điều lệ rút gọn 3 dòng, sơ đồ thị trường ở màn giới thiệu và màn kết quả, thanh hạn mức, cảnh báo hạn mức
+ *        trong bảng đặt lệnh, bảng phân tích hành vi; độ khó Khủng hoảng: lệnh trượt giá 0,5% và 2 phiên sốc (lệch 4%).
  */
 (function () {
   const G = (window.PLANORA = window.PLANORA || {});
@@ -35,6 +37,10 @@
       return SR() ? SR().shuffle(w, t, base.concat(ex)) : base;
     };
     const sigOf = (w, t) => (SR() ? SR().signal(w, PX[B], t) : null);
+    // v1.13: Khủng hoảng: thị trường mỏng (trượt giá THIN), phiên sốc trượt thêm SHOCK
+    const shockOf = (w, t) => (SR() && SR().shockAt && SR().shockAt(w, t == null ? w.t : t, N) ? SR().SHOCK : 0);
+    const slipOf = (w, t) => (w.diff === 'crisis' && SR() ? (SR().THIN || 0) : 0) + shockOf(w, t);
+    const risky = (a) => a !== 'gold' && !A[a].bond;
 
     function blank() { return { v: V, step: 'intro', t: 0, cash: START, units: {}, ord: {}, hist: [START], err: [], last: null, nOrd: 0, strikes: 0, mfees: 0 }; }
     const val = (w, a, t) => (w.units[a] || 0) * PX[a][t == null ? w.t : t];
@@ -63,13 +69,14 @@
     function commit(w) {
       const c = check(w);
       if (c.err.length) { w.err = c.err; return false; }
-      const E0 = equity(w), t0 = w.t;
-      let n = 0;
+      const E0 = equity(w), t0 = w.t, sl = slipOf(w, t0);
+      let n = 0, buyR = 0, sellR = 0;
       for (const x of ASSETS) {
         const d = w.ord[x.id] || 0, p = PX[x.id][w.t];
         if (!d) continue; n++;
-        if (d < 0 && -d >= val(w, x.id) - 0.5) { w.cash += val(w, x.id) * (1 - (fee(x.id) || FEE_SELL)); w.units[x.id] = 0; continue; }
-        w.units[x.id] = (w.units[x.id] || 0) + d / p;
+        if (risky(x.id)) { if (d > 0) buyR += d; else sellR -= d; }
+        if (d < 0 && -d >= val(w, x.id) - 0.5) { w.cash += val(w, x.id) * (1 - (fee(x.id) || FEE_SELL)) * (1 - sl); w.units[x.id] = 0; continue; }
+        w.units[x.id] = (w.units[x.id] || 0) + d / (p * (1 + Math.sign(d) * sl));
         w.cash -= d > 0 ? d * (1 + (fee(x.id) || FEE_BUY)) : d * (1 - (fee(x.id) || FEE_SELL));
       }
       const Ea = equity(w);
@@ -79,11 +86,16 @@
         if (br.length) { mfee = MD().fee(br, Ea); chargeFee(w, mfee); w.strikes = (w.strikes || 0) + 1; w.mfees = (w.mfees || 0) + mfee; }
       }
       const v0 = posOf(w);
+      // v1.13: ghi hành vi của phiên cho bảng phân tích khẩu vị rủi ro
+      if (G.profile) {
+        const Eb = Math.max(Ea, 1e-9);
+        (w.bx = w.bx || []).push(G.profile.rec({ risk: ASSETS.reduce((s2, x) => s2 + (risky(x.id) ? v0[x.id] : 0), 0) / Eb, top: Math.max(0, ...ASSETS.map((x) => v0[x.id])) / Eb, lev: 1, n, mk: t0 ? PX[B][t0] / PX[B][t0 - 1] - 1 : 0, buyR: buyR / Eb, sellR: sellR / Eb }));
+      }
       w.nOrd += n;
       w.t++;
       const pnl = ASSETS.filter((x) => v0[x.id] > 0.01).map((x) => ({ a: x.id, v0: v0[x.id], d: val(w, x.id) - v0[x.id] }));
       const rum = deskOf(w, t0).map(([k, tx, f]) => Object.assign({ k, tx }, f(t0)));
-      w.last = { t: t0, E0, Ea, fees: E0 - Ea, pnl, rum, n, br: br.map((x) => x.text), mfee };
+      w.last = { t: t0, E0, Ea, fees: E0 - Ea, pnl, rum, n, br: br.map((x) => x.text), mfee, shock: shockOf(w, t0) };
       w.hist.push(equity(w));
       w.ord = {}; w.err = []; w.step = 'after';
       return true;
@@ -107,7 +119,7 @@
     function finish(store, w) {
       if (w.done) return; w.done = true;
       const R = result(w), prev = store[cfg.resKey] && store[cfg.resKey].v === V ? store[cfg.resKey] : null;
-      const r = { v: V, diff: w.diff || 'normal', E: R.E, ret: R.ret, bench: R.bench, stars: R.st.n, n: w.nOrd, verdict: R.v[0], plays: (prev ? prev.plays : 0) + 1 };
+      const r = { v: V, diff: w.diff || 'normal', E: R.E, ret: R.ret, bench: R.bench, stars: R.st.n, n: w.nOrd, verdict: R.v[0], plays: (prev ? prev.plays : 0) + 1, prof: G.profile && w.bx ? G.profile.type(w.bx) : null };
       if (!prev || r.stars > (prev.stars || 0) || (r.stars === (prev.stars || 0) && r.ret >= prev.ret)) store[cfg.resKey] = r; else prev.plays = r.plays;
     }
 
@@ -128,8 +140,10 @@
         <div data-pg="1"><span class="tag hist">Hành trình thời gian</span>
         <h2 id="h" tabindex="-1" style="margin-top:8px">${h.esc(I.title)}</h2>
         <p class="lead">${h.esc(I.lead)}</p>
-        <div class="wchips">${I.chips.map((c) => `<i>${h.esc(c)}</i>`).join('')}<i>Phí mua 0,15% · bán 0,25%</i></div></div>
-        <div data-pg="2">${MD() ? `<div class="mand intro"><div class="mrow"><span>Nhiệm vụ</span><b>Lãi ${p1(MS.target)} tới ${h.esc(DATES[N])}</b></div><div class="mrow"><span>Điều lệ quỹ</span><small>${h.esc(MD().rulesText(MS).join(' · '))}</small></div><small class="muted">Hạn mức áp dụng từ phiên 2. Mỗi phiên đóng cửa khi danh mục vượt hạn mức, quỹ mất ${nf(MD().FEE * 100, 1)}% tài sản cộng ${nf(MD().EXCESS * 100, 0)}% giá trị phần vượt hạn mức tỷ trọng; vượt trần tiền mặt chỉ mất ${nf(MD().FEE * 100, 1)}%. Ba sao: đạt mục tiêu, thắng ${h.esc(cfg.benchName)}, tuân thủ hạn mức.</small></div>` : ''}
+        <div class="wchips">${I.chips.map((c) => `<i>${h.esc(c)}</i>`).join('')}<i>Phí mua 0,15% · bán 0,25%</i></div>
+        ${cfg.map && G.learn ? G.learn.map({ ctx: cfg.map.ctx, groups: cfg.map.groups, assets: ASSETS }, h) : ''}</div>
+        <div data-pg="2">${MD() ? MD().introBox(MS, DATES[N], cfg.benchName, h) : ''}
+        ${G.learn ? G.learn.chips(['han-muc', 'etf', 'thanh-khoan', 'trai-phieu'].filter((k) => k !== 'trai-phieu' || ASSETS.some((x) => x.bond)), h) : ''}
         ${r ? `<p class="wbest">Kỷ lục của bạn: ${starTxt(r.stars || 0)} · ${money(r.E)} (${p1(r.ret)}) · ${h.esc(r.verdict)} · đã chơi ${nf(r.plays)} lần</p>` : ''}</div>
         <div data-pg="3">${SR() ? SR().diffPick(store, h) : ''}${G.pacePick ? G.pacePick(store, h) : ''}
         <p class="small muted">${h.esc(cfg.real ? 'Giá là giá lịch sử thật (Yahoo Finance, HOSE). Tin là sự kiện có thật. Tài khoản và lời đồn là hư cấu.' : 'Chưa có tệp dữ liệu thật.')}</p>
@@ -162,7 +176,10 @@
       const stk = ASSETS.filter((x) => !SAFE(x)).map(rowOf).join(''), safe = ASSETS.filter(SAFE), bnd = safe.map(rowOf).join('');
       const nOrd = Object.values(w.ord).filter(Boolean).length;
       const errs = w.err && w.err.length ? `<div class="note warn" role="alert">${w.err.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : '';
-      const mand = MD() ? (mandOn(w.t) ? MD().panel(MS, { ret: E / START - 1, breaches: pv.br, strikes: w.strikes || 0, E, money }, h) : `<div class="mand"><div class="mrow"><span>Mục tiêu</span><b>${p1(MS.target)} tới ${h.esc(DATES[N])}</b></div><small class="mok">Phiên làm quen: hạn mức áp dụng từ phiên 2${pv.br.length ? `. Nếu là phiên 2, danh mục này sẽ vi phạm: ${h.esc(pv.br.map((x) => x.text).join('; '))}` : ''}.</small></div>`) : '';
+      const items = MD() ? MD().meters(MS, posOf(w, w.ord), pv.c.cash, E) : [];
+      const mand = MD() ? (mandOn(w.t) ? MD().panel(MS, { ret: E / START - 1, breaches: pv.br, strikes: w.strikes || 0, E, money, items }, h) : MD().panel(MS, { ret: E / START - 1, breaches: [], strikes: 0, E, money, items }, h).replace('<small class="mok">Danh mục sau lệnh nằm trong hạn mức.</small>', `<small class="mok">Phiên làm quen: hạn mức áp dụng từ phiên 2${pv.br.length ? `. Nếu là phiên 2, danh mục này sẽ vi phạm: ${h.esc(pv.br.map((x) => x.text).join('; '))}` : ''}.</small>`)) : '';
+      const shk = shockOf(w);
+      const shockNote = shk ? `<div class="note warn shock" role="alert"><b>⚡ Phiên sốc thanh khoản.</b> Người mua và người bán rút khỏi thị trường. Lệnh phiên này khớp lệch ${nf(shk * 100)}% so với bảng giá (mua đắt hơn, bán rẻ hơn). Đứng yên cũng là một lựa chọn.</div>` : '';
       // v1.11: băng chỉ số chạy và bảng giá kiểu Phố Wall
       const bfmt = (v) => pxf(null, v);
       const brows = ASSETS.map((x) => (G.boardRow ? G.boardRow(x, PX[x.id], w.t, bfmt) : null)).filter(Boolean);
@@ -180,6 +197,7 @@
             <h3 class="lh">Tin tức</h3>
             <div class="tick"><b>Phiên ${w.t + 1}/${N}</b><span>${h.esc(DATES[w.t])} · phiên sau: ${h.esc(DATES[w.t + 1])}</span></div>
             <h2 id="h" tabindex="-1" style="margin:6px 0">${h.esc(S.title)}</h2>
+            ${shockNote}
             ${newsList(S.news, h)}
           </section>
           <section class="paper sc wcol lbox ldesk" data-pane="news">
@@ -189,6 +207,7 @@
         </div>
         <div class="lmain">
           ${board}
+          ${shk ? `<div data-pane="ord">${shockNote}</div>` : ''}
           <div class="lord">
             <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">Cổ phiếu <small>bấm vào tài sản để xem biểu đồ và đặt lệnh</small></h3><div class="wb">${stk}</div></section>
             <section class="paper sc wcol lbox" data-pane="ord"><h3 class="lh">${safe.some((x) => x.bond) ? 'Trái phiếu và vàng' : 'Vàng'} <small>tài sản trú ẩn</small></h3><div class="wb">${bnd}</div></section>
@@ -201,10 +220,14 @@
       const st = G.ui && G.ui.state.tk; if (!st || !A[st.a] || !G.ticket) return '';
       const x = A[st.a], a = x.id, s = PX[a].slice(0, w.t + 1), d = w.ord[a] || 0, v = val(w, a), f = fee(a) || FEE_BUY;
       const maxBuy = Math.max(0, Math.floor(((pv.c.cash + Math.max(d, 0) * (1 + f)) / (1 + f)) * 100) / 100);
-      return G.ticket({ P, a, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => pxf(a, q), money, amtFmt: money,
+      // v1.13: cảnh báo hạn mức ngay trong bảng đặt lệnh (lệnh mới thay lệnh đang chờ của mã này)
+      const cap = MD() ? MD().capOf(MS, a) : null, E = equity(w);
+      const lim = MD() && MD().hasCaps(MS) ? { name: x.name, cap: cap == null ? null : cap, cur: v, oth: 0, E, gross: false, cash: pv.c.cash + d, ccap: MS.cash, on: mandOn(w.t) } : null;
+      const sl = slipOf(w);
+      return G.ticket({ P, a, lim, tk: x.tk, name: x.name, sub: x.sub, color: x.color, series: s, fmt: (q) => pxf(a, q), money, amtFmt: money,
         p: s[w.t], prev: w.t ? s[w.t - 1] : null, p0: s[0], hi: Math.max(...s), lo: Math.min(...s), held: v > 0.5 ? money(v) : '—', d,
         maxBuy, maxSell: Math.floor(v * 100) / 100, steps: STEPS, inU: 'triệu đồng', d0: DATES[0], d1: DATES[w.t],
-        note: `Phí ${nf(f * 100, 2)}% khi mua.` }, h);
+        note: `${sl ? `${shockOf(w) ? '⚡ Phiên sốc: ' : 'Thị trường mỏng: '}lệnh khớp lệch ${nf(sl * 100, 1)}% so với giá trên bảng. ` : ''}Phí ${nf(f * 100, 2)}% khi mua.` }, h);
     }
     const fold = (k, t, body) => (G.fold ? G.fold(k, t, body) : `<h3 style="margin:12px 0 4px">${t}</h3>${body}`);
     function vAfter(store, w, h) {
@@ -219,6 +242,7 @@
           <div class="tick"><b>Đóng phiên ${t0 + 1}/${N}</b><span>${h.esc(DATES[t0])} → ${h.esc(DATES[w.t])}</span></div>
           <div class="bigd ${cls(dE)}"><small>Tài khoản giai đoạn này</small><b>${dE >= 0 ? '+' : '−'}${money(Math.abs(dE))}</b><span>${money(E1)} · ${p1(E1 / START - 1)} từ đầu · mục tiêu ${p1(MS.target)}</span></div>
           ${(() => { const j = SR() && SR().judge(sigOf(w, t0)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
+          ${L.shock ? `<p class="small sin">⚡ Phiên sốc thanh khoản: các lệnh của bạn khớp lệch ${nf(L.shock * 100)}% so với bảng giá.</p>` : ''}
           ${brk}
           ${L.fees > 0.05 ? `<p class="small muted">Phí và thuế giao dịch: ${money(L.fees)}.</p>` : ''}
           ${fold('pnl', 'Lãi/lỗ từng tài sản', pnl)}
@@ -243,7 +267,9 @@
         <svg class="tchart" viewBox="-6 -4 372 124" preserveAspectRatio="none" aria-label="Tài khoản của bạn so với ${h.esc(cfg.benchName)}"><polyline points="${line(idx)}" class="ci"/><polyline points="${line(mine)}" class="cm"/></svg>
         <p class="small"><span class="lg cm"></span> Tài khoản của bạn &nbsp; <span class="lg ci"></span> ${h.esc(cfg.benchName)}</p>
         <div class="wbadges">${w.diff === 'crisis' ? '<i class="dcr">Độ khó Khủng hoảng</i>' : ''}<i>${nf(w.nOrd)} lệnh</i>${w.strikes ? `<i>Vi phạm hạn mức ${nf(w.strikes)} phiên · phí ${money(w.mfees || 0)}</i>` : ''}${r ? `<i>Kỷ lục: ${starTxt(r.stars || 0)} ${money(r.E)} (${p1(r.ret)})</i>` : ''}</div>
+        ${G.profile && w.bx && w.bx.length ? G.profile.html(w.bx, h, { lev: false, short: false }) : ''}
         ${cfg.reveal ? `<div class="reveal"><small>Bạn vừa đi qua</small><b>${h.esc(cfg.realName || '')}</b><span>${h.esc(cfg.reveal)}</span></div>` : ''}
+        ${G.learn ? G.learn.reveal(ASSETS.map((x) => ({ tk: x.tk, name: x.name, real: x.real, color: x.color, ret: PX[x.id][N] / PX[x.id][0] - 1 })), DATES[0], DATES[N], h) : ''}
         <p class="small muted">${h.esc(cfg.endNote)}</p>
         <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="${P}reset">Chơi lại</button></div>
       </div>`;
@@ -258,6 +284,7 @@
       for (const o of [w.units, w.ord]) for (const [k, v] of Object.entries(o)) if (!A[k] || !num(v)) return false;
       if (w.step === 'after' && (!w.last || !Number.isInteger(w.last.t) || !Array.isArray(w.last.rum) || !Array.isArray(w.last.pnl))) return false;
       for (const k of ['nOrd', 'strikes', 'mfees']) if (w[k] != null && !num(w[k])) return false;
+      if (w.bx != null && !(Array.isArray(w.bx) && w.bx.every((x) => x && typeof x === 'object'))) return false;
       return true;
     }
     const W = (store) => (valid(store[cfg.key]) ? store[cfg.key] : (store[cfg.key] = blank()));
@@ -290,8 +317,9 @@
       return {
         label: w.step === 'end' ? `${cfg.kicker || 'Hành trình thời gian'} · ${NAME} · ${cfg.realName || ''}` : `${cfg.kicker || 'Hành trình thời gian'} · ${NAME}`, date: w.step === 'end' ? DATES[t] : TM.mask(DATES[t]), sess: w.step === 'trade' || w.step === 'after' ? `Phiên ${Math.min(w.t + (w.step === 'after' ? 0 : 1), N)}/${N}` : '',
         panic: w.step === 'intro' ? 0.12 : panic, diff: w.diff || 'normal', siren: w.step === 'trade' ? (sigOf(w, w.t) || {}).dir || null : undefined, live: w.step === 'trade', key: cfg.id + ':' + w.step + ':' + w.t, commit: P + 'commit', clear: P + 'clear',
-        open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(SESS[w.t].title), move: t ? `${cfg.benchName} ${pxf(B, S[t])} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `${cfg.benchName} ${pxf(B, S[0])}`, up: m >= 0, chg: m } : null,
+        open: w.step === 'trade' ? { kicker: TM.mask(`Phiên ${w.t + 1}/${N} · ${DATES[w.t]}`), title: TM.mask(SESS[w.t].title), move: t ? `${cfg.benchName} ${pxf(B, S[t])} ${m >= 0 ? '▲' : '▼'}${nf(Math.abs(m) * 100, 1)}%` : `${cfg.benchName} ${pxf(B, S[0])}`, up: m >= 0, chg: m, shock: !!shockOf(w) } : null,
         equity: w.step === 'intro' ? '' : money(equity(w)),
+        strip: w.step === 'trade' && MD() ? (() => { const pv = preview(w), E = equity(w); return MD().strip(MS, { ret: E / START - 1, bench: PX[B][w.t] / PX[B][0] - 1, items: MD().meters(MS, posOf(w, w.ord), pv.c.cash, E), off: !mandOn(w.t), after: Object.keys(w.ord).length > 0 }); })() : '',
         after: w.step === 'after' && w.last ? { rel: (equity(w) - w.last.E0) / w.last.E0, ev: w.last.br && w.last.br.length ? ['cut'] : [] } : null,
         end: R ? { win: R.st.n >= 2 } : null,
       };

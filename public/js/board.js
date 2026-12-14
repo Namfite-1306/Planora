@@ -1,4 +1,4 @@
-/* Planora · board.js · Bảng giá kiểu sàn Phố Wall và băng chỉ số chạy (v1.11)
+/* Planora · board.js · Bảng giá kiểu sàn Phố Wall và băng chỉ số chạy (v1.11; v1.13: cảnh báo hạn mức trong bảng đặt lệnh, o.lim)
  * G.priceBoard(o, h) trả về HTML một bảng điện: nền đen, chữ số kiểu đèn LED, ▲▼ xanh/đỏ, băng chữ chạy.
  * o = { sess: 'Phiên 4/9', when: 'ngày 28, tháng thứ 4', rows: [{ tk, name, color, p, prev, p0, hi, lo, fmt }] }
  *   p: giá phiên này · prev: giá phiên trước (null ở phiên đầu) · p0: giá đầu màn · hi/lo: cao/thấp từ đầu màn
@@ -109,6 +109,11 @@
         <label class="tk-lb" for="tkIn">Số tiền muốn ${esc(sideName)} <small>tối đa ${af(max)}</small></label>
         <div class="tk-amt"><button class="btn ghost" data-act="tkAmt" data-v="${r2(Math.max(0, amt - s1))}" aria-label="Bớt ${af(s1)}" ${amt <= 0 ? 'disabled' : ''}>−</button><span class="tk-iw"><input id="tkIn" class="tk-in" type="number" inputmode="decimal" min="0" max="${r2(max * K)}" step="${r2(s1 * K)}" value="${r2(amt * K)}" data-tkin="1" data-max="${max}" data-k="${K}"><small>${esc(o.inU || '')}</small></span><button class="btn ghost" data-act="tkAmt" data-v="${r2(Math.min(max, amt + s1))}" aria-label="Thêm ${af(s1)}" ${amt >= max ? 'disabled' : ''}>+</button></div>
         <div class="chips tk-q">${chip(s1, nf(r2(Math.min(s1, max) * K), 0))}${chip(s2, nf(r2(Math.min(s2, max) * K), 0))}${chip(max * 0.25, '25%')}${chip(max * 0.5, '50%')}${chip(max, 'Tối đa')}</div>
+        ${(() => { // v1.13: cảnh báo hạn mức trước khi bấm đặt lệnh; app.js cập nhật lại khi gõ số tiền
+          if (!o.lim || !G.mandate) return '';
+          const wn = G.mandate.warnFor(o.lim, side === 'buy' ? amt : -amt);
+          return `<p class="tk-warn${wn ? ' ' + wn.lvl : ''}" data-lim="${esc(JSON.stringify(o.lim))}" role="status"${wn ? '' : ' hidden'}>${wn ? esc(wn.t) : ''}</p>`;
+        })()}
         ${o.note ? `<p class="small muted tk-note">${esc(o.note)}</p>` : ''}
         <div class="tk-go">${o.d ? `<button class="btn ghost" data-act="${o.P}set" data-a="${esc(o.a)}" data-v="0">Huỷ lệnh chờ</button>` : ''}<button class="btn primary ${side}" data-act="${o.P}set" data-a="${esc(o.a)}" data-v="${side === 'buy' ? amt : -amt}" ${ok ? '' : 'disabled'}>Đặt lệnh ${esc(sideName)}<span class="tk-v"> ${af(amt)}</span></button></div>
         <p class="small muted">Lệnh khớp khi bạn đóng phiên. Đặt lại sẽ thay lệnh đang chờ của mã này.</p>
