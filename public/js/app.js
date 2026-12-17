@@ -154,8 +154,15 @@
   // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
   const firstVisit = () => !store.settings.hintHome && !store.wall && !store.wallRes && !store.trip && !store.tar && !Object.keys(store).some((k) => /Res$/.test(k));
   function homeLevels() {
-    return [['wall', G.scenario, 'Mùa hè tiền rẻ'], ['trip', G.trip, 'Nhịp bảy phần trăm'], ['tar', G.tar, 'Trời quang mây tạnh']]
-      .filter((x) => x[1]).map(([m, g, d]) => ({ m, title: g.name || d, started: !!g.started(store) }));
+    const levels = [['wall', G.scenario, 'Mùa hè tiền rẻ'], ['trip', G.trip, 'Nhịp bảy phần trăm'], ['tar', G.tar, 'Trời quang mây tạnh']]
+      .filter((x) => x[1]).map(([m, g, d]) => {
+        const started = !!g.started(store), state = store[m];
+        const total = g.N || (g.DATES && g.DATES.length - 1) || 12;
+        const current = state ? Math.min(total, Math.max(1, state.t + (state.step === 'after' ? 0 : 1))) : 1;
+        return { m, title: g.name || d, started, progress: started ? 'Đang ở phiên ' + current + '/' + total : '' };
+      });
+    const recommended = levels.find((level) => level.started) || levels[0];
+    return levels.map((level) => ({ ...level, recommended: level === recommended }));
   }
   function vHome() {
     const S = G.scenario, T = G.trip, V = G.tar;
