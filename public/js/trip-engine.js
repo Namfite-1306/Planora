@@ -237,7 +237,7 @@
       const rum = `<ul class="wnews desk reveal">${L.rum.map((r) => `<li>${sav(DESKP[r.k][1], r.k, h)}<div><b>${h.esc(DESKP[r.k][0])}</b> <span class="tag ${r.ok ? 'ok' : 'rumor'}">${r.ok ? 'Đúng' : r.noise ? 'Nhiễu' : 'Sai'}</span><p>“${h.esc(r.tx)}”</p><small>${h.esc(r.why)}</small></div></li>`).join('')}</ul>`;
       const last = w.t >= N;
       const brk = L.br && L.br.length ? `<div class="note warn"><b>Vi phạm hạn mức, mất ${money(L.mfee)} phí vi phạm.</b>${L.br.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : mandOn(t0) && MD() ? '<p class="small mok">Danh mục nằm trong hạn mức.</p>' : '';
-      return `<div class="wall">
+      return `<div class="wall wafter">
         <section class="paper sc wcol">
           <div class="tick"><b>Đóng phiên ${t0 + 1}/${N}</b><span>${h.esc(DATES[t0])} → ${h.esc(DATES[w.t])}</span></div>
           <div class="bigd ${cls(dE)}"><small>Tài khoản giai đoạn này</small><b>${dE >= 0 ? '+' : '−'}${money(Math.abs(dE))}</b><span>${money(E1)} · ${p1(E1 / START - 1)} từ đầu · mục tiêu ${p1(MS.target)}</span></div>

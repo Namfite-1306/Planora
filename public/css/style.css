@@ -1630,3 +1630,24 @@ html[data-lv] .sopt.wrole.on::after { background: var(--lv); }
 @media (max-width: 640px) {
   .pb-t tbody th small { max-width: 120px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
+
+
+/* =====================================================================
+ * v1.15 · Phông hiển thị Chakra Petch
+ * Chakra Petch (hỗ trợ đủ dấu tiếng Việt) cho tên chuyến đi, tiêu đề, nhãn viết hoa và nút:
+ * nét vát góc như bảng điều khiển cỗ máy thời gian và bảng điện. Đoạn văn dài (tin tức, lời đồn,
+ * giải thích) giữ Be Vietnam Pro cho dễ đọc trên điện thoại. Mọi con số giữ IBM Plex Mono.
+ * ===================================================================== */
+:root { --disp: 'Chakra Petch', 'Be Vietnam Pro', system-ui, sans-serif; }
+h1, h2, h3, .lvl, .lvi-in b, .btn, .tag, .lstep { font-family: var(--disp); }
+h2, h3 { letter-spacing: .01em; }
+.lvi-in small, .mk, .sopen small, .sopen em, .cm-cap i, .cm-k, .cm-plab, .wnews:not(.desk) li > div > b, .sc .tick > b, .tick > b { font-family: var(--disp); }
+.btn.buy, .btn.sell { font-family: var(--mono); }
+
+/* v1.15 · Màn đóng phiên (chương II, III): hai cột bằng nhau. Cột trái: tài khoản, lãi/lỗ, bảng điện;
+ * cột phải: lời đồn, nút mở phiên ở đáy cột; hai khung cao bằng nhau. Điện thoại vẫn một cột. */
+@media (min-width: 901px) {
+  .wall.wafter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .wall.wafter > .wcol { display: flex; flex-direction: column; }
+  .wall.wafter > .wcol > .nrow { margin-top: auto !important; padding-top: 12px; }
+}
