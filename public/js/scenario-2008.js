@@ -533,7 +533,7 @@
       ${glossBox(h)}
       ${SR() ? SR().diffPick(store, h) : ''}${G.pacePick ? G.pacePick(store, h) : ''}
       <p class="small muted">Tin tức và giá là thật. Quỹ của bạn và lời đồn trong bàn tin là hư cấu.</p>
-      <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button><button class="btn primary" data-act="Zstart" ${ready ? '' : 'disabled'}>${R ? `Vào vai ${h.esc(R.name)} · ${h.esc(DATES[0])}` : 'Chọn một vai để bắt đầu'}</button></div></div></div>`;
+      <div class="row end"><button class="btn ghost" data-act="go" data-to="home">Về trang chính</button>${ready ? `<button class="btn primary" data-act="Zstart">Vào vai ${h.esc(R.name)} · ${h.esc(DATES[0])}</button>` : `<button class="btn primary only-d" data-act="Zstart" disabled>${R ? `Vào vai ${h.esc(R.name)} · ${h.esc(DATES[0])}` : 'Chọn một vai để bắt đầu'}</button><button class="btn primary only-m" data-act="ipg" data-d="-1">${R ? '← Chọn nơi giữ tiền của quỹ' : '← Chọn một vai để bắt đầu'}</button>`}</div></div></div>`;
   }
 
   function risk(w, h, withOrd) {

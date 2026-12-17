@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.13.1)
+# Planora · Cỗ máy thời gian tài chính (v1.14.0)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -41,6 +41,15 @@ Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến
 - **Phân tích hành vi**: cuối mỗi chương có bảng khẩu vị rủi ro (Thận trọng / Cân bằng / Mạo hiểm) dựa trên tỷ trọng tài sản rủi ro, mức tập trung, đòn bẩy, tần suất giao dịch và phản ứng khi thị trường giảm.
 - **v1.13.1, màn đặt lệnh trên máy tính**: cột trái (Rủi ro, Tin tức, Tin đồn) cao đúng bằng cột phải (bảng giá, ô lệnh, nút đóng phiên). Tin tức và tin đồn dài thì cuộn bên trong khung, có dòng "cuộn để đọc tiếp"; vị trí cuộn được giữ khi đặt lệnh. Điện thoại không đổi.
 - Mã mới: `public/js/learn.js` (thuật ngữ, sơ đồ thị trường), `public/js/profile.js` (phân tích hành vi); `public/js/mandate.js` có thước đo, thanh hạn mức và cảnh báo.
+
+## Tinh chỉnh giao diện điện thoại (v1.14)
+
+- Sửa lỗi trang rộng hơn màn hình khi hiện hướng dẫn chơi lần đầu (khung hướng dẫn bị cắt bên phải, nút "Tiếp" bị che).
+- Nút không ghi cỡ chữ giờ hiện đúng 16px (trước đây khai báo `font` sai nên trình duyệt dùng 13,3px).
+- Màn chọn vai: thẻ đã chọn có nhãn "✓ Đã chọn", vai đang khoá có biểu tượng 🔒. Ở trang cuối, nếu chưa chọn vai, nút chính đưa về trang chọn vai thay vì bị khoá.
+- Trang chính: nút "Khởi hành" trên thẻ chuyến đi to và dễ đọc hơn.
+- Đặt lệnh: tên tài sản xuống dòng thay vì bị cắt, "Vị thế" thẳng hàng ở phiên đầu. Bảng giá: tên tài sản tối đa 2 dòng. Thanh trên cùng không còn cắt "Phiên 1/12".
+- Không còn chữ dưới 12px; chip "Từ khó" cao 44px.
 
 ## Cấu trúc repo
 
@@ -98,7 +107,7 @@ Xong sẽ có địa chỉ dạng `https://planora.<tên-tài-khoản>.workers.d
 
 ## Tài khoản quản trị
 
-- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.13.1" để mở ô đăng nhập.
+- Người chơi không cần tài khoản. Quản trị viên vào **Cài đặt › Giới thiệu**, chạm 5 lần liên tiếp vào dòng "Planora v1.14.0" để mở ô đăng nhập.
 - Quyền quản trị hiện tại: mở mọi vai ở chuyến đi I mà không cần đạt điều kiện mở vai. Đăng xuất trong Cài đặt.
 - Mật khẩu không nằm dạng chữ trong mã, chỉ có mã băm SHA-256. Vì game chạy hoàn toàn trên trình duyệt, đây là cổng chặn người chơi thường, không phải bảo mật máy chủ: người rành kỹ thuật vẫn có thể tự bật quyền trong trình duyệt của chính họ, và quyền này chỉ có tác dụng trên máy đó.
 

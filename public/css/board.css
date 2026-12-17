@@ -90,6 +90,8 @@
 @media (max-width: 900px) {
   .itape { margin: 0 0 8px; border-radius: 8px; }
   .ix { padding: 8px 12px; font-size: 12px; }
+  /* v1.14: một cột trên điện thoại cả khi chưa "live" (lúc hiện hướng dẫn), tránh trang rộng hơn màn hình */
+  .lay, .lord { grid-template-columns: minmax(0, 1fr); }
   html.live .gview .lay { display: block; }
   html.live .gview .lside, html.live .gview .lmain, html.live .gview .lord { display: block; }
   html.live .gview .lbox { margin: 0 0 8px; }

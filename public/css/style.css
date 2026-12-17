@@ -60,7 +60,7 @@ small, .small { font-size: 14px; }
 
 /* ---------- Nút khối ---------- */
 .btn {
-  appearance: none; font: 600 16px/1.2 inherit; font-family: inherit; cursor: pointer;
+  appearance: none; font-family: inherit; font-weight: 600; font-size: 16px; line-height: 1.2; cursor: pointer;
   min-height: 44px; padding: 12px 16px; border: 3px solid var(--line); border-radius: var(--r);
   background: var(--paper); color: var(--ink); box-shadow: inset 0 -4px 0 var(--paper2), 0 3px 0 rgba(0,0,0,.35);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
@@ -1588,3 +1588,45 @@ html.gl-open { overflow: hidden; }
 .mx-t th:last-child, .mx-t td:last-child { text-align: right !important; white-space: nowrap; }
 .mx-t td:last-child b { font-family: var(--mono); }
 @media (max-width: 640px) { .ls-g, .ls-m { min-width: 0; } .ls-h { font-size: 11px; } .mx-t td:nth-child(2) { font-size: 13px; } }
+
+/* =====================================================================
+ * v1.14 · Tinh chỉnh giao diện điện thoại (đối chiếu lại nguyên tắc UX/UI)
+ * - Không cho trang rộng hơn màn hình (hướng dẫn bị cắt bên phải)
+ * - Không còn chữ dưới 12px; vùng chạm tối thiểu 44px
+ * - Thẻ vai: trạng thái "đã chọn" và "đang khoá" rõ ràng
+ * - Dòng đặt lệnh: "Vị thế" thẳng hàng khi chưa có đường giá; tên tài sản xuống dòng thay vì bị cắt
+ * ===================================================================== */
+html { overflow-x: clip; }
+/* chữ tối thiểu 12px */
+.ls-h small, .ls-g small, .ls-m small, .ls-m b i, .pf-gauge span { font-size: 12px; }
+@media (max-width: 640px) { .ls-h { font-size: 12px; } }
+/* chip "Từ khó": vùng chạm 44px */
+.gl-chip { min-height: 44px; font-size: 14px; }
+/* nút chỉ hiện trên điện thoại / máy tính */
+.only-m { display: none !important; }
+@media (max-width: 900px) {
+  .gview[data-ipg] .only-d { display: none !important; }
+  .gview[data-ipg] .only-m { display: inline-flex !important; min-height: 50px; }
+}
+/* thẻ vai: đã chọn = viền nhấn dày + nhãn; đang khoá = biểu tượng khoá */
+.sopt.wrole { position: relative; }
+.sopt.wrole.on { box-shadow: 0 0 0 2px var(--act), 0 0 24px rgba(127,224,224,.18); }
+html[data-lv] .sopt.wrole.on { box-shadow: 0 0 0 2px var(--lv), 0 0 24px rgba(var(--lv-rgb), .18); }
+.sopt.wrole.on::after { content: '✓ Đã chọn'; position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; line-height: 1.5; background: var(--act); color: #04161f; }
+html[data-lv] .sopt.wrole.on::after { background: var(--lv); }
+.sopt.wrole.on > .row b { margin-right: 84px; }
+.sopt.wrole:disabled > .row b::before { content: '🔒\00a0'; content: '🔒\00a0' / ''; font-size: .85em; }
+.sopt.wrole:not(:disabled):not(.on) { cursor: pointer; }
+@media (max-width: 900px) {
+  /* thanh trên cùng: "Phiên 1/12" xuống dòng thay vì bị cắt thành "Phiên …" */
+  html.in-game.live .cb-t small { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+  /* dòng đặt lệnh: tên tài sản tối đa 2 dòng */
+  html.live .gview .wn b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  /* chưa có đường giá (phiên đầu): "Vị thế" bắt đầu từ mép trái, bỏ vạch ngăn lơ lửng */
+  html.live .gview .wo:has(.mspk.none) .wv { grid-column: 1 / 4; padding-left: 16px; border-left: 0; }
+}
+/* bảng giá trên điện thoại: tên tài sản tối đa 2 dòng thay vì bị cắt */
+@media (max-width: 640px) {
+  .pb-t tbody th small { max-width: 120px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
