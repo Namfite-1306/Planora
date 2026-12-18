@@ -206,7 +206,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.14.0">Planora v1.14.0</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.17.2">Planora v1.17.2</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;
@@ -325,8 +325,8 @@
     app.classList.toggle('fresh', fresh);
     const sameK = key === ui.focusKey, sideY = [...app.querySelectorAll('.gview .lside > .lnews, .gview .lside > .ldesk')].map((e) => e.scrollTop); // v1.13.1: giữ vị trí cuộn tin khi vẽ lại cùng phiên
     app.innerHTML = html + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
-    // v1.7e: ảnh bìa 3D (three.js); không có WebGL thì giữ ảnh SVG
-    if (!g && ui.screen !== 'settings' && G.hero3d) { try { G.hero3d.mount(app.querySelector('.hero'), homeLevels()); } catch (e) { /* giữ ảnh SVG */ } }
+    // WebGL chỉ vẽ thẻ; dự phòng HTML trên cùng nền nhiều lớp.
+    if (!g && ui.screen !== 'settings' && G.hero3d) { try { G.hero3d.mount(app.querySelector('.hero'), homeLevels()); } catch (e) { /* giữ thẻ HTML */ } }
     if (G.homeMotion) G.homeMotion.mount(app.querySelector('.home-world'));
     // v1.9: màn kết quả của phiên có biến cố lớn được thêm nút xem lại cut scene
     if (g && M && M.after && G.comic && G.comic.hasCut(ui.screen, M)) { const r = app.querySelector('.gview .row.end'); if (r) r.insertAdjacentHTML('afterbegin', '<button class="btn ghost cm-replay" data-act="comicReplay">↺ Xem lại biến cố</button>'); }

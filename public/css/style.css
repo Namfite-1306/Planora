@@ -932,8 +932,6 @@ html.clock-paused .mbar { display: none !important; }
 @media (max-width: 760px) { .lvls { grid-template-columns: minmax(0, 340px); }
   .hero-tools { position: static; display: flex; justify-content: flex-end; padding: 8px 12px 0; }
   .hero-title { top: 64px; font-size: clamp(36px, 11vw, 56px); letter-spacing: .14em; padding-left: .14em; } }
-@keyframes fcoin { 50% { transform: translateY(-7px); } }
-@keyframes hspin { to { transform: rotate(360deg); } }
 
 /* v1.7e · ảnh bìa 3D */
 .hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -1663,7 +1661,8 @@ body:has(.home) #live { top:0; left:0; }
 .home-artwork .hero { isolation:isolate; background:#071522; }
 .home-artwork .home-backdrop { z-index:0; }
 .home-artwork .hero-3d { z-index:1; }
-.home-artwork .hero-title,.home-artwork .hero-tools { z-index:3; }
+.home-artwork .hero-title { z-index:3; pointer-events:none; }
+.home-artwork .hero-tools { z-index:4; }
 .home-artwork .hero.has-3d::before { display:none; }
 .home-artwork .hero-title { top:24px; }
 .home-artwork .hero-title .wm { width:min(530px,54vw); }
