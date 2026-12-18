@@ -928,7 +928,7 @@ html.clock-paused .mbar { display: none !important; }
 .lvl:focus-visible { outline: none; background: #f0bd45; box-shadow: inset 0 0 0 3px #0b1622; }
 .hero-title { position: absolute; left: 0; right: 0; top: 7%; margin: 0; text-align: center; color: var(--gold); text-transform: uppercase;
   font-size: clamp(44px, 7.4vw, 104px); letter-spacing: .22em; padding-left: .22em; font-weight: 700; line-height: 1; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
-.hero-title:focus { outline: none; }
+.hero-title:focus, .hero-title:focus-visible { outline: none; box-shadow: none; }
 @media (max-width: 760px) { .lvls { grid-template-columns: minmax(0, 340px); }
   .hero-tools { position: static; display: flex; justify-content: flex-end; padding: 8px 12px 0; }
   .hero-title { top: 64px; font-size: clamp(36px, 11vw, 56px); letter-spacing: .14em; padding-left: .14em; } }
@@ -1636,7 +1636,7 @@ body:has(.home) { background:#0b1622; }
 .home .hero-tools .snd { width:44px; padding:10px; }
 .home .hero.has-3d::after { display:none; }
 .home .hero.has-3d::before { background:radial-gradient(ellipse at 50% 43%,transparent 52%,rgba(4,12,20,.4) 100%); }
-@media(max-width:759px) {
+@media(max-width:759px),(max-aspect-ratio:4/5) {
  .home .hero-tools { top:12px; right:16px; }
  .home .hero-title { top:82px; }
  .home .hero-title .wm { width:calc(100% - 40px); max-width:420px; }
@@ -1667,7 +1667,7 @@ body:has(.home) #live { top:0; left:0; }
 .home-artwork .hero-title { top:24px; }
 .home-artwork .hero-title .wm { width:min(530px,54vw); }
 
-@media(max-width:759px) {
+@media(max-width:759px),(max-aspect-ratio:4/5) {
  .home-artwork .hero-title { top:82px; }
  .home-artwork .hero-title .wm { width:calc(100% - 40px); }
  .home-backdrop { transform-origin:52% 43%; }
@@ -1704,7 +1704,7 @@ body:has(.home) #live { top:0; left:0; }
 @keyframes home-traveler-breathe { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(1.012); } }
 @keyframes home-traveler-coat { 0%,100% { transform:skewX(-1deg); } 50% { transform:skewX(2deg); } }
 .home-world-mobile { display:none; }
-@media(max-width:759px) { .home-world-desktop,.home-world .home-world-near { display:none; } .home-world-mobile { display:block; } }
+@media(max-width:759px),(max-aspect-ratio:4/5) { .home-world-desktop,.home-world .home-world-near { display:none; } .home-world-mobile { display:block; } }
 @media(prefers-reduced-motion:reduce) {
  .home-world .home-world-layer { transform:none; }
  .home-world .home-energy,.home-world .home-world-atmosphere { display:none; }
@@ -1718,22 +1718,32 @@ body:has(.home) #live { top:0; left:0; }
 .home .hero { height:100svh; min-height:640px; }
 .home-artwork { position:relative; }
 .home .hero:not(.has-3d) ~ .lvls { position:absolute; left:48px; right:48px; bottom:32px; margin:0 auto; width:auto; max-width:1180px; grid-template-columns:repeat(3,minmax(0,380px)); gap:20px; }
-.home .hero:not(.has-3d) ~ .lvls .lvl { display:grid; grid-template-rows:16px 26px 16px 40px; place-items:center; gap:0; padding:8px 12px; height:auto; min-height:112px; border:1px solid #56717f; border-radius:11px; background:#0b1b29; color:#eef7f8; font-family:'Be Vietnam Pro',sans-serif; font-weight:600; letter-spacing:0; text-transform:none; clip-path:none; box-shadow:none; }
+.home .hero:not(.has-3d) ~ .lvls .lvl { display:grid; grid-template-rows:16px 26px 20px 40px; place-items:center; gap:0; padding:8px 12px; height:auto; min-height:112px; border:1px solid #56717f; border-radius:11px; background:#0b1b29; color:#eef7f8; font-family:'Be Vietnam Pro',sans-serif; font-weight:600; letter-spacing:0; text-transform:none; clip-path:none; box-shadow:none; }
 .home .hero:not(.has-3d) ~ .lvls .lvl[data-recommended=true] { border:2px solid #8ce5db; box-shadow:0 0 12px rgba(114,224,210,.45); }
 .lvl-kicker { font-size:13px; line-height:16px; }
 .lvl-title { font-size:20px; line-height:26px; white-space:nowrap; }
 .lvl-progress { font:400 13px/16px 'Be Vietnam Pro',sans-serif; color:#b8c8d0; }
+.lvl .lvl-progress { letter-spacing:0; opacity:1; }
+/* Keep the progress line's descenders clear of the action pill in the no-WebGL cards. */
+.home .hero:not(.has-3d) ~ .lvls .lvl-progress { align-self:start; }
 .lvl-action { display:flex; align-items:center; justify-content:center; gap:10px; height:40px; width:68%; max-width:230px; border:1px solid #c8e1e5; border-radius:999px; font-size:16px; }
 .lvl-action svg { width:14px; height:14px; }
 .lvl[data-recommended=true] .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
 .home .hero:not(.has-3d) ~ .lvls .lvl:focus-visible { outline:3px solid #eef7f8; outline-offset:3px; }
-@media(max-width:759px) {
+@media(max-width:759px),(max-aspect-ratio:4/5) {
  .home .hero { height:100svh; min-height:640px; }
  .home .hero:not(.has-3d) ~ .lvls { left:16px; right:16px; bottom:24px; grid-template-columns:minmax(0,420px); gap:10px; }
- .home .hero:not(.has-3d) ~ .lvls .lvl { min-height:0; height:calc((100vw - 32px)*.3125); max-height:131px; grid-template-rows:14px 23px 14px 38px; padding:5px 10px; }
+ .home .hero:not(.has-3d) ~ .lvls .lvl { min-height:0; height:calc((100vw - 32px)*.3125); max-height:131px; grid-template-rows:14px 23px 17px 38px; padding:5px 10px; }
  .lvl-kicker { font-size:12px; line-height:14px; } .lvl-title { font-size:18px; line-height:23px; }
  .lvl-progress { font-size:12px; line-height:14px; } .lvl-action { height:38px; }
 }
+
+/* Portrait tablets use the portrait art and stacked cards; short landscape screens keep the cards on screen.
+   A tiny inline preview fills the far layer until the full artwork has loaded. */
+.home-world .home-world-far { background:#0b1b29 url(data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAACQBgCdASowABsAPrVInUmnJCKhMBVdUOAWiWMArDNfZcQggyPcxPfo489Gn7dw04B5EGfxa1nYs5/YnouAAP76XrtLHLuE5tK3iFL2dN19ljAoHVnP/EH6PzK/hCCTxNhs2rkzRTOdbZMYoWPtYOhLD2b+RFqbWaZdgI7WdkblaYgoxpRz84Z3RftrzloJz8kNLufan6+5+VAYgHDZekXp7pCQ3GjSmdIuMVeP/OGCNEIlfyBefpWNIF8NClJgZx+Fm+D2scxRPwjAa9/YG02mM81CKATsxcP8KRW1mQmM85gjo3ZlrCZJr12beQhBsdKDlQ0stIb64FfMf1qmxKrbAA+p8ubXTGFbxFOqImAAAA==) center/cover no-repeat; }
+@media(max-width:759px),(max-aspect-ratio:4/5) { .home-world .home-world-far { background-image:url(data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAADQBwCdASocAD0APrFIm0mnJCIhMBgN+OAWCWMAvsHcAvrjzs+jJgw0RvOo5IWWWNoj9vEox5jhaxZmiIHKav0GA17y7eQdAAD++hHtojpSbgwcCStWlW2Cm/avVPBl3K4LnSOWHCFYOogK/j5f1+H5Lt41vQQbU0J4W4HUfEN7Fzna7XIpPIvLHnwfn/gzXxES6iUWD9Iye/xerLDyr3POu8/uW8swLDZeYZykJnyY6JCF/c441D5999DXBw6/xtk5EiaHQfqxTO/cfQJ7dIBZzUbHkHcfKP94ajXvqy3b5Ay4MHGsz6L5zVLiVtgfBdtRToGoeIxUC2oXB7yMJqTpk6XYQ3uiyzSXNg6tj+IDoplvZc6qRFuTn8AAAA==); } }
+@media(min-width:760px) and (min-aspect-ratio:801/1000) and (max-height:639px) { .home .hero { min-height:360px; } }
+@media(min-width:760px) and (max-aspect-ratio:4/5) { .home-artwork .hero-title { top:36px; } }
 
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/IBMPlexMono-Medium-v1.17.2.woff2') format('woff2'); }
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/IBMPlexMono-Bold-v1.17.2.woff2') format('woff2'); }

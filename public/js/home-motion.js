@@ -10,7 +10,7 @@
     const ctx = canvas && canvas.getContext('2d', { alpha: true });
     if (!hero || !ctx) return { scene, dispose() {} };
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const small = matchMedia('(max-width: 759px)');
+    const small = matchMedia('(max-width:759px), (max-aspect-ratio:4/5)');
     let width = 1, height = 1, ratio = 1, raf = 0, lastFrame = -Infinity;
     let x = 0, y = 0, targetX = 0, targetY = 0, stopped = false;
     const motionAllowed = () => !reduced.matches && !document.documentElement.classList.contains('reduced');
