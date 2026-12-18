@@ -89,7 +89,6 @@
   setInterval(tick, 1000);
 
   /* ---------- Trang chính ---------- */
-  let HERO = '';
   // v1.7g: ảnh dự phòng (máy không có WebGL) theo chủ đề sa mạc thời gian: trời hoàng hôn, thiên bàn tài chính khắc vạch,
   // cổng vòng đồng giữa đồi cát, cột đá hình nến hai bên, lữ khách trên đỉnh đồi. Vẽ bằng SVG, không dùng ảnh ngoài.
   // v1.8 · chữ PLANORA: kim loại bạc viền teal, vệt sáng lướt qua, chữ O là mặt đồng hồ có kim quay
@@ -112,47 +111,7 @@
       <g class="wm-m" style="transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy + 10}" x2="${cx}" y2="${cy - r * 0.8}" stroke="#7fe0e0" stroke-width="3.5" stroke-linecap="round"/></g>
       <circle cx="${cx}" cy="${cy}" r="6" fill="#d9a441"/></svg>`);
   }
-  function heroSvg() {
-    if (HERO) return HERO;
-    const W = 1440, H = 620, CX = 720;
-    let eng = '';
-    [[300, 0.35], [292, 0.2], [236, 0.35], [226, 0.2], [156, 0.4], [70, 0.35]].forEach(([r, o]) => { eng += `<circle cx="${CX}" cy="150" r="${r}" fill="none" stroke="#9fe0d8" stroke-width="1" opacity="${o}"/>`; });
-    for (let i = 0; i < 120; i++) { const a = (i / 120) * Math.PI * 2, r1 = i % 10 ? 288 : 280; eng += `<line x1="${(CX + Math.cos(a) * r1).toFixed(1)}" y1="${(150 + Math.sin(a) * r1).toFixed(1)}" x2="${(CX + Math.cos(a) * 292).toFixed(1)}" y2="${(150 + Math.sin(a) * 292).toFixed(1)}" stroke="#9fe0d8" opacity=".35"/>`; }
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; eng += `<text x="${(CX + Math.cos(a) * 262).toFixed(1)}" y="${(150 + Math.sin(a) * 262 + 5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="300" fill="#9fe0d8" opacity=".55" font-family="Be Vietnam Pro, system-ui, sans-serif">${i * 5}%</text>`; }
-    let rings = '';
-    for (let k = 5; k >= 0; k--) { const r = 120 - k * 12; rings += `<ellipse cx="${CX}" cy="${430 - k * 3}" rx="${r}" ry="${r}" fill="none" stroke="${k ? '#4a5866' : '#8aa0b0'}" stroke-width="${14 - k}" opacity="${1 - k * 0.1}"/>`; }
-    const candle = (x, base, w, h, up) => `<line x1="${x + w / 2}" x2="${x + w / 2}" y1="${base - h - h * 0.3}" y2="${base}" stroke="#2a3a48" stroke-width="3"/><rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${up ? '#2fae6a' : '#c2453a'}"/>`;
-    return (HERO = `<svg class="hero-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1622"/><stop offset=".45" stop-color="#173a52"/><stop offset=".72" stop-color="#2f6f80"/><stop offset="1" stop-color="#1b3a4c"/></linearGradient>
-        <radialGradient id="hsn" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e6fbff"/><stop offset=".4" stop-color="#7fe0e0" stop-opacity=".6"/><stop offset="1" stop-color="#4fb8c0" stop-opacity="0"/></radialGradient>
-        <linearGradient id="hfd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0e12" stop-opacity="0"/><stop offset="1" stop-color="#0b0e12"/></linearGradient></defs>
-      <rect width="${W}" height="${H}" fill="url(#hsk)"/>${eng}
-      <circle cx="${CX}" cy="430" r="200" fill="url(#hsn)"/>
-      <g fill="#1a2a38" stroke="#7fe0e0" stroke-opacity=".35"><path d="M300 400 L420 372 L540 400 Z"/><rect x="306" y="400" width="228" height="10"/>${[0,1,2,3,4,5].map((i) => `<rect x="${318 + i * 38}" y="410" width="12" height="52"/>`).join('')}<rect x="296" y="462" width="248" height="10"/></g>
-      <g fill="#122230">${[[1000,250,46],[1060,300,40],[1110,280,52]].map(([x,y,w]) => `<rect x="${x}" y="${y}" width="${w}" height="${470 - y}"/>`).join('')}</g>
-      <g fill="#7fe0e0" opacity=".45">${[[1000,250,46],[1060,300,40],[1110,280,52]].map(([x,y,w]) => Array.from({ length: Math.floor((460 - y) / 14) }, (_, k) => `<rect x="${x + 6}" y="${y + 10 + k * 14}" width="${w - 12}" height="2"/>`).join('')).join('')}</g>
-      ${candle(120, 470, 46, 260, true)}${candle(250, 450, 34, 160, false)}${candle(1240, 470, 50, 280, false)}${candle(1120, 455, 36, 170, true)}
-      ${rings}
-      <path d="M0 470 C 200 430 380 470 560 455 S 900 440 1060 462 S 1320 440 1440 455 L1440 ${H} L0 ${H} Z" fill="#2c3c4c"/>
-      <path d="M0 520 C 260 480 520 500 720 470 S 1180 505 1440 490 L1440 ${H} L0 ${H} Z" fill="#1c2834"/>
-      <g transform="translate(${CX} 474)" fill="#08121c"><rect x="-6" y="-24" width="4" height="24"/><rect x="2" y="-24" width="4" height="24"/><path d="M-9 -52 L9 -52 L12 -20 L-12 -20 Z"/><circle cy="-58" r="5"/><rect x="-9" y="-66" width="18" height="2"/><rect x="-5" y="-72" width="10" height="7"/></g>
-      <rect y="${H - 120}" width="${W}" height="120" fill="url(#hfd)"/>
-    </svg>`);
-  }
-  // thị sai: các lớp gần dịch nhiều hơn lớp xa khi rê chuột, tạo cảm giác chiều sâu
-  let parRaf = 0;
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || parRaf) return;
-    if (document.querySelector('.reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    parRaf = requestAnimationFrame(() => {
-      parRaf = 0;
-      const art = document.querySelector('.hero-art'); if (!art) return;
-      const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5;
-      art.querySelectorAll('[data-d]').forEach((g) => { const d = +g.dataset.d; g.style.transform = `translate(${(-dx * 26 * d).toFixed(1)}px, ${(-dy * 10 * d).toFixed(1)}px)`; });
-    });
-  }, { passive: true });
   // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
-  const firstVisit = () => !store.settings.hintHome && !store.wall && !store.wallRes && !store.trip && !store.tar && !Object.keys(store).some((k) => /Res$/.test(k));
   // The foreground, traveler and atmosphere are independent layers, not a zoomed screenshot.
   function homeBackdrop() {
     const sprite = {"w":1082,"h":1454,"type":6,"depth":8,"bounds":{"x":179,"y":154,"w":692,"h":1159},"visible":400875,"transparent":1172353};
@@ -179,24 +138,21 @@
         return { m, title: g.name, started, progress: started ? 'Đang ở phiên ' + current + '/' + total : '' };
       });
     const recommended = levels.find((level) => level.started) || levels[0];
-    return levels.map((level) => ({ ...level, recommended: level === recommended, firstVisit: firstVisit(), layeredWorld: true }));
+    return levels.map((level) => ({ ...level, recommended: level === recommended, layeredWorld: true }));
   }
   function vHome() {
-    const S = G.scenario;
     // v1.7b: theo yêu cầu, thẻ màn chỉ còn tên. Không mô tả, không thị trường, không số phiên hay mục tiêu,
     // để người chơi không đoán được màn đó nói về giai đoạn nào.
-    const lv = (o) => `<button class="lvl" data-act="play" data-m="${o.m}" aria-label="${esc(o.title)}${o.started ? ', đang chơi dở' : ''}"><span>${esc(o.title)}</span>${o.started ? '<small>▶ Tiếp tục</small>' : ''}</button>`;
-    return `<div class="home home-artwork${firstVisit() ? ' home-first-visit' : ''}">
+    const lv = (o, index) => `<button class="lvl" data-act="play" data-m="${o.m}" data-trip="${['I','II','III'][index]}" data-recommended="${o.recommended}" aria-label="${esc(o.title)}${o.progress ? ', ' + esc(o.progress) : ''}"><span class="lvl-kicker" aria-hidden="true">CHUYẾN ĐI ${['I','II','III'][index]}</span><span class="lvl-title">${esc(o.title)}</span><small class="lvl-progress">${o.progress ? esc(o.progress) : '&nbsp;'}</small><span class="lvl-action" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 2 14 8 4 14Z" fill="currentColor"/></svg>${o.started ? 'Tiếp tục' : 'Khởi hành'}</span></button>`;
+    return `<div class="home home-artwork">
       <section class="hero">
         ${homeBackdrop()}
         <span class="row hero-tools" style="gap:6px">${store.settings.admin ? '<span class="tag sim">Quản trị</span>' : ''}${muteBtn()}<button class="btn ghost small" data-act="go" data-to="settings">Cài đặt</button></span>
-        ${heroSvg()}
         <h1 id="h" tabindex="-1" class="hero-title" aria-label="Planora"><span class="sr">Planora</span>${wordmark()}</h1>
       </section>
       <nav class="lvls" aria-label="Chọn màn chơi">
         ${homeLevels().map(lv).join('')}
       </nav>
-      ${firstVisit() && S ? `<div class="hhint" role="note"><span class="hh-ic" aria-hidden="true">👇</span><p><b>Lần đầu chơi?</b> Bấm <b>Khởi hành</b> dưới tên một chuyến đi. Nên bắt đầu với Chuyến đi I.</p><div class="row"><button class="btn primary small" data-act="play" data-m="wall">Khởi hành Chuyến đi I</button><button class="btn ghost small" data-act="hintX" aria-label="Ẩn gợi ý">Ẩn</button></div></div>` : ''}
     </div>`;
   }
 

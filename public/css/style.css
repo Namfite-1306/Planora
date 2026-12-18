@@ -1664,7 +1664,6 @@ body:has(.home) { background:#0b1622; }
 .home .hero-tools { position:absolute; top:16px; right:24px; padding:0; gap:8px!important; }
 .home .hero-tools .btn { min-width:44px; min-height:44px; border-radius:12px; font:600 14px/1.2 'Be Vietnam Pro',sans-serif; padding:10px 14px; color:#eef7f8; background:rgba(9,25,39,.92); border:1px solid #577480; }
 .home .hero-tools .snd { width:44px; padding:10px; }
-.home:has(.has-3d) .hhint { display:none; }
 .home .hero.has-3d::after { display:none; }
 .home .hero.has-3d::before { background:radial-gradient(ellipse at 50% 43%,transparent 52%,rgba(4,12,20,.4) 100%); }
 @media(max-width:759px) {
@@ -1687,7 +1686,7 @@ body:has(.home) #live { top:0; left:0; }
 
 .home .wm-shine { display:none; }
 
-/* First visit: approved illustrated world, with live logo and canvas trip controls. */
+/* Homepage: approved illustrated world, with live logo and canvas trip controls. */
 .home-backdrop { position:absolute; inset:-1%; display:block; pointer-events:none; transform-origin:52% 45%; animation:home-camera-drift 20s ease-in-out infinite alternate; }
 .home-backdrop img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 .home-artwork .hero { isolation:isolate; background:#071522; }
@@ -1695,7 +1694,6 @@ body:has(.home) #live { top:0; left:0; }
 .home-artwork .hero-3d { z-index:1; }
 .home-artwork .hero-title,.home-artwork .hero-tools { z-index:3; }
 .home-artwork .hero.has-3d::before { display:none; }
-.home-artwork .hhint { display:none; }
 .home-artwork .hero-title { top:24px; }
 .home-artwork .hero-title .wm { width:min(530px,54vw); }
 @keyframes home-camera-drift { from { transform:scale(1); } to { transform:scale(1.025) translate3d(-.2%,-.15%,0); } }
@@ -1707,7 +1705,6 @@ body:has(.home) #live { top:0; left:0; }
 @media(prefers-reduced-motion:reduce) { .home-backdrop { animation:none; transform:none; } }
 .reduced .home-backdrop { animation:none; transform:none; }
 
-.home-artwork .hero-art { visibility:hidden; }
 
 /* Portal motion: a moving rim highlight, breathing light and eight slow motes. */
 .home-backdrop picture { display:block; width:100%; height:100%; }
@@ -1724,7 +1721,7 @@ body:has(.home) #live { top:0; left:0; }
 @media(prefers-reduced-motion:reduce) { .home-energy { display:none; } }
 .reduced .home-energy { display:none; }
 
-/* Layered first-visit world: near terrain, far world, live fog and independent traveler. */
+/* Layered homepage world: near terrain, far world, live fog and independent traveler. */
 .home-backdrop.home-world { inset:0; animation:none; transform:none; overflow:hidden; --world-x:0px; --world-y:0px; }
 .home-world .home-world-layer { position:absolute; inset:-3%; width:106%; height:106%; pointer-events:none; }
 .home-world .home-world-far { display:block; z-index:0; transform:translate3d(calc(var(--world-x) * -.22),calc(var(--world-y) * -.12),0); will-change:transform; }
@@ -1748,3 +1745,24 @@ body:has(.home) #live { top:0; left:0; }
 .reduced .home-world .home-world-layer { transform:none; }
 .reduced .home-world .home-energy,.reduced .home-world .home-world-atmosphere { display:none; }
 .reduced .home-idle-upper,.reduced .home-idle-coat { animation:none; }
+
+/* The artwork and its controls fill the viewport without a hidden SVG spacer. */
+.home .hero { height:100svh; min-height:640px; }
+.home-artwork { position:relative; }
+.home .hero:not(.has-3d) ~ .lvls { position:absolute; left:48px; right:48px; bottom:32px; margin:0 auto; width:auto; max-width:1180px; grid-template-columns:repeat(3,minmax(0,380px)); gap:20px; }
+.home .hero:not(.has-3d) ~ .lvls .lvl { display:grid; grid-template-rows:16px 26px 16px 40px; place-items:center; gap:0; padding:8px 12px; height:auto; min-height:112px; border:1px solid #56717f; border-radius:11px; background:#0b1b29; color:#eef7f8; font-family:'Be Vietnam Pro',sans-serif; font-weight:600; letter-spacing:0; text-transform:none; clip-path:none; box-shadow:none; }
+.home .hero:not(.has-3d) ~ .lvls .lvl[data-recommended=true] { border:2px solid #8ce5db; box-shadow:0 0 12px rgba(114,224,210,.45); }
+.lvl-kicker { font-size:13px; line-height:16px; }
+.lvl-title { font-size:20px; line-height:26px; white-space:nowrap; }
+.lvl-progress { font:400 13px/16px 'Be Vietnam Pro',sans-serif; color:#b8c8d0; }
+.lvl-action { display:flex; align-items:center; justify-content:center; gap:10px; height:40px; width:68%; max-width:230px; border:1px solid #c8e1e5; border-radius:999px; font-size:16px; }
+.lvl-action svg { width:14px; height:14px; }
+.lvl[data-recommended=true] .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
+.home .hero:not(.has-3d) ~ .lvls .lvl:focus-visible { outline:3px solid #eef7f8; outline-offset:3px; }
+@media(max-width:759px) {
+ .home .hero { height:100svh; min-height:640px; }
+ .home .hero:not(.has-3d) ~ .lvls { left:16px; right:16px; bottom:24px; grid-template-columns:minmax(0,420px); gap:10px; }
+ .home .hero:not(.has-3d) ~ .lvls .lvl { min-height:0; height:calc((100vw - 32px)*.3125); max-height:131px; grid-template-rows:14px 23px 14px 38px; padding:5px 10px; }
+ .lvl-kicker { font-size:12px; line-height:14px; } .lvl-title { font-size:18px; line-height:23px; }
+ .lvl-progress { font-size:12px; line-height:14px; } .lvl-action { height:38px; }
+}
