@@ -1,11 +1,11 @@
-# Planora · Cỗ máy thời gian tài chính (v1.14.0)
+# Planora · Cỗ máy thời gian tài chính (v1.17.2)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
 ## Ba chuyến đi
 
-- **I · Mùa hè tiền rẻ**: bốn vai (nhà đầu tư cá nhân, quỹ hưu trí, quỹ phòng hộ, bàn tự doanh ngân hàng đầu tư), 12 phiên, đơn vị USD. Nhà đầu tư cá nhân có mục tiêu thắng thị trường và không có hạn mức; thắng thị trường thì mở vai quỹ hưu trí. Các vai quỹ có mục tiêu lãi 30% và hạn mức; vai sau mở khi vai trước đạt lãi từ 30%. Có hướng dẫn chơi cơ bản ở lần đầu.
-- **II · Nhịp bảy phần trăm**: 9 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
+- **I · Credit Storm**: bốn vai (nhà đầu tư cá nhân, quỹ hưu trí, quỹ phòng hộ, bàn tự doanh ngân hàng đầu tư), 12 phiên, đơn vị USD. Nhà đầu tư cá nhân có mục tiêu thắng thị trường và không có hạn mức; thắng thị trường thì mở vai quỹ hưu trí. Các vai quỹ có mục tiêu lãi 30% và hạn mức; vai sau mở khi vai trước đạt lãi từ 30%. Có hướng dẫn chơi cơ bản ở lần đầu.
+- **II · Quarantine Red**: 9 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
 - **III · Trời quang mây tạnh**: 8 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
 
 Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo rủi ro, tin tức và 2 lời đồn mỗi phiên, đồng hồ phiên (30 giây, 60 giây, 90 giây, 2 phút hoặc không giới hạn; chọn ở màn giới thiệu hoặc trong Cài đặt) và chấm sao ở cuối.
@@ -50,6 +50,14 @@ Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến
 - Trang chính: nút "Khởi hành" trên thẻ chuyến đi to và dễ đọc hơn.
 - Đặt lệnh: tên tài sản xuống dòng thay vì bị cắt, "Vị thế" thẳng hàng ở phiên đầu. Bảng giá: tên tài sản tối đa 2 dòng. Thanh trên cùng không còn cắt "Phiên 1/12".
 - Không còn chữ dưới 12px; chip "Từ khó" cao 44px.
+
+## Trang chính nhiều lớp (v1.17.2)
+
+- Giữ chiều sâu của cổng thời gian, lữ khách, sàn giao dịch và thành phố; sương, ánh sáng và thị sai nhẹ có hỗ trợ giảm chuyển động, tạm dừng khi ẩn trang và dọn vòng lặp khi rời trang chính.
+- Tên chương I: **Credit Storm**; chương II: **Quarantine Red**. Chương III vẫn tạm dùng **Trời quang mây tạnh**, tên mới đang chờ quyết định; chỉ cần đổi trường `name` trong `public/js/trip-vn2024.js`.
+- Thẻ chuyến đi chỉ vẽ khi cần, không dựng thế giới 3D cũ phía sau. Thẻ đang chơi có tiến độ và một nút chính; dự phòng HTML khi thiếu WebGL vẫn dùng cùng tên và thao tác.
+- Ảnh WebP/AVIF có phiên bản, sprite lữ khách cắt gọn, không tải lớp tiền cảnh máy tính trên điện thoại. Phông Be Vietnam Pro và IBM Plex Mono WOFF2 tự lưu, giữ đầy đủ dấu tiếng Việt và giấy phép OFL.
+- Kiểm tra độc lập, không thêm thư viện: `npm run verify:home`. Hướng dẫn và giới hạn kiểm tra ở `tools/verify-home/README.md`.
 
 ## Cấu trúc repo
 

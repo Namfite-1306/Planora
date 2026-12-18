@@ -1,0 +1,24 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const runtime=fs.readFileSync(path.resolve(__dirname,'../../public/js/home-motion.js'),'utf8');
+let queue=new Map(),serial=0,hidden=false,isReduced=false,drawCount=0,clears=0,observerDisconnected=0;
+const listeners={},rootClass=new Set(),values={};
+const gradient={addColorStop(){}};
+const context=new Proxy({}, {get(o,key){if(key==='createRadialGradient')return()=>gradient;if(key==='drawImage')return()=>drawCount++;if(key==='clearRect')return()=>clears++;return o[key]||(()=>{});},set(o,k,v){o[k]=v;return true;}});
+const canvas={getContext:()=>context};
+const hero={getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener:(type,fn)=>listeners[type]=fn,removeEventListener:type=>delete listeners[type]};
+const scene={closest:()=>hero,querySelector:()=>canvas,isConnected:true,getBoundingClientRect:()=>({width:1280,height:720}),style:{setProperty:(k,v)=>values[k]=v}};
+const media={reduced:{get matches(){return isReduced},addEventListener:(type,fn)=>listeners.reduced=fn,removeEventListener:()=>delete listeners.reduced},small:{matches:false,addEventListener:(type,fn)=>listeners.small=fn,removeEventListener:()=>delete listeners.small}};
+const doc={documentElement:{classList:{contains:k=>rootClass.has(k)}},get hidden(){return hidden},createElement:()=>({getContext:()=>context}),addEventListener:(type,fn)=>listeners[type]=fn,removeEventListener:type=>delete listeners[type]};
+const sandbox={window:{devicePixelRatio:1},document:doc,matchMedia:q=>q.includes('reduce')?media.reduced:media.small,ResizeObserver:class{observe(){}disconnect(){observerDisconnected++}},requestAnimationFrame:fn=>{queue.set(++serial,fn);return serial},cancelAnimationFrame:id=>queue.delete(id),Math};
+vm.createContext(sandbox);vm.runInContext(runtime,sandbox);
+function frame(t){const callbacks=[...queue.values()];queue.clear();callbacks.forEach(fn=>fn(t));}
+const motion=sandbox.window.PLANORA.homeMotion;
+motion.mount(scene);assert.equal(queue.size,1);frame(1000);assert(drawCount>0,'Fog did not render');
+listeners.pointermove({pointerType:'mouse',clientX:1200,clientY:360});for(let j=0;j<20;j++)frame(1100+j*34);assert(parseFloat(values['--world-x'])>6,'Parallax did not follow pointer');
+hidden=true;listeners.visibilitychange();assert.equal(queue.size,0,'Hidden page still animating');
+hidden=false;listeners.visibilitychange();assert.equal(queue.size,1,'Visible page did not resume');
+isReduced=true;listeners.reduced();assert.equal(queue.size,0);assert.equal(values['--world-x'],'0px');assert(clears>0);
+isReduced=false;listeners.reduced();assert.equal(queue.size,1);
+motion.mount(null);assert.equal(queue.size,0,'Leaving home leaked animation loop');assert.equal(observerDisconnected,1);assert(!listeners.pointermove,'Pointer listener leaked');assert(!listeners.visibilitychange,'Visibility listener leaked');
+rootClass.add('reduced');motion.mount(scene);assert.equal(queue.size,0,'Game reduced setting ignored');motion.mount(null);
+console.log('PASS: live fog rendering, pointer parallax, hidden-tab suspension/resume, system and game reduced motion, route cleanup and listener disposal.');

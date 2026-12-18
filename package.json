@@ -1,10 +1,11 @@
 {
   "name": "planora",
-  "version": "1.14.0",
+  "version": "1.17.2",
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "verify:home": "node tools/verify-home/run.cjs"
   },
   "devDependencies": {
     "wrangler": "^4"
