@@ -89,7 +89,7 @@
   ];
 
   G.tar = G.makeTrip({
-    id: 'vn2024', P: 'V', key: 'tar', resKey: 'tarRes', name: 'Trời quang mây tạnh', realName: 'Việt Nam 28/6/2024 → 30/9/2025', months: 15,
+    id: 'vn2024', P: 'V', key: 'tar', resKey: 'tarRes', name: 'Tariff Ambush', realName: 'Việt Nam 28/6/2024 → 30/9/2025', months: 15,
     reveal: 'Fed bắt đầu hạ lãi suất, bầu cử Mỹ, rồi thuế đối ứng 46% với Việt Nam ngày 2/4/2025, hoãn 90 ngày và chốt ở mức 20%.',
     assets: ASSETS, px: D.px, dates: D.dates, bench: 'etf', benchName: 'Quỹ ETF Diamond', src: SRC, sess: SESS, desk: DESK, deskp: DESKP, noise: 'vn24', real: true,
     map: { ctx: ['Lạm phát đã hạ nhiệt', 'Fed sắp hạ lãi suất', 'Xuất khẩu đang hồi phục, Mỹ là khách hàng lớn nhất'], groups: [['mkt', 'Cả thị trường'], ['fin', 'Ngân hàng'], ['cyc', 'Xuất khẩu và chu kỳ'], ['grow', 'Tăng trưởng trong nước'], ['safe', 'Trú ẩn']] },

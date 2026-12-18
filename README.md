@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.17.4)
+# Planora · Cỗ máy thời gian tài chính (v1.17.5)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -6,7 +6,7 @@ Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình du
 
 - **I · Credit Storm**: bốn vai (nhà đầu tư cá nhân, quỹ hưu trí, quỹ phòng hộ, bàn tự doanh ngân hàng đầu tư), 12 phiên, đơn vị USD. Nhà đầu tư cá nhân có mục tiêu thắng thị trường và không có hạn mức; thắng thị trường thì mở vai quỹ hưu trí. Các vai quỹ có mục tiêu lãi 30% và hạn mức; vai sau mở khi vai trước đạt lãi từ 30%. Có hướng dẫn chơi cơ bản ở lần đầu.
 - **II · Quarantine Red**: 9 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
-- **III · Trời quang mây tạnh**: 8 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
+- **III · Tariff Ambush**: 8 phiên, quỹ 1 tỷ đồng, rổ ngành Việt Nam.
 
 Mỗi màn có mục tiêu lợi nhuận, hạn mức của quỹ, chỉ báo rủi ro, tin tức và 2 lời đồn mỗi phiên, đồng hồ phiên (30 giây, 60 giây, 90 giây, 2 phút hoặc không giới hạn; chọn ở màn giới thiệu hoặc trong Cài đặt) và chấm sao ở cuối.
 
@@ -50,6 +50,12 @@ Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến
 - Trang chính: nút "Khởi hành" trên thẻ chuyến đi to và dễ đọc hơn.
 - Đặt lệnh: tên tài sản xuống dòng thay vì bị cắt, "Vị thế" thẳng hàng ở phiên đầu. Bảng giá: tên tài sản tối đa 2 dòng. Thanh trên cùng không còn cắt "Phiên 1/12".
 - Không còn chữ dưới 12px; chip "Từ khó" cao 44px.
+
+## Sửa trang chính (v1.17.5)
+
+- Trang chính không còn đánh dấu sẵn chương nào; thẻ chỉ sáng lên khi trỏ chuột hoặc chọn bằng bàn phím.
+- Đổi tên chương III thành **Tariff Ambush**.
+- Thêm biểu đồ nến, đường trung bình động và chỉ số tài chính (P/E, YTM, β, σ, ROE) trên bầu trời ở màn hình rộng.
 
 ## Sửa trang chính (v1.17.4)
 

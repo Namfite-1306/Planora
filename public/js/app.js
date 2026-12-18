@@ -111,6 +111,29 @@
   }
   // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
   // The foreground, traveler and atmosphere are independent layers, not a zoomed screenshot.
+  // Finance details for the empty desktop sky: a candlestick chart with a moving average on each side of
+  // the portal, below the logo, and a few ratios that twinkle.
+  function homeSky() {
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const panel = (x0, x1, top, bottom, n, drift) => {
+      let out = '', price = 0.5, closes = []; const step = (x1 - x0) / n, w = step * .5;
+      const y = (v) => (bottom - (bottom - top) * v).toFixed(1);
+      for (let k = 0; k < n; k++) {
+        const open = price; price = Math.min(.92, Math.max(.08, price + (rnd() - .5 + drift) * .42));
+        const close = price, hi = Math.min(1, Math.max(open, close) + rnd() * .12), lo = Math.max(0, Math.min(open, close) - rnd() * .12);
+        const x = x0 + k * step + step / 2, up = close >= open; closes.push([x, close]);
+        out += '<g class="home-candle home-candle-' + (up ? 'up' : 'down') + '" style="animation-delay:' + (-k * .45).toFixed(2) + 's"><line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(hi) + '" y2="' + y(lo) + '"/><rect x="' + (x - w / 2).toFixed(1) + '" y="' + y(Math.max(open, close)) + '" width="' + w.toFixed(1) + '" height="' + Math.max(2, (bottom - top) * Math.abs(close - open)).toFixed(1) + '"/></g>';
+      }
+      const avg = closes.map(([x], k) => { const part = closes.slice(Math.max(0, k - 3), k + 1); return [x, part.reduce((a, c) => a + c[1], 0) / part.length]; });
+      const d = 'M' + avg.map(([x, v]) => x.toFixed(1) + ' ' + y(v)).join(' L');
+      return '<line class="home-sky-axis" x1="' + (x0 - 10) + '" x2="' + (x1 + 10) + '" y1="' + (bottom + 12) + '" y2="' + (bottom + 12) + '"/>' + out +
+        '<path class="home-sky-glow" d="' + d + '" pathLength="100"/><path class="home-sky-line" d="' + d + '" pathLength="100"/>';
+    };
+    const labels = [['P/E 14.8', 382, 334], ['YTM 4.6%', 500, 334], ['β 1.12', 1170, 316], ['σ 18%', 1300, 316], ['ROE 15%', 1420, 316]];
+    return '<svg class="home-sky home-world-layer home-world-desktop" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      panel(380, 588, 170, 300, 9, .05) + panel(1160, 1500, 170, 290, 13, -.02) +
+      labels.map(([t, x, y], k) => '<text class="home-sky-label" x="' + x + '" y="' + y + '" style="animation-delay:' + (-k * 1.7) + 's">' + t + '</text>').join('') + '</svg>';
+  }
   function homeBackdrop() {
     const sprite = {w:215,h:360,bounds:{x:0,y:0,w:215,h:360}};
     const layers = (mobile) => {
@@ -127,7 +150,7 @@
       const energy = '<svg class="home-energy home-world-layer home-world-' + suffix + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><radialGradient id="home-depth-glow-' + suffix + '"><stop offset="0" stop-color="#c6fff1" stop-opacity=".8"/><stop offset="1" stop-color="#72e4d2" stop-opacity="0"/></radialGradient></defs><ellipse class="home-portal-breath" cx="' + cx + '" cy="' + cy + '" rx="120" ry="105" fill="url(#home-depth-glow-' + suffix + ')"/><clipPath id="home-ring-clip-' + suffix + '"><rect width="' + W + '" height="' + floor + '"/></clipPath><g clip-path="url(#home-ring-clip-' + suffix + ')">' + ringSvg + '</g></svg>';
       return energy + character;
     };
-    return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px), (max-aspect-ratio:4/5)" type="image/avif" srcset="assets/home/world-mobile-v1.17.3.avif"><source media="(max-width:759px), (max-aspect-ratio:4/5)" type="image/webp" srcset="assets/home/world-mobile-v1.17.3.webp"><source type="image/avif" srcset="assets/home/world-desktop-v1.17.3.avif"><img src="assets/home/world-desktop-v1.17.3.webp" alt="" fetchpriority="high" decoding="async"></picture><canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<picture class="home-world-near home-world-layer"><source media="(min-width:760px) and (min-aspect-ratio:801/1000)" srcset="assets/home/world-foreground-v1.17.2.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" decoding="async"></picture></div>';
+    return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px), (max-aspect-ratio:4/5)" type="image/avif" srcset="assets/home/world-mobile-v1.17.3.avif"><source media="(max-width:759px), (max-aspect-ratio:4/5)" type="image/webp" srcset="assets/home/world-mobile-v1.17.3.webp"><source type="image/avif" srcset="assets/home/world-desktop-v1.17.3.avif"><img src="assets/home/world-desktop-v1.17.3.webp" alt="" fetchpriority="high" decoding="async"></picture>' + homeSky() + '<canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<picture class="home-world-near home-world-layer"><source media="(min-width:760px) and (min-aspect-ratio:801/1000)" srcset="assets/home/world-foreground-v1.17.2.webp"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" decoding="async"></picture></div>';
   }
   function homeLevels() {
     const levels = [['wall', G.scenario], ['trip', G.trip], ['tar', G.tar]]
@@ -208,7 +231,7 @@
       <div class="field"><h3>Giảm chuyển động</h3><div class="chips">${opt('reduced', true, 'Bật')}${opt('reduced', false, 'Tắt')}</div></div>
       <div class="field"><h3>Dữ liệu</h3><p class="small">${saveWarn ? 'Trình duyệt này không cho lưu. Đóng trang là mất tiến trình.' : 'Tiến trình được lưu trên thiết bị này.'}</p>
         <button class="btn small warn" data-act="reset">${ui.confirmReset ? 'Bấm lần nữa để xoá hết' : 'Xoá dữ liệu game'}</button></div>
-      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.17.4">Planora v1.17.4</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
+      <div class="field about"><h3>Giới thiệu</h3><p class="small"><button type="button" class="vtap" data-act="adminTap" aria-label="Phiên bản Planora 1.17.5">Planora v1.17.5</button>. Giá lịch sử lấy từ FRED, Yahoo Finance và HOSE. Tiến trình lưu trên trình duyệt này.</p>
         <p class="small muted">Nhạc nền mặc định tự sinh ngay trong trình duyệt. Nhạc tuỳ chọn: Unknown Brain - Why Do I (feat. Bri Tolani) [NCS Release], bản đã bỏ lời. Nhạc được cung cấp bởi NoCopyrightSounds.</p></div>
       ${vAdmin()}
       <div class="row end"><button class="btn primary" data-act="go" data-to="home">Xong</button></div></div>`;

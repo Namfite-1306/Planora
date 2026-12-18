@@ -1726,7 +1726,6 @@ body:has(.home) #live { top:0; left:0; }
 .home-artwork { position:relative; }
 .home .hero:not(.has-3d) ~ .lvls { position:absolute; left:48px; right:48px; bottom:32px; margin:0 auto; width:auto; max-width:1180px; grid-template-columns:repeat(3,minmax(0,380px)); gap:20px; }
 .home .hero:not(.has-3d) ~ .lvls .lvl { display:grid; grid-template-rows:16px 26px 20px 40px; place-items:center; gap:0; padding:8px 12px; height:auto; min-height:112px; border:1px solid #56717f; border-radius:11px; background:#0b1b29; color:#eef7f8; font-family:'Be Vietnam Pro',sans-serif; font-weight:600; letter-spacing:0; text-transform:none; clip-path:none; box-shadow:none; }
-.home .hero:not(.has-3d) ~ .lvls .lvl[data-recommended=true] { border:2px solid #8ce5db; box-shadow:0 0 12px rgba(114,224,210,.45); }
 .lvl-kicker { font-size:13px; line-height:16px; }
 .lvl-title { font-size:20px; line-height:26px; white-space:nowrap; }
 .lvl-progress { font:400 13px/16px 'Be Vietnam Pro',sans-serif; color:#b8c8d0; }
@@ -1735,13 +1734,11 @@ body:has(.home) #live { top:0; left:0; }
 .home .hero:not(.has-3d) ~ .lvls .lvl-progress { align-self:start; }
 .lvl-action { display:flex; align-items:center; justify-content:center; gap:10px; height:40px; width:68%; max-width:230px; border:1px solid #c8e1e5; border-radius:999px; font-size:16px; }
 .lvl-action svg { width:14px; height:14px; }
-.lvl[data-recommended=true] .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
-/* The highlight follows the card being pointed at or focused; the recommended card steps back meanwhile. */
+/* No card is highlighted until it is pointed at or focused. */
 .home .hero:not(.has-3d) ~ .lvls .lvl:hover { outline:none; }
 .home .hero:not(.has-3d) ~ .lvls .lvl:is(:hover,:focus-visible) { border:2px solid #8ce5db; box-shadow:0 0 12px rgba(114,224,210,.45); background:#0b1b29; }
 .home .hero:not(.has-3d) ~ .lvls .lvl:is(:hover,:focus-visible) .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
-.home .hero:not(.has-3d) ~ .lvls:has(.lvl:is(:hover,:focus-visible)) .lvl[data-recommended=true]:not(:hover,:focus-visible) { border:1px solid #56717f; box-shadow:none; }
-.home .hero:not(.has-3d) ~ .lvls:has(.lvl:is(:hover,:focus-visible)) .lvl[data-recommended=true]:not(:hover,:focus-visible) .lvl-action { background:transparent; color:#eef7f8; border-color:#c8e1e5; }
+
 .home .hero:not(.has-3d) ~ .lvls .lvl:focus-visible { outline:3px solid #eef7f8; outline-offset:3px; }
 @media(max-width:759px),(max-aspect-ratio:4/5) {
  .home .hero { height:100svh; min-height:640px; }
@@ -1768,6 +1765,22 @@ body:has(.home) #live { top:0; left:0; }
 @media(min-width:760px) and (min-aspect-ratio:801/1000) and (max-aspect-ratio:3/2) {
  .home-artwork .home-backdrop.home-world { transform:scale(1.14); }
 }
+
+/* Finance details in the sky, drawn behind the portal and fog. */
+.home-world .home-sky { z-index:1; transform:translate3d(calc(var(--world-x) * -.16),calc(var(--world-y) * -.08),0); }
+.home-sky-axis { stroke:#7fa6b6; stroke-width:1; stroke-dasharray:2 6; opacity:.35; }
+.home-candle line { stroke-width:1.6; }
+.home-candle-up line { stroke:#6fe3cf; } .home-candle-up rect { fill:#6fe3cf; }
+.home-candle-down line { stroke:#e39a7a; } .home-candle-down rect { fill:#e39a7a; }
+.home-candle { opacity:.32; animation:home-candle-pulse 6s ease-in-out infinite; }
+.home-sky-line { fill:none; stroke:#f0d48a; stroke-width:1.8; stroke-linejoin:round; opacity:.55; stroke-dasharray:100; animation:home-sky-draw 16s ease-in-out infinite; }
+.home-sky-glow { fill:none; stroke:#d9a441; stroke-width:7; opacity:.12; stroke-dasharray:100; animation:home-sky-draw 16s ease-in-out infinite; }
+.home-sky-label { font:500 17px 'IBM Plex Mono',monospace; fill:#a9cdd8; opacity:.4; animation:home-sky-twinkle 9s ease-in-out infinite; }
+@keyframes home-candle-pulse { 0%,100% { opacity:.26; } 50% { opacity:.42; } }
+@keyframes home-sky-draw { 0% { stroke-dashoffset:100; } 55%,85% { stroke-dashoffset:0; opacity:inherit; } 100% { stroke-dashoffset:0; opacity:0; } }
+@keyframes home-sky-twinkle { 0%,100% { opacity:.22; } 50% { opacity:.55; } }
+@media(prefers-reduced-motion:reduce) { .home-candle,.home-sky-line,.home-sky-glow,.home-sky-label { animation:none; stroke-dashoffset:0; } }
+.reduced .home-candle,.reduced .home-sky-line,.reduced .home-sky-glow,.reduced .home-sky-label { animation:none; stroke-dashoffset:0; }
 
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/IBMPlexMono-Medium-v1.17.2.woff2') format('woff2'); }
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/IBMPlexMono-Bold-v1.17.2.woff2') format('woff2'); }
