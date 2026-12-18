@@ -153,6 +153,23 @@
   }, { passive: true });
   // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
   const firstVisit = () => !store.settings.hintHome && !store.wall && !store.wallRes && !store.trip && !store.tar && !Object.keys(store).some((k) => /Res$/.test(k));
+  // The foreground, traveler and atmosphere are independent layers, not a zoomed screenshot.
+  function homeBackdrop() {
+    const sprite = {"w":1082,"h":1454,"type":6,"depth":8,"bounds":{"x":179,"y":154,"w":692,"h":1159},"visible":400875,"transparent":1172353};
+    const layers = (mobile) => {
+      const suffix = mobile ? 'mobile' : 'desktop', W = mobile ? 852 : 1672, H = mobile ? 1846 : 941;
+      const figure = mobile ? { x:409, y:832, w:72, h:120 } : { x:868, y:501, w:56, h:94 };
+      const waist = figure.y + figure.h * .46, hem = figure.y + figure.h * .83;
+      const cx = mobile ? 440 : 856, cy = mobile ? 862 : 539;
+      const outer = mobile ? 'M186 952 A260 260 0 0 1 694 952' : 'M620 596 A240 240 0 0 1 1080 596';
+      const inner = mobile ? 'M239 952 A210 210 0 0 1 641 952' : 'M663 596 A195 195 0 0 1 1037 596';
+      const image = '<svg x="' + figure.x + '" y="' + figure.y + '" width="' + figure.w + '" height="' + figure.h + '" viewBox="' + [sprite.bounds.x,sprite.bounds.y,sprite.bounds.w,sprite.bounds.h].join(' ') + '" preserveAspectRatio="xMidYMax meet"><image href="assets/home/world-traveler-v2.png" width="' + sprite.w + '" height="' + sprite.h + '"/></svg>';
+      const character = '<svg class="home-world-character home-world-layer home-world-' + suffix + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><clipPath id="home-upper-' + suffix + '"><rect width="' + W + '" height="' + waist + '"/></clipPath><clipPath id="home-coat-' + suffix + '"><rect y="' + waist + '" width="' + W + '" height="' + (hem-waist) + '"/></clipPath><clipPath id="home-legs-' + suffix + '"><rect y="' + hem + '" width="' + W + '" height="' + H + '"/></clipPath></defs><ellipse cx="' + (figure.x+figure.w/2) + '" cy="' + (figure.y+figure.h) + '" rx="' + figure.w*.28 + '" ry="3" fill="#06131e" opacity=".5"/><g class="home-traveler-sprite"><g class="home-idle-upper" style="transform-origin:' + (figure.x+figure.w/2) + 'px ' + waist + 'px" clip-path="url(#home-upper-' + suffix + ')">' + image + '</g><g class="home-idle-coat" style="transform-origin:' + (figure.x+figure.w/2) + 'px ' + waist + 'px" clip-path="url(#home-coat-' + suffix + ')">' + image + '</g><g clip-path="url(#home-legs-' + suffix + ')">' + image + '</g></g></svg>';
+      const energy = '<svg class="home-energy home-world-layer home-world-' + suffix + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><radialGradient id="home-depth-glow-' + suffix + '"><stop offset="0" stop-color="#c6fff1" stop-opacity=".8"/><stop offset="1" stop-color="#72e4d2" stop-opacity="0"/></radialGradient></defs><ellipse class="home-portal-breath" cx="' + cx + '" cy="' + cy + '" rx="120" ry="105" fill="url(#home-depth-glow-' + suffix + ')"/><path class="home-portal-flow" d="' + outer + '" pathLength="100"/><path class="home-portal-flow home-portal-flow-inner" d="' + inner + '" pathLength="100"/></svg>';
+      return energy + character;
+    };
+    return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px)" srcset="assets/home/world-mobile-v2.png"><img src="assets/home/world-desktop-v2.png" alt="" fetchpriority="high" decoding="async"></picture><canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<img class="home-world-near home-world-layer" src="assets/home/world-foreground-v2.png" alt="" decoding="async"></div>';
+  }
   function homeLevels() {
     const levels = [['wall', G.scenario, 'Mùa hè tiền rẻ'], ['trip', G.trip, 'Nhịp bảy phần trăm'], ['tar', G.tar, 'Trời quang mây tạnh']]
       .filter((x) => x[1]).map(([m, g, d]) => {
@@ -162,15 +179,16 @@
         return { m, title: g.name || d, started, progress: started ? 'Đang ở phiên ' + current + '/' + total : '' };
       });
     const recommended = levels.find((level) => level.started) || levels[0];
-    return levels.map((level) => ({ ...level, recommended: level === recommended }));
+    return levels.map((level) => ({ ...level, recommended: level === recommended, firstVisit: firstVisit(), layeredWorld: true }));
   }
   function vHome() {
     const S = G.scenario, T = G.trip, V = G.tar;
     // v1.7b: theo yêu cầu, thẻ màn chỉ còn tên. Không mô tả, không thị trường, không số phiên hay mục tiêu,
     // để người chơi không đoán được màn đó nói về giai đoạn nào.
     const lv = (o) => `<button class="lvl" data-act="play" data-m="${o.m}" aria-label="${esc(o.title)}${o.started ? ', đang chơi dở' : ''}"><span>${esc(o.title)}</span>${o.started ? '<small>▶ Tiếp tục</small>' : ''}</button>`;
-    return `<div class="home">
+    return `<div class="home home-artwork${firstVisit() ? ' home-first-visit' : ''}">
       <section class="hero">
+        ${homeBackdrop()}
         <span class="row hero-tools" style="gap:6px">${store.settings.admin ? '<span class="tag sim">Quản trị</span>' : ''}${muteBtn()}<button class="btn ghost small" data-act="go" data-to="settings">Cài đặt</button></span>
         ${heroSvg()}
         <h1 id="h" tabindex="-1" class="hero-title" aria-label="Planora"><span class="sr">Planora</span>${wordmark()}</h1>
@@ -358,6 +376,7 @@
     app.innerHTML = html + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
     // v1.7e: ảnh bìa 3D (three.js); không có WebGL thì giữ ảnh SVG
     if (!g && ui.screen !== 'settings' && G.hero3d) { try { G.hero3d.mount(app.querySelector('.hero'), homeLevels()); } catch (e) { /* giữ ảnh SVG */ } }
+    if (G.homeMotion) G.homeMotion.mount(app.querySelector('.home-world'));
     // v1.9: màn kết quả của phiên có biến cố lớn được thêm nút xem lại cut scene
     if (g && M && M.after && G.comic && G.comic.hasCut(ui.screen, M)) { const r = app.querySelector('.gview .row.end'); if (r) r.insertAdjacentHTML('afterbegin', '<button class="btn ghost cm-replay" data-act="comicReplay">↺ Xem lại biến cố</button>'); }
     // v1.6: trên điện thoại, thanh dưới cùng luôn có nút đóng phiên và nút nhảy tới bảng lệnh
