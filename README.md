@@ -1,4 +1,4 @@
-# Planora · Cỗ máy thời gian tài chính (v1.17.3)
+# Planora · Cỗ máy thời gian tài chính (v1.17.4)
 
 Trò chơi tài chính bằng tiếng Việt, chạy hoàn toàn trên trình duyệt, ưu tiên điện thoại. Người chơi ngồi lên cỗ máy thời gian và quản lý một quỹ qua ba giai đoạn thị trường có thật, với giá lịch sử thật, nhưng không được biết trước mình đang ở thời kỳ nào. Tên thời kỳ, tên công ty và tên người chỉ hiện ra ở màn kết quả.
 
@@ -50,6 +50,12 @@ Mỗi chuyến đi có một cut scene khi đóng phiên 5, ngay trước biến
 - Trang chính: nút "Khởi hành" trên thẻ chuyến đi to và dễ đọc hơn.
 - Đặt lệnh: tên tài sản xuống dòng thay vì bị cắt, "Vị thế" thẳng hàng ở phiên đầu. Bảng giá: tên tài sản tối đa 2 dòng. Thanh trên cùng không còn cắt "Phiên 1/12".
 - Không còn chữ dưới 12px; chip "Từ khó" cao 44px.
+
+## Sửa trang chính (v1.17.4)
+
+- Thẻ được chỉ chuột hoặc chọn bằng bàn phím sẽ sáng lên và có nút đặc; thẻ gợi ý (Chuyến đi I hoặc chuyến đang chơi) tạm tắt sáng trong lúc đó, nên không còn cảnh chọn Chuyến đi II mà Chuyến đi I vẫn sáng.
+- Cổng thời gian: bỏ các vệt sáng vẽ cứng trong ảnh nền, thay bằng ba vòng vệt sáng quay quanh đúng ba vành cổng với tốc độ khác nhau. Khi bật giảm chuyển động, các vệt vẫn hiện nhưng đứng yên.
+- Màn hình ngang: phóng nhẹ cả cảnh từ phía dưới để bớt khoảng trời trống, logo lớn theo màn hình. Ảnh nền đổi tên sang `-v1.17.3`.
 
 ## Sửa trang chính (v1.17.3)
 

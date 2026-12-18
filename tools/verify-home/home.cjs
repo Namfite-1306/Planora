@@ -30,7 +30,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
 for(const ink of ['eef7f8','d9e9ee','b8c8d0'])assert(contrast(ink,'0b1b29')>=4.5);
 assert(contrast('071923','8ce5db')>=4.5);
 const index=read('public/index.html');assert(!index.includes('fonts.googleapis')&&!index.includes('fonts.gstatic'));
-assert.deepEqual([...new Set([...index.matchAll(/\?v=([\d.]+)/g)].map(m=>m[1]))],['1.17.3']);
-assert.equal(JSON.parse(read('package.json')).version,'1.17.3');assert.equal(JSON.parse(read('package-lock.json')).version,'1.17.3');
+assert.deepEqual([...new Set([...index.matchAll(/\?v=([\d.]+)/g)].map(m=>m[1]))],['1.17.4']);
+assert.equal(JSON.parse(read('package.json')).version,'1.17.4');assert.equal(JSON.parse(read('package-lock.json')).version,'1.17.4');
 for(const file of ['public/css/style.css','public/js/app.js','public/index.html'])for(const match of read(file).matchAll(/(?:url\(['"]?|(?:src|href|srcset)=["'])([^"'\s)<>]+)/g)){const p=match[1];if(/^(?:\.\.\/)?(?:fonts|assets)\//.test(p))assert(fs.existsSync(path.resolve(root,'public',p.replace(/^\.\.\//,''))),`Missing asset ${p}`);}
 console.log('PASS: chapter source, first/returning recommendation, accessible fallback metadata, demand-only canvas, hidden/detached pause, text size/contrast, asset references and versions.');

@@ -1679,15 +1679,22 @@ body:has(.home) #live { top:0; left:0; }
 /* Portal motion: a moving rim highlight, breathing light and eight slow motes. */
 .home-backdrop picture { display:block; width:100%; height:100%; }
 .home-energy { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; mix-blend-mode:screen; }
+.home-ring circle { fill:none; stroke-linecap:round; }
+.home-ring-line { stroke-width:2.6; }
+.home-ring-glow { stroke-width:9; opacity:.22; }
+.home-ring-o circle { stroke:#e6faff; stroke-dasharray:6 21 3.5 26 4.5 39; }
+.home-ring-m circle { stroke:#93f3e4; stroke-dasharray:6 31 7 56; }
+.home-ring-i circle { stroke:#93f3e4; stroke-dasharray:4.5 43 3 49.5; }
+.home-ring { animation:home-ring-spin 36s linear infinite; }
+.home-ring-m { animation-duration:24s; animation-delay:-7s; }
+.home-ring-i { animation-duration:16s; animation-delay:-3s; }
+@keyframes home-ring-spin { to { transform:rotate(360deg); } }
 .home-portal-breath { opacity:.12; transform-box:fill-box; transform-origin:center; animation:home-portal-breathe 5.6s ease-in-out infinite; }
-.home-portal-flow { fill:none; stroke:#b6fff1; stroke-width:3; stroke-linecap:round; stroke-dasharray:12 88; opacity:0; animation:home-portal-sweep 7s linear infinite; }
-.home-portal-flow-inner { stroke:#86e8db; stroke-width:2; stroke-dasharray:8 92; animation-duration:9s; animation-delay:-4s; }
 
 @keyframes home-portal-breathe { 0%,100% { opacity:.12; transform:scale(.94); } 50% { opacity:.42; transform:scale(1.08); } }
-@keyframes home-portal-sweep { 0% { stroke-dashoffset:12; opacity:0; } 12% { opacity:.65; } 80% { opacity:.5; } 100% { stroke-dashoffset:-100; opacity:0; } }
 
-@media(prefers-reduced-motion:reduce) { .home-energy { display:none; } }
-.reduced .home-energy { display:none; }
+@media(prefers-reduced-motion:reduce) { .home-ring,.home-portal-breath { animation:none; } }
+.reduced .home-ring,.reduced .home-portal-breath { animation:none; }
 
 /* Layered homepage world: near terrain, far world, live fog and independent traveler. */
 .home-backdrop.home-world { inset:0; animation:none; transform:none; overflow:hidden; --world-x:0px; --world-y:0px; }
@@ -1707,11 +1714,11 @@ body:has(.home) #live { top:0; left:0; }
 @media(max-width:759px),(max-aspect-ratio:4/5) { .home-world-desktop,.home-world .home-world-near { display:none; } .home-world-mobile { display:block; } }
 @media(prefers-reduced-motion:reduce) {
  .home-world .home-world-layer { transform:none; }
- .home-world .home-energy,.home-world .home-world-atmosphere { display:none; }
+ .home-world .home-world-atmosphere { display:none; }
  .home-idle-upper,.home-idle-coat { animation:none; }
 }
 .reduced .home-world .home-world-layer { transform:none; }
-.reduced .home-world .home-energy,.reduced .home-world .home-world-atmosphere { display:none; }
+.reduced .home-world .home-world-atmosphere { display:none; }
 .reduced .home-idle-upper,.reduced .home-idle-coat { animation:none; }
 
 /* The artwork and its controls fill the viewport without a hidden SVG spacer. */
@@ -1729,6 +1736,12 @@ body:has(.home) #live { top:0; left:0; }
 .lvl-action { display:flex; align-items:center; justify-content:center; gap:10px; height:40px; width:68%; max-width:230px; border:1px solid #c8e1e5; border-radius:999px; font-size:16px; }
 .lvl-action svg { width:14px; height:14px; }
 .lvl[data-recommended=true] .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
+/* The highlight follows the card being pointed at or focused; the recommended card steps back meanwhile. */
+.home .hero:not(.has-3d) ~ .lvls .lvl:hover { outline:none; }
+.home .hero:not(.has-3d) ~ .lvls .lvl:is(:hover,:focus-visible) { border:2px solid #8ce5db; box-shadow:0 0 12px rgba(114,224,210,.45); background:#0b1b29; }
+.home .hero:not(.has-3d) ~ .lvls .lvl:is(:hover,:focus-visible) .lvl-action { background:#8ce5db; color:#071923; border-color:#8ce5db; }
+.home .hero:not(.has-3d) ~ .lvls:has(.lvl:is(:hover,:focus-visible)) .lvl[data-recommended=true]:not(:hover,:focus-visible) { border:1px solid #56717f; box-shadow:none; }
+.home .hero:not(.has-3d) ~ .lvls:has(.lvl:is(:hover,:focus-visible)) .lvl[data-recommended=true]:not(:hover,:focus-visible) .lvl-action { background:transparent; color:#eef7f8; border-color:#c8e1e5; }
 .home .hero:not(.has-3d) ~ .lvls .lvl:focus-visible { outline:3px solid #eef7f8; outline-offset:3px; }
 @media(max-width:759px),(max-aspect-ratio:4/5) {
  .home .hero { height:100svh; min-height:640px; }
@@ -1744,6 +1757,17 @@ body:has(.home) #live { top:0; left:0; }
 @media(max-width:759px),(max-aspect-ratio:4/5) { .home-world .home-world-far { background-image:url(data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAADQBwCdASocAD0APrFIm0mnJCIhMBgN+OAWCWMAvsHcAvrjzs+jJgw0RvOo5IWWWNoj9vEox5jhaxZmiIHKav0GA17y7eQdAAD++hHtojpSbgwcCStWlW2Cm/avVPBl3K4LnSOWHCFYOogK/j5f1+H5Lt41vQQbU0J4W4HUfEN7Fzna7XIpPIvLHnwfn/gzXxES6iUWD9Iye/xerLDyr3POu8/uW8swLDZeYZykJnyY6JCF/c441D5999DXBw6/xtk5EiaHQfqxTO/cfQJ7dIBZzUbHkHcfKP94ajXvqy3b5Ay4MHGsz6L5zVLiVtgfBdtRToGoeIxUC2oXB7yMJqTpk6XYQ3uiyzSXNg6tj+IDoplvZc6qRFuTn8AAAA==); } }
 @media(min-width:760px) and (min-aspect-ratio:801/1000) and (max-height:639px) { .home .hero { min-height:360px; } }
 @media(min-width:760px) and (max-aspect-ratio:4/5) { .home-artwork .hero-title { top:36px; } }
+/* Landscape screens: crop some empty sky by enlarging the whole scene from a point low in the frame,
+   and let the logo grow with the screen so it fills the sky above the portal. */
+@media(min-width:760px) and (min-aspect-ratio:801/1000) {
+ .home-artwork .hero-title .wm { width:clamp(220px, min(40vw, 60vh), 860px); }
+}
+@media(min-width:760px) and (min-aspect-ratio:801/1000) and (max-aspect-ratio:19/10) {
+ .home-artwork .home-backdrop.home-world { transform:scale(1.08); transform-origin:50% 80%; }
+}
+@media(min-width:760px) and (min-aspect-ratio:801/1000) and (max-aspect-ratio:3/2) {
+ .home-artwork .home-backdrop.home-world { transform:scale(1.14); }
+}
 
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/IBMPlexMono-Medium-v1.17.2.woff2') format('woff2'); }
 @font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/IBMPlexMono-Bold-v1.17.2.woff2') format('woff2'); }

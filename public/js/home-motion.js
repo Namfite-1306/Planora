@@ -32,8 +32,8 @@
     }
 
     function resize() {
-      const rect = scene.getBoundingClientRect();
-      width = Math.max(1, rect.width); height = Math.max(1, rect.height);
+      // Layout size, not the on-screen box: the scene may be scaled by CSS and the canvas is scaled with it.
+      width = Math.max(1, scene.offsetWidth); height = Math.max(1, scene.offsetHeight);
       ratio = Math.min(window.devicePixelRatio || 1, small.matches ? 1 : 1.25);
       canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
