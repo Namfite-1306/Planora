@@ -1,8 +1,8 @@
 /* Planora · levelskin.js · bản sắc riêng của từng màn (v1.8)
  * Nền navy/teal của trang chính giữ nguyên; mỗi màn chỉ thêm MỘT màu nhấn, một hoa văn mảnh,
  * một biểu tượng và một cảnh minh hoạ nét mảnh cùng họ với nét khắc trên ảnh bìa.
- *   I   Mùa hè tiền rẻ      đồng đỏ #D08A5A · cột đá, băng giấy báo giá, chuông khai sàn
- *   II  Nhịp bảy phần trăm  ngọc bích #4FC79A · phố, cần cẩu, xe máy, bảng điện chứng khoán
+ *   I   Credit Storm      đồng đỏ #D08A5A · cột đá, băng giấy báo giá, chuông khai sàn
+ *   II  Quarantine Red  ngọc bích #4FC79A · phố, cần cẩu, xe máy, bảng điện chứng khoán
  *   III Trời quang mây tạnh xanh trời #6CC4F0 · cảng, container, tàu hàng, cẩu bờ
  * Khi có cú sốc (chỉ báo rủi ro: TĂNG), mỗi màn đổi không khí theo cách riêng: giấy bay / phố vắng / mây đen.
  * Không nhắc năm thật ở bất cứ đâu.

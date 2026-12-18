@@ -171,18 +171,18 @@
     return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px)" srcset="assets/home/world-mobile-v2.png"><img src="assets/home/world-desktop-v2.png" alt="" fetchpriority="high" decoding="async"></picture><canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<img class="home-world-near home-world-layer" src="assets/home/world-foreground-v2.png" alt="" decoding="async"></div>';
   }
   function homeLevels() {
-    const levels = [['wall', G.scenario, 'Mùa hè tiền rẻ'], ['trip', G.trip, 'Nhịp bảy phần trăm'], ['tar', G.tar, 'Trời quang mây tạnh']]
-      .filter((x) => x[1]).map(([m, g, d]) => {
+    const levels = [['wall', G.scenario], ['trip', G.trip], ['tar', G.tar]]
+      .filter((x) => x[1]).map(([m, g]) => {
         const started = !!g.started(store), state = store[m];
         const total = g.N || (g.DATES && g.DATES.length - 1) || 12;
         const current = state ? Math.min(total, Math.max(1, state.t + (state.step === 'after' ? 0 : 1))) : 1;
-        return { m, title: g.name || d, started, progress: started ? 'Đang ở phiên ' + current + '/' + total : '' };
+        return { m, title: g.name, started, progress: started ? 'Đang ở phiên ' + current + '/' + total : '' };
       });
     const recommended = levels.find((level) => level.started) || levels[0];
     return levels.map((level) => ({ ...level, recommended: level === recommended, firstVisit: firstVisit(), layeredWorld: true }));
   }
   function vHome() {
-    const S = G.scenario, T = G.trip, V = G.tar;
+    const S = G.scenario;
     // v1.7b: theo yêu cầu, thẻ màn chỉ còn tên. Không mô tả, không thị trường, không số phiên hay mục tiêu,
     // để người chơi không đoán được màn đó nói về giai đoạn nào.
     const lv = (o) => `<button class="lvl" data-act="play" data-m="${o.m}" aria-label="${esc(o.title)}${o.started ? ', đang chơi dở' : ''}"><span>${esc(o.title)}</span>${o.started ? '<small>▶ Tiếp tục</small>' : ''}</button>`;
@@ -194,9 +194,7 @@
         <h1 id="h" tabindex="-1" class="hero-title" aria-label="Planora"><span class="sr">Planora</span>${wordmark()}</h1>
       </section>
       <nav class="lvls" aria-label="Chọn màn chơi">
-        ${S ? lv({ m: 'wall', title: S.name || 'Mùa hè tiền rẻ', started: S.started(store) }) : ''}
-        ${T ? lv({ m: 'trip', title: T.name || 'Nhịp bảy phần trăm', started: T.started(store) }) : ''}
-        ${V ? lv({ m: 'tar', title: V.name || 'Trời quang mây tạnh', started: V.started(store) }) : ''}
+        ${homeLevels().map(lv).join('')}
       </nav>
       ${firstVisit() && S ? `<div class="hhint" role="note"><span class="hh-ic" aria-hidden="true">👇</span><p><b>Lần đầu chơi?</b> Bấm <b>Khởi hành</b> dưới tên một chuyến đi. Nên bắt đầu với Chuyến đi I.</p><div class="row"><button class="btn primary small" data-act="play" data-m="wall">Khởi hành Chuyến đi I</button><button class="btn ghost small" data-act="hintX" aria-label="Ẩn gợi ý">Ẩn</button></div></div>` : ''}
     </div>`;
@@ -227,7 +225,7 @@
   }
   function vAdmin() {
     const st = store.settings;
-    if (st.admin) return `<div class="field adm"><h3>Quản trị</h3><p class="small">Đang đăng nhập quản trị: mọi vai ở “Mùa hè tiền rẻ” đều mở, không cần đạt điều kiện mở vai.</p>
+    if (st.admin) return `<div class="field adm"><h3>Quản trị</h3><p class="small">Đang đăng nhập quản trị: mọi vai ở “${esc(G.scenario.name)}” đều mở, không cần đạt điều kiện mở vai.</p>
       <button class="btn small" data-act="adminOut">Đăng xuất quản trị</button></div>`;
     if (!ui.adminOpen) return '';
     const locked = ui.adminLock && Date.now() < ui.adminLock;

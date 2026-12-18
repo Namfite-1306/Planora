@@ -1,4 +1,4 @@
-/* Planora · scenario-2008.js  (v0.7; v1.7: tên "Mùa hè tiền rẻ", giấu ngày thật khi chơi, vai đầu là nhà đầu tư cá nhân, mở vai mới khi lãi từ 30%, đơn vị USD/Nghìn/Triệu/Tỷ USD, đường giá, hướng dẫn; v1.6: hạn mức theo tổng vị thế khi có đòn bẩy, bỏ trần tiền mặt cho nhà đầu tư cá nhân, phí theo phần vượt, kiểm tra bản lưu)
+/* Planora · scenario-2008.js  (v0.7; v1.7: tên "Credit Storm", giấu ngày thật khi chơi, vai đầu là nhà đầu tư cá nhân, mở vai mới khi lãi từ 30%, đơn vị USD/Nghìn/Triệu/Tỷ USD, đường giá, hướng dẫn; v1.6: hạn mức theo tổng vị thế khi có đòn bẩy, bỏ trần tiền mặt cho nhà đầu tư cá nhân, phí theo phần vượt, kiểm tra bản lưu)
  * Chế độ GIẢ ĐỊNH · Màn 01 · Phố Wall 2008 · Giao dịch trong cơn bão.
  * Một người chơi xuyên suốt, giao dịch là lõi. Đầu màn chọn vai; mọi vai dùng chung giá lịch sử nhưng có luật riêng:
  *   hedge   Quỹ phòng hộ: bán khống, đòn bẩy 2 lần, chọn bên môi giới (Lehman có thể làm kẹt tiền).
@@ -40,7 +40,7 @@
   const ORDER = ['retail', 'pension', 'hedge', 'ib'];
   ROLES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const RO = Object.fromEntries(ROLES.map((r) => [r.id, r]));
-  const NAME = 'Mùa hè tiền rẻ', REAL_NAME = 'Phố Wall 2/7/2007 → 31/12/2009', TM = G.timemask('2/7/2007');
+  const NAME = 'Credit Storm', REAL_NAME = 'Phố Wall 2/7/2007 → 31/12/2009', TM = G.timemask('2/7/2007');
   const REVEAL = 'Khủng hoảng tài chính toàn cầu: nhà đất Mỹ vỡ bong bóng, Bear Stearns được bán, Lehman Brothers phá sản ngày 15/9/2008, AIG được cứu, S&P 500 mất hơn một nửa giá trị tới đáy 9/3/2009 rồi hồi phục.';
 
   /* ---------- Tài sản ---------- */

@@ -97,13 +97,12 @@
   ];
 
   G.trip = G.makeTrip({
-    id: 'vn2019', P: 'T', key: 'trip', resKey: 'tripRes', label: 'Hành trình thời gian · Nhịp bảy phần trăm', name: 'Nhịp bảy phần trăm', realName: 'Việt Nam 28/6/2019 → 31/12/2020', months: 18,
+    id: 'vn2019', P: 'T', key: 'trip', resKey: 'tripRes', name: 'Quarantine Red', realName: 'Việt Nam 28/6/2019 → 31/12/2020', months: 18,
     reveal: 'Chiến tranh thương mại Mỹ – Trung, Fed hạ lãi suất, rồi đại dịch COVID-19: VN-Index rơi về đáy tháng 3/2020 trước khi hồi phục mạnh tới cuối năm.',
     assets: ASSETS, px: D.px, dates: D.dates, bench: 'etf', benchName: 'Quỹ ETF VN30', src: SRC, sess: SESS, desk: DESK, deskp: DESKP, noise: 'vn', real: true,
     map: { ctx: ['GDP tăng gần 7% một năm', 'Mỹ và Trung Quốc áp thuế lẫn nhau', 'Fed sắp hạ lãi suất'], groups: [['mkt', 'Cả thị trường'], ['fin', 'Ngân hàng'], ['cyc', 'Theo chu kỳ: nhạy với tin xấu'], ['grow', 'Tăng trưởng'], ['def', 'Phòng thủ'], ['safe', 'Trú ẩn']] },
     mandate: { target: 0.3, caps: { gold: 0.2, etf: 0.6 }, single: 0.4, cash: 0.5 },
     intro: {
-      title: 'Nhịp bảy phần trăm',
       lead: 'Giữa năm. Kinh tế Việt Nam tăng trưởng gần 7%, Mỹ và Trung Quốc đang áp thuế lẫn nhau, Fed sắp hạ lãi suất. Bạn quản lý một quỹ 1 tỷ đồng trong 18 tháng.',
       chips: ['9 phiên, khoảng cách từ 1 đến 6 tháng', 'Vốn 1 tỷ đồng', 'Không vay, không bán khống'],
     },

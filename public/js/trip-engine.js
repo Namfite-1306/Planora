@@ -21,7 +21,7 @@
   G.makeTrip = function (cfg) {
     const P = cfg.P, N = cfg.dates.length - 1, START = cfg.start || 1000, STEPS = cfg.steps || [50, 200];
     const ASSETS = cfg.assets, A = Object.fromEntries(ASSETS.map((x) => [x.id, x])), PX = cfg.px, B = cfg.bench;
-    const TM = G.timemask(cfg.dates[0]), NAME = cfg.name || cfg.label;
+    const TM = G.timemask(cfg.dates[0]), NAME = cfg.name;
     const DATES = cfg.dates.map(vnDate), SESS = cfg.sess, SRC = cfg.src, DESKP = cfg.deskp, MS = cfg.mandate;
     MS.names = MS.names || Object.fromEntries(ASSETS.map((x) => [x.id, x.name]));
     const chg = (a, t) => PX[a][t + 1] / PX[a][t] - 1;
@@ -138,7 +138,7 @@
       const r = best(store), I = cfg.intro;
       return `<div class="paper sc tintro">
         <div data-pg="1"><span class="tag hist">Hành trình thời gian</span>
-        <h2 id="h" tabindex="-1" style="margin-top:8px">${h.esc(I.title)}</h2>
+        <h2 id="h" tabindex="-1" style="margin-top:8px">${h.esc(NAME)}</h2>
         <p class="lead">${h.esc(I.lead)}</p>
         <div class="wchips">${I.chips.map((c) => `<i>${h.esc(c)}</i>`).join('')}<i>Phí mua 0,15% · bán 0,25%</i></div>
         ${cfg.map && G.learn ? G.learn.map({ ctx: cfg.map.ctx, groups: cfg.map.groups, assets: ASSETS }, h) : ''}</div>
