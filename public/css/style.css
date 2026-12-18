@@ -916,7 +916,6 @@ html.clock-paused .mbar { display: none !important; }
 /* v1.7b · Trang chính: ảnh bìa tràn màn hình, tên game ở giữa, khẩu hiệu và nút màn bên dưới */
 .home { padding-top: 0; }
 .hero { position: relative; width: 100vw; margin: -12px calc(50% - 50vw) 0; background: #0b1622; }
-.hero-art { display: block; width: 100%; height: clamp(300px, 46vw, 620px); }
 .hero-tools { position: absolute; top: 12px; right: max(12px, calc(50vw - 560px)); z-index: 2; }
 .hero-tools .btn.ghost { background: rgba(11,22,34,.6); }
 .hero-tag { text-align: center; margin: 8px 0 24px; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: .28em; font-size: clamp(12px, 1.6vw, 16px); }
@@ -930,35 +929,20 @@ html.clock-paused .mbar { display: none !important; }
 .hero-title { position: absolute; left: 0; right: 0; top: 7%; margin: 0; text-align: center; color: var(--gold); text-transform: uppercase;
   font-size: clamp(44px, 7.4vw, 104px); letter-spacing: .22em; padding-left: .22em; font-weight: 700; line-height: 1; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
 .hero-title:focus { outline: none; }
-@media (max-width: 760px) { .lvls { grid-template-columns: minmax(0, 340px); } .hero-art { height: 320px; }
+@media (max-width: 760px) { .lvls { grid-template-columns: minmax(0, 340px); }
   .hero-tools { position: static; display: flex; justify-content: flex-end; padding: 8px 12px 0; }
   .hero-title { top: 64px; font-size: clamp(36px, 11vw, 56px); letter-spacing: .14em; padding-left: .14em; } }
-
-/* v1.7c · ảnh bìa có chiều sâu: lớp thị sai và đồng xu trôi */
-.hero-art [data-d] { transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
-.hero-art .fcoin { animation: fcoin 6s ease-in-out infinite; }
 @keyframes fcoin { 50% { transform: translateY(-7px); } }
-
-/* v1.7d · cổng thời gian quay */
-.hero-art .prot.slow { animation: hspin 90s linear infinite; }
-.hero-art .prot.rev { animation: hspin 140s linear infinite reverse; }
-.hero-art .prot.fast { animation: hspin 24s linear infinite; }
-.hero-art .phand { animation: hspin 12s linear infinite; }
-.hero-art .phand2 { animation: hspin 144s linear infinite; }
 @keyframes hspin { to { transform: rotate(360deg); } }
 
 /* v1.7e · ảnh bìa 3D */
 .hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero.has-3d .hero-art { visibility: hidden; }
 .hero.has-3d::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(rgba(11,22,34,0), #0b1622); pointer-events: none; }
 .hero-title, .hero-tools { z-index: 2; }
 .hero.has-3d::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(4,12,20,.55) 100%); }
-
-/* v1.7f · khẩu hiệu và nút màn nằm trong cảnh 3D; nút HTML vẫn còn cho bàn phím và trình đọc màn hình */
-.hero.has-3d .hero-art { height: clamp(440px, 54vw, 760px); }
 .hero.has-3d ~ .hero-tag, .hero.has-3d ~ .lvls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
 .hero.has-3d ~ .hm-foot { margin-top: 4px; }
-@media (max-width: 760px) { .hero.has-3d .hero-art { height: min(680px, 86vh); } }
+@media (max-width: 760px) { }
 .hero.has-3d::after { height: 9%; }
 @media (max-width: 760px) { .hero-tools { position: relative; } }
 
@@ -1103,9 +1087,7 @@ svg [stroke="#a3321d"] { stroke: #ff7866; }
 /* chuyển động: hộp thoại hiện ra mờ dần và trượt lên (không áp cho bảng thường vì màn vẽ lại mỗi giây) */
 .tut, .pausebox > * { animation: rise .25s ease-out both; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-/* bỏ dòng chữ cuối trang: ảnh bìa lấp đầy màn hình */
-.hero.has-3d .hero-art { height: max(440px, 100svh); max-height: 980px; }
-@media (max-width: 760px) { .hero.has-3d .hero-art { height: max(560px, calc(100svh - 68px)); } }
+@media (max-width: 760px) { }
 .home { padding-bottom: 0; }
 .hero:not(.has-3d) ~ .lvls { margin-top: 28px; } .hero:not(.has-3d) ~ .lvls .lvl { background: rgba(10,24,36,.6); }
 /* v1.8 · chữ PLANORA dạng mặt đồng hồ (SVG) */
@@ -1553,15 +1535,6 @@ html.gl-open { overflow: hidden; }
 .pf-bars i { height: 8px; border-radius: 4px; background: rgba(127,224,224,.14); overflow: hidden; } .pf-bars i b { display: block; height: 100%; background: var(--pc); }
 .pf-bars em { font-style: normal; font-size: 12px; color: var(--muted); }
 .pf-r { margin: 8px 0 4px; } .pf-tip { color: var(--act); }
-/* Gợi ý lần đầu: trang chính */
-.hhint { position: fixed; z-index: 40; left: 50%; top: 34vh; transform: translateX(-50%); width: min(520px, calc(100vw - 24px));
-  display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 12px 14px; border-radius: var(--r); border: 2px solid #7fe0e0;
-  background: rgba(8,22,34,.94); color: #eaf6f4; box-shadow: 0 0 0 4px rgba(127,224,224,.18), 0 12px 40px rgba(0,0,0,.6); animation: hhIn .5s ease-out both; }
-.hhint p { margin: 0; font-size: 15px; line-height: 1.45; } .hhint .row { grid-column: 1 / -1; gap: 8px; justify-content: flex-end; }
-.hh-ic { font-size: 30px; animation: hhB 1.2s ease-in-out infinite; }
-@keyframes hhIn { from { opacity: 0; transform: translate(-50%, 12px); } }
-@keyframes hhB { 50% { transform: translateY(-5px); } }
-.reduced .hhint, .reduced .hh-ic { animation: none; }
 /* Gợi ý lần đầu: thẻ Đặt lệnh trên điện thoại */
 .coach-b { display: none; }
 @media (max-width: 900px) {
@@ -1657,7 +1630,6 @@ body:has(.home) { background:#0b1622; }
 #app:has(> .home) { max-width:none; padding:0; }
 .home { max-width:none; margin:0; padding:0; }
 .home .hero { width:100%; margin:0; overflow:hidden; }
-.home .hero.has-3d .hero-art { height:max(680px,100svh); max-height:none; }
 .home .hero-title { top:58px; padding:0; background:none; }
 .home .hero-title .wm { width:min(620px,60vw); }
 .home .hero-title::after { display:none; }
@@ -1667,7 +1639,6 @@ body:has(.home) { background:#0b1622; }
 .home .hero.has-3d::after { display:none; }
 .home .hero.has-3d::before { background:radial-gradient(ellipse at 50% 43%,transparent 52%,rgba(4,12,20,.4) 100%); }
 @media(max-width:759px) {
- .home .hero.has-3d .hero-art { height:max(760px,100svh); }
  .home .hero-tools { top:12px; right:16px; }
  .home .hero-title { top:82px; }
  .home .hero-title .wm { width:calc(100% - 40px); max-width:420px; }
@@ -1679,15 +1650,15 @@ body:has(.home) #live { top:0; left:0; }
 .home .hero-tools .btn:first-of-type { min-width:44px; width:44px; padding:10px; }
 
 /* Be Vietnam Pro served locally; same family already used by the game. */
-@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:400; font-display:swap; src:url('../fonts/BeVietnamPro-Regular.ttf') format('truetype'); }
-@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/BeVietnamPro-Medium.ttf') format('truetype'); }
-@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/BeVietnamPro-SemiBold.ttf') format('truetype'); }
-@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/BeVietnamPro-Bold.ttf') format('truetype'); }
+@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:400; font-display:swap; src:url('../fonts/BeVietnamPro-Regular-v1.17.2.woff2') format('woff2'); }
+@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/BeVietnamPro-Medium-v1.17.2.woff2') format('woff2'); }
+@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:600; font-display:swap; src:url('../fonts/BeVietnamPro-SemiBold-v1.17.2.woff2') format('woff2'); }
+@font-face { font-family:'Be Vietnam Pro'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/BeVietnamPro-Bold-v1.17.2.woff2') format('woff2'); }
 
 .home .wm-shine { display:none; }
 
 /* Homepage: approved illustrated world, with live logo and canvas trip controls. */
-.home-backdrop { position:absolute; inset:-1%; display:block; pointer-events:none; transform-origin:52% 45%; animation:home-camera-drift 20s ease-in-out infinite alternate; }
+.home-backdrop { position:absolute; inset:-1%; display:block; pointer-events:none; transform-origin:52% 45%; }
 .home-backdrop img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 .home-artwork .hero { isolation:isolate; background:#071522; }
 .home-artwork .home-backdrop { z-index:0; }
@@ -1696,7 +1667,7 @@ body:has(.home) #live { top:0; left:0; }
 .home-artwork .hero.has-3d::before { display:none; }
 .home-artwork .hero-title { top:24px; }
 .home-artwork .hero-title .wm { width:min(530px,54vw); }
-@keyframes home-camera-drift { from { transform:scale(1); } to { transform:scale(1.025) translate3d(-.2%,-.15%,0); } }
+
 @media(max-width:759px) {
  .home-artwork .hero-title { top:82px; }
  .home-artwork .hero-title .wm { width:calc(100% - 40px); }
@@ -1709,15 +1680,13 @@ body:has(.home) #live { top:0; left:0; }
 /* Portal motion: a moving rim highlight, breathing light and eight slow motes. */
 .home-backdrop picture { display:block; width:100%; height:100%; }
 .home-energy { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; mix-blend-mode:screen; }
-.home-energy-mobile { display:none; }
 .home-portal-breath { opacity:.12; transform-box:fill-box; transform-origin:center; animation:home-portal-breathe 5.6s ease-in-out infinite; }
 .home-portal-flow { fill:none; stroke:#b6fff1; stroke-width:3; stroke-linecap:round; stroke-dasharray:12 88; opacity:0; animation:home-portal-sweep 7s linear infinite; }
 .home-portal-flow-inner { stroke:#86e8db; stroke-width:2; stroke-dasharray:8 92; animation-duration:9s; animation-delay:-4s; }
-.home-portal-mote { fill:#c0f5eb; opacity:0; animation:home-portal-rise var(--mote-duration) linear var(--mote-delay) infinite; }
+
 @keyframes home-portal-breathe { 0%,100% { opacity:.12; transform:scale(.94); } 50% { opacity:.42; transform:scale(1.08); } }
 @keyframes home-portal-sweep { 0% { stroke-dashoffset:12; opacity:0; } 12% { opacity:.65; } 80% { opacity:.5; } 100% { stroke-dashoffset:-100; opacity:0; } }
-@keyframes home-portal-rise { 0% { opacity:0; transform:translate3d(0,10px,0); } 20% { opacity:.6; } 75% { opacity:.28; } 100% { opacity:0; transform:translate3d(var(--mote-x),-72px,0); } }
-@media(max-width:759px) { .home-energy-desktop { display:none; } .home-energy-mobile { display:block; } }
+
 @media(prefers-reduced-motion:reduce) { .home-energy { display:none; } }
 .reduced .home-energy { display:none; }
 
@@ -1766,3 +1735,6 @@ body:has(.home) #live { top:0; left:0; }
  .lvl-kicker { font-size:12px; line-height:14px; } .lvl-title { font-size:18px; line-height:23px; }
  .lvl-progress { font-size:12px; line-height:14px; } .lvl-action { height:38px; }
 }
+
+@font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('../fonts/IBMPlexMono-Medium-v1.17.2.woff2') format('woff2'); }
+@font-face { font-family:'IBM Plex Mono'; font-style:normal; font-weight:700; font-display:swap; src:url('../fonts/IBMPlexMono-Bold-v1.17.2.woff2') format('woff2'); }

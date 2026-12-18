@@ -89,8 +89,6 @@
   setInterval(tick, 1000);
 
   /* ---------- Trang chính ---------- */
-  // v1.7g: ảnh dự phòng (máy không có WebGL) theo chủ đề sa mạc thời gian: trời hoàng hôn, thiên bàn tài chính khắc vạch,
-  // cổng vòng đồng giữa đồi cát, cột đá hình nến hai bên, lữ khách trên đỉnh đồi. Vẽ bằng SVG, không dùng ảnh ngoài.
   // v1.8 · chữ PLANORA: kim loại bạc viền teal, vệt sáng lướt qua, chữ O là mặt đồng hồ có kim quay
   let WM = '';
   function wordmark() {
@@ -114,7 +112,7 @@
   // v1.13: gợi ý "bấm vào đây" cho người lần đầu vào game (chưa chơi màn nào và chưa tắt gợi ý)
   // The foreground, traveler and atmosphere are independent layers, not a zoomed screenshot.
   function homeBackdrop() {
-    const sprite = {"w":1082,"h":1454,"type":6,"depth":8,"bounds":{"x":179,"y":154,"w":692,"h":1159},"visible":400875,"transparent":1172353};
+    const sprite = {w:215,h:360,bounds:{x:0,y:0,w:215,h:360}};
     const layers = (mobile) => {
       const suffix = mobile ? 'mobile' : 'desktop', W = mobile ? 852 : 1672, H = mobile ? 1846 : 941;
       const figure = mobile ? { x:409, y:832, w:72, h:120 } : { x:868, y:501, w:56, h:94 };
@@ -122,12 +120,12 @@
       const cx = mobile ? 440 : 856, cy = mobile ? 862 : 539;
       const outer = mobile ? 'M186 952 A260 260 0 0 1 694 952' : 'M620 596 A240 240 0 0 1 1080 596';
       const inner = mobile ? 'M239 952 A210 210 0 0 1 641 952' : 'M663 596 A195 195 0 0 1 1037 596';
-      const image = '<svg x="' + figure.x + '" y="' + figure.y + '" width="' + figure.w + '" height="' + figure.h + '" viewBox="' + [sprite.bounds.x,sprite.bounds.y,sprite.bounds.w,sprite.bounds.h].join(' ') + '" preserveAspectRatio="xMidYMax meet"><image href="assets/home/world-traveler-v2.png" width="' + sprite.w + '" height="' + sprite.h + '"/></svg>';
+      const image = '<svg x="' + figure.x + '" y="' + figure.y + '" width="' + figure.w + '" height="' + figure.h + '" viewBox="' + [sprite.bounds.x,sprite.bounds.y,sprite.bounds.w,sprite.bounds.h].join(' ') + '" preserveAspectRatio="xMidYMax meet"><image href="assets/home/world-traveler-v1.17.2.webp" width="' + sprite.w + '" height="' + sprite.h + '"/></svg>';
       const character = '<svg class="home-world-character home-world-layer home-world-' + suffix + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><clipPath id="home-upper-' + suffix + '"><rect width="' + W + '" height="' + waist + '"/></clipPath><clipPath id="home-coat-' + suffix + '"><rect y="' + waist + '" width="' + W + '" height="' + (hem-waist) + '"/></clipPath><clipPath id="home-legs-' + suffix + '"><rect y="' + hem + '" width="' + W + '" height="' + H + '"/></clipPath></defs><ellipse cx="' + (figure.x+figure.w/2) + '" cy="' + (figure.y+figure.h) + '" rx="' + figure.w*.28 + '" ry="3" fill="#06131e" opacity=".5"/><g class="home-traveler-sprite"><g class="home-idle-upper" style="transform-origin:' + (figure.x+figure.w/2) + 'px ' + waist + 'px" clip-path="url(#home-upper-' + suffix + ')">' + image + '</g><g class="home-idle-coat" style="transform-origin:' + (figure.x+figure.w/2) + 'px ' + waist + 'px" clip-path="url(#home-coat-' + suffix + ')">' + image + '</g><g clip-path="url(#home-legs-' + suffix + ')">' + image + '</g></g></svg>';
       const energy = '<svg class="home-energy home-world-layer home-world-' + suffix + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><radialGradient id="home-depth-glow-' + suffix + '"><stop offset="0" stop-color="#c6fff1" stop-opacity=".8"/><stop offset="1" stop-color="#72e4d2" stop-opacity="0"/></radialGradient></defs><ellipse class="home-portal-breath" cx="' + cx + '" cy="' + cy + '" rx="120" ry="105" fill="url(#home-depth-glow-' + suffix + ')"/><path class="home-portal-flow" d="' + outer + '" pathLength="100"/><path class="home-portal-flow home-portal-flow-inner" d="' + inner + '" pathLength="100"/></svg>';
       return energy + character;
     };
-    return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px)" srcset="assets/home/world-mobile-v2.png"><img src="assets/home/world-desktop-v2.png" alt="" fetchpriority="high" decoding="async"></picture><canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<img class="home-world-near home-world-layer" src="assets/home/world-foreground-v2.png" alt="" decoding="async"></div>';
+    return '<div class="home-backdrop home-world" aria-hidden="true"><picture class="home-world-far home-world-layer"><source media="(max-width:759px)" type="image/avif" srcset="assets/home/world-mobile-v1.17.2.avif"><source media="(max-width:759px)" type="image/webp" srcset="assets/home/world-mobile-v1.17.2.webp"><source type="image/avif" srcset="assets/home/world-desktop-v1.17.2.avif"><img src="assets/home/world-desktop-v1.17.2.webp" alt="" fetchpriority="high" decoding="async"></picture><canvas class="home-world-atmosphere home-world-layer"></canvas>' + layers(false) + layers(true) + '<picture class="home-world-near home-world-layer"><source media="(max-width:759px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="assets/home/world-foreground-v1.17.2.webp" alt="" decoding="async"></picture></div>';
   }
   function homeLevels() {
     const levels = [['wall', G.scenario], ['trip', G.trip], ['tar', G.tar]]
@@ -141,8 +139,7 @@
     return levels.map((level) => ({ ...level, recommended: level === recommended, layeredWorld: true }));
   }
   function vHome() {
-    // v1.7b: theo yêu cầu, thẻ màn chỉ còn tên. Không mô tả, không thị trường, không số phiên hay mục tiêu,
-    // để người chơi không đoán được màn đó nói về giai đoạn nào.
+    // Chỉ hiện tên và tiến độ đã chơi; không tiết lộ thị trường hoặc giai đoạn lịch sử.
     const lv = (o, index) => `<button class="lvl" data-act="play" data-m="${o.m}" data-trip="${['I','II','III'][index]}" data-recommended="${o.recommended}" aria-label="${esc(o.title)}${o.progress ? ', ' + esc(o.progress) : ''}"><span class="lvl-kicker" aria-hidden="true">CHUYẾN ĐI ${['I','II','III'][index]}</span><span class="lvl-title">${esc(o.title)}</span><small class="lvl-progress">${o.progress ? esc(o.progress) : '&nbsp;'}</small><span class="lvl-action" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 2 14 8 4 14Z" fill="currentColor"/></svg>${o.started ? 'Tiếp tục' : 'Khởi hành'}</span></button>`;
     return `<div class="home home-artwork">
       <section class="hero">
