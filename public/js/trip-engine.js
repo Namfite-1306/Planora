@@ -155,6 +155,13 @@
     }
     // v1.9: chọn cỡ lệnh trên điện thoại (nút Mua/Bán mỗi dòng dùng cỡ này)
     const stepSel = (s1, s2, u, h) => G.stepSel ? G.stepSel(s1, s2, u, h) : '';
+    // v1.18: bảng tài sản bằng hình (js/dash.js)
+    function dash(w, h, part) {
+      if (!G.dash) return '';
+      const pl = w.last ? Object.fromEntries(w.last.pnl.map((r) => [r.a, r.d])) : {};
+      const rows = ASSETS.filter((x) => val(w, x.id) > 0.5).map((x) => ({ name: x.name, color: x.color, v: val(w, x.id), pl: w.last && pl[x.id] != null ? pl[x.id] : null }));
+      return G.dash({ N, eq: w.hist, bench: w.hist.map((_, i) => benchRet(i)), benchName: cfg.benchName, target: MD() ? MS.target : null, money, inner: part, hold: part ? null : { E: equity(w), cash: w.cash, rows } }, h);
+    }
     function vTrade(store, w, h) {
       const S = SESS[w.t], [s1, s2] = STEPS, pv = preview(w), c = pv.c;
       const E = equity(w);
@@ -206,6 +213,7 @@
           </section>
         </div>
         <div class="lmain">
+          ${dash(w, h)}
           ${board}
           ${shk ? `<div data-pane="ord">${shockNote}</div>` : ''}
           <div class="lord">
@@ -241,6 +249,7 @@
         <section class="paper sc wcol">
           <div class="tick"><b>Đóng phiên ${t0 + 1}/${N}</b><span>${h.esc(DATES[t0])} → ${h.esc(DATES[w.t])}</span></div>
           <div class="bigd ${cls(dE)}"><small>Tài khoản giai đoạn này</small><b>${dE >= 0 ? '+' : '−'}${money(Math.abs(dE))}</b><span>${money(E1)} · ${p1(E1 / START - 1)} từ đầu · mục tiêu ${p1(MS.target)}</span></div>
+          ${dash(w, h, true)}
           ${(() => { const j = SR() && SR().judge(sigOf(w, t0)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
           ${L.shock ? `<p class="small sin">⚡ Phiên sốc thanh khoản: các lệnh của bạn khớp lệch ${nf(L.shock * 100)}% so với bảng giá.</p>` : ''}
           ${brk}
@@ -255,17 +264,13 @@
     }
     function vEnd(store, w, h) {
       const R = result(w), [vt, vs] = R.v, r = best(store);
-      const mine = w.hist.map((e) => e / START), idx = PX[B].map((v) => v / PX[B][0]);
-      const all = mine.concat(idx), mn = Math.min(...all), mx = Math.max(...all), sx = 360 / N;
-      const line = (s) => s.map((v, i) => `${(i * sx).toFixed(0)},${(110 - ((v - mn) / (mx - mn || 1)) * 100).toFixed(1)}`).join(' ');
       return `<div class="paper sc tend">
         <span class="tag hist">Hành trình thời gian · ${h.esc(DATES[N])}</span>
         <h2 id="h" tabindex="-1" style="margin-top:8px">${h.esc(vt)}</h2>
         <p class="lead">${h.esc(vs)}</p>
         ${MD() ? MD().starsHtml(R.st, h) : ''}
         <div class="bigd ${cls(R.ret)}"><small>Tài khoản cuối cùng</small><b>${money(R.E)}</b><span>${p1(R.ret)} · ${h.esc(cfg.benchName)} ${p1(R.bench)} · mục tiêu ${p1(MS.target)}</span></div>
-        <svg class="tchart" viewBox="-6 -4 372 124" preserveAspectRatio="none" aria-label="Tài khoản của bạn so với ${h.esc(cfg.benchName)}"><polyline points="${line(idx)}" class="ci"/><polyline points="${line(mine)}" class="cm"/></svg>
-        <p class="small"><span class="lg cm"></span> Tài khoản của bạn &nbsp; <span class="lg ci"></span> ${h.esc(cfg.benchName)}</p>
+        ${dash(w, h, true)}
         <div class="wbadges">${w.diff === 'crisis' ? '<i class="dcr">Độ khó Khủng hoảng</i>' : ''}<i>${nf(w.nOrd)} lệnh</i>${w.strikes ? `<i>Vi phạm hạn mức ${nf(w.strikes)} phiên · phí ${money(w.mfees || 0)}</i>` : ''}${r ? `<i>Kỷ lục: ${starTxt(r.stars || 0)} ${money(r.E)} (${p1(r.ret)})</i>` : ''}</div>
         ${G.profile && w.bx && w.bx.length ? G.profile.html(w.bx, h, { lev: false, short: false }) : ''}
         ${cfg.reveal ? `<div class="reveal"><small>Bạn vừa đi qua</small><b>${h.esc(cfg.realName || '')}</b><span>${h.esc(cfg.reveal)}</span></div>` : ''}

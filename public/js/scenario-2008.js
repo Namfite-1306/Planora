@@ -573,6 +573,13 @@
     return `<ul class="wnews${late ? ' late' : ''}">${items.map(([k, d, tx]) => `<li>${av(k, h)}<div><b>${h.esc(PEOPLE[k].n)}</b> <small>${h.esc(PEOPLE[k].r)}</small><p>${h.esc(tx)}</p></div></li>`).join('')}</ul>`;
   }
 
+  // v1.18: bảng tài sản bằng hình (js/dash.js); tài sản tính cả tiền đã trả thành viên, như ở màn kết quả
+  function dash(w, h, part, benchName) {
+    if (!G.dash) return '';
+    const R = R_(w), e = eps(w), pl = w.last ? Object.fromEntries(w.last.pnl.map((r) => [r.a, r.v1 - r.v0])) : {};
+    const rows = ASSETS.filter((x) => Math.abs(val(w, x.id)) > e).map((x) => ({ name: x.name, color: x.color, v: val(w, x.id), pl: pl[x.id] != null ? pl[x.id] : null }));
+    return G.dash({ title: R.redeem ? 'Vốn quỹ, tính cả tiền đã trả thành viên' : '', N, eq: w.hist.map((x) => x.E), bench: w.hist.map((x) => PX.spx[x.t] / PX.spx[0] - 1), benchName: benchName || 'chỉ số 500 công ty', target: TARGET[R.id] || null, money, short: (v) => money(v).replace(' USD', '').replace('Triệu', 'triệu').replace('Nghìn', 'nghìn').replace('Tỷ', 'tỷ'), shortUnit: 'USD', inner: part, hold: part ? null : { E: equity(w), cash: w.cash, rows } }, h);
+  }
   function vTrade(store, w, h) {
     const S = SESS[w.t], R = R_(w), e = eps(w);
     let news;
@@ -639,6 +646,7 @@
         </section>
       </div>
       <div class="lmain">
+        ${dash(w, h)}
         ${board}
         <p class="small muted lnote" data-pane="ord">${h.esc(R.org)} · bấm vào mã, Mua hoặc Bán để chọn số tiền${R.short ? ' (Bán khi chưa có cổ phiếu là bán khống)' : ''} · <button class="btn ghost small" data-act="Ztut" data-s="0">Hướng dẫn</button></p>
         ${shk ? `<div data-pane="ord">${shockNote}</div>` : ''}
@@ -690,6 +698,7 @@
       <div class="tick"><b>Kết thúc giai đoạn</b><span>${h.esc(DATES[L.t])} → ${h.esc(DATES[w.t])}</span></div>
       <h2 id="h" tabindex="-1" style="margin:6px 0">Vốn: ${money(E1)} <small class="${cls(dE)}">(${sm(dE)})</small></h2>
       <p>${h.esc(AFTER[w.t])}</p>
+      ${dash(w, h, true)}
       ${(() => { const j = SR() && SR().judge(sigOf(w, L.t)); return j ? `<p class="sjudge"><span class="tag ${j.cls}">${h.esc(j.tag)}</span> ${h.esc(j.text)}</p>` : ''; })()}
       ${L.shock ? `<p class="small sin">⚡ Phiên sốc thanh khoản: các lệnh của bạn khớp lệch ${nf(L.shock * 100)}% so với bảng giá.</p>` : ''}
       ${L.mbr && L.mbr.length ? `<div class="note warn"><b>Vi phạm hạn mức, mất ${money(L.mfee)} phí vi phạm.</b>${L.mbr.map((x) => `<p style="margin:2px 0">${h.esc(x)}</p>`).join('')}</div>` : ''}
@@ -747,19 +756,6 @@
 
   function vEnd(store, w, h) {
     const R = R_(w), v = verdict(w), E = w.hist[w.hist.length - 1].E, B = bench(w, N), S0 = w.S;
-    const pts = w.hist, W = 540, Hh = 190;
-    const all = pts.flatMap((p) => [p.E, p.B]).concat([S0]);
-    const mx = Math.max(...all) * 1.05, mn = Math.min(0, ...all);
-    const X = (i) => 86 + (i * (W - 106)) / N, Y = (x) => 14 + ((mx - x) * (Hh - 44)) / (mx - mn || 1);
-    // v1.7: bỏ mốc trục quá gần nhau (trước đây "2,1 tỷ" đè lên "2,0 tỷ")
-    const ticks = [mn, S0, mx / 1.05].filter((x, i, arr) => arr.findIndex((y) => Math.abs(y - x) < (mx - mn) * 0.08) === i);
-    const lab = (x) => money(x).replace(/,00 /, ' ');
-    const chart = `<svg viewBox="0 0 ${W} ${Hh}" class="send" role="img" aria-label="Kết quả của bạn so với mua và giữ S&amp;P 500">
-      ${ticks.map((x) => `<line x1="86" x2="${W - 20}" y1="${Y(x)}" y2="${Y(x)}" stroke="#cfc6b0"/><text x="80" y="${Y(x) + 4}" font-size="10" text-anchor="end" fill="#4f5d6a">${lab(x)}</text>`).join('')}
-      ${DATES.map((d, i) => (i % 2 === 0 || i === N ? `<text x="${X(i)}" y="${Hh - 8}" font-size="9.5" text-anchor="middle" fill="#4f5d6a">${h.esc(d.replace(/\/(20)?(\d\d)$/, '/$2'))}</text>` : '')).join('')}
-      <polyline fill="none" stroke="#a3321d" stroke-width="2.5" stroke-dasharray="6 5" points="${pts.map((p) => `${X(p.t)},${Y(p.B)}`).join(' ')}"/>
-      <polyline fill="none" stroke="#14675d" stroke-width="4" points="${pts.map((p) => `${X(p.t)},${Y(p.E)}`).join(' ')}"/></svg>
-      <div class="legend"><span><i style="background:#14675d"></i>${R.redeem ? 'Vốn quỹ cộng tiền đã trả thành viên' : 'Vốn của bạn'}</span><span><i style="background:#a3321d"></i>Nếu chỉ mua và giữ S&amp;P 500</span></div>`;
     const people = [
       ['HP', 'Để Lehman phá sản, rồi đề xuất và triển khai TARP, bơm vốn trực tiếp vào ngân hàng từ tháng 10/2008.'],
       ['BB', 'Cho AIG vay 85 Tỷ USD, hạ lãi suất về gần 0 và bắt đầu mua trái phiếu quy mô lớn.'],
@@ -775,7 +771,7 @@
       ${MD() ? MD().starsHtml(starsOf(w), h) : ''}
       <div class="sgs"><div class="sg"><small>${R.redeem ? 'Vốn cuối + tiền đã trả' : 'Vốn cuối 31/12/2009'}</small><b>${money(E)}</b></div><div class="sg${E < S0 ? ' bad' : ''}"><small>So với ban đầu</small><b>${pct(E / S0 - 1)}</b></div><div class="sg"><small>Mua và giữ S&amp;P 500</small><b>${money(B)}</b></div><div class="sg"><small>Số lệnh · gọi ký quỹ</small><b>${w.nOrd} · ${w.mc}</b></div></div>
       ${w.back ? `<p class="small">Đã gồm ${money(w.back)} lấy lại được từ tài khoản bị kẹt ở Lehman (70% số bị kẹt, <span class="tag sim">giả định</span>).</p>` : ''}
-      <div class="fig">${chart}</div>
+      ${dash(w, h, true, 'S&P 500')}
       <div class="wbadges">${w.diff === 'crisis' ? '<span class="dcr">Độ khó Khủng hoảng</span>' : ''}${w.strikes ? `<span>Vi phạm hạn mức ${w.strikes} phiên · phí ${money(w.mfees || 0)}</span>` : ''}${lessons(w).map(([t1]) => `<span>${h.esc(t1)}</span>`).join('')}</div>
       ${compare(store, h, w.role)}
       ${nx ? (nxOpen ? `<div class="note">🔓 Đã mở vai <b>${h.esc(nx.name)}</b>${isAdmin(store) && !passed(store, R) ? ' (quyền quản trị)' : ''}</div>` : `<div class="note warn">🔒 Vai <b>${h.esc(nx.name)}</b> mở khi bạn ${h.esc(unlockLbl(R))} ở vai này. Lần này: ${pct(E / S0 - 1)}${R.beat ? `, thị trường ${pct(BENCH_RET())}` : ''}. Thử lại nhé.</div>`) : ''}

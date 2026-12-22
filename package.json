@@ -1,6 +1,6 @@
 {
   "name": "planora",
-  "version": "1.17.7",
+  "version": "1.18.0",
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
