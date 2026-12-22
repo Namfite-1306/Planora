@@ -6,6 +6,8 @@ assert(chapter1.includes("NAME = 'Credit Storm'"));
 assert(/name:\s*'Quarantine Red'/.test(chapter2));
 assert.equal((chapter3.match(/Tariff Ambush/g)||[]).length,1,'Chapter III title should have a single editable value');
 assert(read('public/js/trip-engine.js').includes('NAME = cfg.name'));
+assert(bundle.includes('let primary=!!I,active=primary;')&&!bundle.includes('primary=!!v.recommended'),'no chapter card may be lit until it is pointed at or focused');
+assert(/\.home \.hero-tools \.btn:hover/.test(read('public/css/style.css')),'homepage top buttons need a hover state');
 assert(!app.includes('Credit Storm')&&!app.includes('Quarantine Red'),'App must use chapter metadata');
 const snippet=app.slice(app.indexOf('  function homeLevels()'),app.indexOf('  /* ---------- v1.8 · Tài khoản'));
 const started={wall:false,trip:false,tar:false};
@@ -30,7 +32,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
 for(const ink of ['eef7f8','d9e9ee','b8c8d0'])assert(contrast(ink,'0b1b29')>=4.5);
 assert(contrast('071923','8ce5db')>=4.5);
 const index=read('public/index.html');assert(!index.includes('fonts.googleapis')&&!index.includes('fonts.gstatic'));
-assert.deepEqual([...new Set([...index.matchAll(/\?v=([\d.]+)/g)].map(m=>m[1]))],['1.17.5']);
-assert.equal(JSON.parse(read('package.json')).version,'1.17.5');assert.equal(JSON.parse(read('package-lock.json')).version,'1.17.5');
+assert.deepEqual([...new Set([...index.matchAll(/\?v=([\d.]+)/g)].map(m=>m[1]))],['1.17.7']);
+assert.equal(JSON.parse(read('package.json')).version,'1.17.7');assert.equal(JSON.parse(read('package-lock.json')).version,'1.17.7');
 for(const file of ['public/css/style.css','public/js/app.js','public/index.html'])for(const match of read(file).matchAll(/(?:url\(['"]?|(?:src|href|srcset)=["'])([^"'\s)<>]+)/g)){const p=match[1];if(/^(?:\.\.\/)?(?:fonts|assets)\//.test(p))assert(fs.existsSync(path.resolve(root,'public',p.replace(/^\.\.\//,''))),`Missing asset ${p}`);}
 console.log('PASS: chapter source, first/returning recommendation, accessible fallback metadata, demand-only canvas, hidden/detached pause, text size/contrast, asset references and versions.');

@@ -1634,6 +1634,9 @@ body:has(.home) { background:#0b1622; }
 .home .hero-tools { position:absolute; top:16px; right:24px; padding:0; gap:8px!important; }
 .home .hero-tools .btn { min-width:44px; min-height:44px; border-radius:12px; font:600 14px/1.2 'Be Vietnam Pro',sans-serif; padding:10px 14px; color:#eef7f8; background:rgba(9,25,39,.92); border:1px solid #577480; }
 .home .hero-tools .snd { width:44px; padding:10px; }
+.home .hero-tools .btn { transition:background-color .18s, border-color .18s, color .18s, box-shadow .18s; }
+.home .hero-tools .btn:hover, .home .hero-tools .btn:focus-visible { background:#8ce5db; border-color:#8ce5db; color:#08202a; box-shadow:0 0 14px rgba(114,224,210,.5); }
+.home .hero-tools .btn:active { background:#6fd3c8; border-color:#6fd3c8; }
 .home .hero.has-3d::after { display:none; }
 .home .hero.has-3d::before { background:radial-gradient(ellipse at 50% 43%,transparent 52%,rgba(4,12,20,.4) 100%); }
 @media(max-width:759px),(max-aspect-ratio:4/5) {
