@@ -493,6 +493,8 @@
   // v1.13: vai trước có mục tiêu "thắng thị trường" thì mở vai sau khi kết quả tốt nhất thắng S&P 500
   const passed = (store, R) => { const b = bestRet(store, R.id); return b != null && (R.beat ? b > BENCH_RET() : b >= UNLOCK); };
   const unlocked = (store, i) => i === 0 || isAdmin(store) || passed(store, ROLES[i - 1]);
+  // v1.17.6: khi mới chỉ mở vai đầu tiên thì chọn sẵn vai đó, người mới không phải quay lại trang chọn vai.
+  const fresh = (store) => blank(ROLES.some((_, i) => i > 0 && unlocked(store, i)) ? null : ROLES[0].id);
 
   function compare(store, h, cur) {
     const res = store.wallRes || {};
@@ -801,7 +803,7 @@
   }
   function view(store, h) {
     let w = store.wall;
-    if (!valid(w)) w = store.wall = blank(); // lượt cũ (trước v1.5) có số phiên khác, hoặc bản lưu hỏng
+    if (!valid(w)) w = store.wall = fresh(store); // lượt cũ (trước v1.5) có số phiên khác, hoặc bản lưu hỏng
     const out = { intro: vIntro, trade: vTrade, after: vAfter, end: vEnd }[w.step](store, w, h) + (tutOpen(store, w) ? vTut(store, h) : '');
     return w.step === 'end' ? out : TM.maskHtml(out);
   }
@@ -835,7 +837,7 @@
     </div></div>`;
   }
 
-  const W = (store) => (valid(store.wall) ? store.wall : (store.wall = blank()));
+  const W = (store) => (valid(store.wall) ? store.wall : (store.wall = fresh(store)));
   const act = {
     Zrole: (store, d) => { const w = W(store); const i = ROLES.findIndex((r) => r.id === d.r); if (w.step !== 'intro' || i < 0 || !unlocked(store, i)) return; const b = w.broker; store.wall = blank(d.r); store.wall.broker = RO[d.r].broker ? b : null; },
     Zrole2: (store, d) => { const i = ROLES.findIndex((r) => r.id === d.r); if (i < 0 || !unlocked(store, i)) return; store.wall = blank(d.r); },
@@ -848,7 +850,7 @@
     // v1.12: đặt lệnh từ bảng chi tiết: thay lệnh đang chờ của mã đó (v > 0 mua, v < 0 bán, 0 huỷ)
     Zset: (store, d) => { const w = W(store); if (w.step !== 'trade' || !A[d.a] || !has(d.a, w.t)) return; const n = rnd(Number(d.v) || 0); if (Math.abs(n) < eps(w) / 10) delete w.ord[d.a]; else w.ord[d.a] = n; w.err = []; if (G.ui) G.ui.state.tk = null; },
     Znext: (store) => { const w = W(store); if (w.step !== 'after') return; if (w.bust || w.t >= N) { finish(store, w); w.step = 'end'; } else w.step = 'trade'; },
-    Zreset: (store) => { store.wall = blank(); },
+    Zreset: (store) => { store.wall = fresh(store); },
     Ztut: (store, d) => { tutStep = Math.max(0, Math.min(TUT.length - 1, Number(d.s) || 0)); },
     Ztutx: (store) => { tutStep = null; store.settings.tutWall = true; },
   };
@@ -874,7 +876,7 @@
   G.scenario = {
     id: 'wall2008', name: NAME, months: 30, title: NAME, sub: '4 vai · quỹ phòng hộ, quỹ hưu trí, nhà đầu tư cá nhân, ngân hàng đầu tư',
     learn: 'bán khống, đòn bẩy, gọi ký quỹ, vay qua đêm, rủi ro đối tác, độ sâu thị trường',
-    view, act, meta, blank, repair: (store) => { store.wall = blank(); }, ROLES, RDATA, depthAt, panicAt, ASSETS, PX, DATES, SESS, DESK, check, equity, gross,
+    view, act, meta, blank, repair: (store) => { store.wall = fresh(store); }, ROLES, RDATA, depthAt, panicAt, ASSETS, PX, DATES, SESS, DESK, check, equity, gross,
     status: (store) => { const w = store.wall && store.wall.v === 15 ? store.wall : null, n = Object.keys(store.wallRes || {}).length; const pre = n ? `Đã xong ${n}/${ROLES.length} vai · ` : ''; return !w || w.step === 'intro' ? (n ? pre.slice(0, -3) : 'Chưa chơi') : w.step === 'end' ? pre + 'vừa xong ' + R_(w).name : `${pre}${R_(w).name}, phiên ${Math.min(w.t + 1, N)}/${N}`; },
     started: (store) => !!(store.wall && store.wall.v === 15 && store.wall.step !== 'intro' && store.wall.step !== 'end'),
     spark: () => { const s = PX.spx, mn = Math.min(...s), mx = Math.max(...s); return `<svg class="spark" viewBox="0 0 220 54" preserveAspectRatio="none" aria-hidden="true"><polyline points="${s.map((v, i) => `${(i * 220 / (s.length - 1)).toFixed(1)},${(50 - ((v - mn) / (mx - mn)) * 46).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; },
